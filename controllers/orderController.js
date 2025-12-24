@@ -1,12 +1,65 @@
-const { ShopOrder, ShopOrderDetail, HenDelivery, Shop, Vehicle } = require('../models');
+const { ShopOrder, ShopOrderDetail, Shop, Vehicle } = require('../models');
 
-// Create a new order with order details
+// Helper to transform DB order object to the requested API response format
+const transformOrderResponse = (order) => {
+    const plainOrder = order.get({ plain: true });
+
+    // Ensure deliveryData is parsed/present
+    // SQLite JSON comes back as string sometimes depending on Sequelize version, 
+    // but usually object if DataTypes.JSON is used.
+    let deliveryData = plainOrder.deliveryData || {
+        henDeliveries: [],
+        amountReceived: 0,
+        paymentMethod: '',
+        deliveryDate: ''
+    };
+
+    if (typeof deliveryData === 'string') {
+        try {
+            deliveryData = JSON.parse(deliveryData);
+        } catch (e) {
+            deliveryData = {};
+        }
+    }
+
+    return {
+        orderID: plainOrder.orderId,
+        shopName: plainOrder.shopName,
+        shopCode: plainOrder.shopCode,
+        status: plainOrder.status,
+        orderDate: plainOrder.orderDate,
+        scheduledDeliveryDate: plainOrder.scheduledDeliveryDate,
+        assignedVehicleId: plainOrder.assignedVehicleId,
+        orderDetails: plainOrder.orderDetails ? plainOrder.orderDetails.map(detail => ({
+            henType: detail.henType,
+            birdCount: detail.birdCount,
+            weightKg: detail.weightKg
+        })) : [],
+        deliveryData: deliveryData
+    };
+};
+
+// Create a new order with order details and delivery data
 exports.createOrder = async (req, res, next) => {
     try {
-        const { orderDetails, ...orderData } = req.body;
+        const {
+            orderID,
+            shopName, shopCode, status, orderDate, scheduledDeliveryDate, assignedVehicleId,
+            orderDetails,
+            deliveryData
+        } = req.body;
 
-        // Create the order
-        const order = await ShopOrder.create(orderData);
+        // Create the order with JSON deliveryData directly
+        const order = await ShopOrder.create({
+            orderId: orderID,
+            shopName,
+            shopCode,
+            status,
+            orderDate,
+            scheduledDeliveryDate,
+            assignedVehicleId,
+            deliveryData: deliveryData || {}
+        });
 
         // Create order details if provided
         if (orderDetails && Array.isArray(orderDetails)) {
@@ -18,17 +71,16 @@ exports.createOrder = async (req, res, next) => {
         }
 
         // Fetch the complete order with details
+        // (No need to include HenDelivery anymore)
         const completeOrder = await ShopOrder.findByPk(order.orderId, {
             include: [
-                { model: Shop, as: 'shop' },
-                { model: Vehicle, as: 'vehicle' },
                 { model: ShopOrderDetail, as: 'orderDetails' }
             ]
         });
 
         res.status(201).json({
             success: true,
-            data: completeOrder
+            data: transformOrderResponse(completeOrder)
         });
     } catch (error) {
         next(error);
@@ -40,16 +92,18 @@ exports.getAllOrders = async (req, res, next) => {
     try {
         const orders = await ShopOrder.findAll({
             include: [
-                { model: Shop, as: 'shop' },
-                { model: Vehicle, as: 'vehicle' },
                 { model: ShopOrderDetail, as: 'orderDetails' }
-            ]
+            ],
+            order: [['orderDate', 'DESC']]
         });
+
+        // Transform all orders to the requested format
+        const transformedOrders = orders.map(order => transformOrderResponse(order));
 
         res.status(200).json({
             success: true,
-            count: orders.length,
-            data: orders
+            count: transformedOrders.length,
+            data: transformedOrders
         });
     } catch (error) {
         next(error);
@@ -61,10 +115,9 @@ exports.getOrderById = async (req, res, next) => {
     try {
         const order = await ShopOrder.findByPk(req.params.id, {
             include: [
-                { model: Shop, as: 'shop' },
-                { model: Vehicle, as: 'vehicle' },
                 { model: ShopOrderDetail, as: 'orderDetails' },
-                { model: HenDelivery, as: 'deliveries' }
+                { model: Shop, as: 'shop' },
+                { model: Vehicle, as: 'vehicle' }
             ]
         });
 
@@ -77,14 +130,14 @@ exports.getOrderById = async (req, res, next) => {
 
         res.status(200).json({
             success: true,
-            data: order
+            data: transformOrderResponse(order)
         });
     } catch (error) {
         next(error);
     }
 };
 
-// Update order (status, schedule, assigned vehicle)
+// Update order
 exports.updateOrder = async (req, res, next) => {
     try {
         const order = await ShopOrder.findByPk(req.params.id);
@@ -96,20 +149,18 @@ exports.updateOrder = async (req, res, next) => {
             });
         }
 
+        // Directly update fields including deliveryData JSON
         await order.update(req.body);
 
-        // Fetch updated order with all relations
         const updatedOrder = await ShopOrder.findByPk(req.params.id, {
             include: [
-                { model: Shop, as: 'shop' },
-                { model: Vehicle, as: 'vehicle' },
                 { model: ShopOrderDetail, as: 'orderDetails' }
             ]
         });
 
         res.status(200).json({
             success: true,
-            data: updatedOrder
+            data: transformOrderResponse(updatedOrder)
         });
     } catch (error) {
         next(error);
@@ -128,7 +179,7 @@ exports.deleteOrder = async (req, res, next) => {
             });
         }
 
-        await order.destroy(); // Soft delete due to paranoid: true
+        await order.destroy(); // Soft delete
 
         res.status(200).json({
             success: true,
@@ -139,34 +190,13 @@ exports.deleteOrder = async (req, res, next) => {
     }
 };
 
-// Add delivery data to an order
 exports.addDeliveryData = async (req, res, next) => {
-    try {
-        const order = await ShopOrder.findByPk(req.params.id);
-
-        if (!order) {
-            return res.status(404).json({
-                success: false,
-                message: 'Order not found'
-            });
-        }
-
-        // Create delivery record
-        const delivery = await HenDelivery.create({
-            ...req.body,
-            orderId: req.params.id
-        });
-
-        res.status(201).json({
-            success: true,
-            data: delivery
-        });
-    } catch (error) {
-        next(error);
-    }
+    // Redirect logic to updateOrder
+    // Simply update the deliveryData field
+    req.body = { deliveryData: req.body };
+    return exports.updateOrder(req, res, next);
 };
 
-// Get delivery data for an order
 exports.getDeliveryData = async (req, res, next) => {
     try {
         const order = await ShopOrder.findByPk(req.params.id);
@@ -177,15 +207,10 @@ exports.getDeliveryData = async (req, res, next) => {
                 message: 'Order not found'
             });
         }
-
-        const deliveries = await HenDelivery.findAll({
-            where: { orderId: req.params.id }
-        });
-
+        // Return just the JSON column
         res.status(200).json({
             success: true,
-            count: deliveries.length,
-            data: deliveries
+            data: order.deliveryData
         });
     } catch (error) {
         next(error);

@@ -3,9 +3,9 @@ const sequelize = require('../config/database');
 
 const ShopOrder = sequelize.define('ShopOrder', {
     orderId: {
-        type: DataTypes.UUID,
-        defaultValue: DataTypes.UUIDV4,
-        primaryKey: true
+        type: DataTypes.STRING,
+        primaryKey: true,
+        allowNull: false
     },
     shopName: {
         type: DataTypes.STRING,
@@ -18,10 +18,7 @@ const ShopOrder = sequelize.define('ShopOrder', {
     status: {
         type: DataTypes.STRING,
         allowNull: false,
-        defaultValue: 'pending',
-        validate: {
-            isIn: [['pending', 'scheduled', 'in-transit', 'delivered', 'cancelled']]
-        }
+        defaultValue: 'Pending',
     },
     orderDate: {
         type: DataTypes.DATE,
@@ -33,20 +30,19 @@ const ShopOrder = sequelize.define('ShopOrder', {
         allowNull: true
     },
     assignedVehicleId: {
-        type: DataTypes.UUID,
-        allowNull: true,
-        references: {
-            model: 'vehicles',
-            key: 'vehicleId'
-        }
+        type: DataTypes.STRING,
+        allowNull: true
     },
     shopId: {
         type: DataTypes.INTEGER,
-        allowNull: false,
-        references: {
-            model: 'shops',
-            key: 'id'
-        }
+        allowNull: true
+    },
+    // Replaced separate columns and table with a single JSON structure
+    deliveryData: {
+        type: DataTypes.JSON,
+        allowNull: true,
+        defaultValue: {}
+        // This will store: { henDeliveries: [...], amountReceived, paymentMethod, deliveryDate }
     }
 }, {
     tableName: 'shop_orders',

@@ -3,326 +3,191 @@ const {
     sequelize,
     User,
     Vehicle,
-    PoultryFarm,
-    HenType,
     Shop,
     ShopOrder,
     ShopOrderDetail,
-    HenDelivery
+    HenType,
+    PoultryFarm
 } = require('../models');
+
+// --- Helpers ---
+const getRandomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+const getRandomItem = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const getRandomDate = (start, end) => new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
+
+// --- Constants / Source Lists ---
+const HEN_TYPES = [
+    { code: 'broiler', name: 'Broiler', desc: 'Meat chicken' },
+    { code: 'layer', name: 'Layer', desc: 'Egg laying chicken' },
+    { code: 'country', name: 'Country Hen', desc: 'Nati Koli' },
+    { code: 'lingapuram', name: 'Lingapuram', desc: 'Premium breed' },
+    { code: 'kroiler', name: 'Kroiler', desc: 'Hybrid breed' }
+];
+
+const LOCATIONS = ['Bangalore', 'Mysore', 'Hassan', 'Tumkur', 'Mandya', 'Kolar'];
+const SHOP_NAMES = ['Fresh Meat Mart', 'Chicken Center', 'Daily Proteins', 'Quality Cuts', 'Farm Fresh', 'City Meat Shop', 'Corner Chicken', 'Protein Hub'];
+const PAYMENT_METHODS = ['Cash', 'UPI', 'Bank Transfer', 'Credit Card'];
+const STATUSES = ['Pending', 'Confirmed', 'In Transit', 'Delivered', 'Cancelled'];
 
 const seedDatabase = async () => {
     try {
-        console.log('Starting database seeding...');
+        console.log('Starting dynamic database seeding...');
 
         // Sync database (force: true will drop existing tables)
         await sequelize.sync({ force: true });
-        console.log('✓ Database tables created');
+        console.log('✓ Database clean sync completed');
 
-        // Seed Users
-        const users = await User.bulkCreate([
-            {
-                username: 'admin',
-                firstName: 'Admin',
-                lastName: 'User',
-                email: 'admin@wings.com',
-                phone: '+91-9876543210',
-                role: 'admin',
+        // 1. Create Hen Types
+        const createdHenTypes = await HenType.bulkCreate(HEN_TYPES.map(h => ({
+            code: h.code,
+            name: h.name,
+            description: h.desc
+        })));
+        console.log(`✓ Created ${createdHenTypes.length} Hen Types`);
+
+        // 2. Create Poultry Farms
+        const farms = [];
+        for (let i = 1; i <= 3; i++) {
+            farms.push({
+                code: `PF${100 + i}`,
+                name: `Farm ${LOCATIONS[i % LOCATIONS.length]}`,
+                location: LOCATIONS[i % LOCATIONS.length],
+                owner: `Farmer ${i}`,
+                pointOfContactName: `Manager ${i}`,
+                pointOfContactPhone: `98765432${i.toString().padStart(2, '0')}`,
+                phone: `080-123456${i.toString().padStart(2, '0')}`,
                 status: 'active'
-            },
-            {
-                username: 'driver1',
-                firstName: 'Ravi',
-                lastName: 'Kumar',
-                email: 'ravi.kumar@wings.com',
-                phone: '+91-9876543211',
-                role: 'driver',
+            });
+        }
+        await PoultryFarm.bulkCreate(farms);
+        console.log(`✓ Created ${farms.length} Poultry Farms`);
+
+        // 3. Create Vehicles
+        const vehiclesData = [];
+        for (let i = 1; i <= 10; i++) {
+            vehiclesData.push({
+                vehicleId: `V${1000 + i}`, // String ID as per model update
+                registrationNumber: `KA-${getRandomInt(10, 80)}-${String.fromCharCode(65 + getRandomInt(0, 25))}${String.fromCharCode(65 + getRandomInt(0, 25))}-${getRandomInt(1000, 9999)}`,
+                vehicleType: getRandomItem(['Truck', 'Pickup', 'Van']),
+                make: getRandomItem(['Tata', 'Ashok Leyland', 'Mahindra']),
+                model: getRandomItem(['Ace', 'Dost', 'Bolero']),
+                henCapacity: getRandomInt(500, 2000),
+                status: getRandomItem(['available', 'in-use', 'maintenance'])
+            });
+        }
+        const createdVehicles = await Vehicle.bulkCreate(vehiclesData);
+        console.log(`✓ Created ${vehiclesData.length} Vehicles`);
+
+        // 4. Create Shops
+        const shopsData = [];
+        for (let i = 1; i <= 20; i++) {
+            shopsData.push({
+                code: `SH${1000 + i}`,
+                name: `${getRandomItem(SHOP_NAMES)} ${i}`,
+                owner: `Owner ${i}`,
+                phoneNumber: `998877${getRandomInt(1000, 9999)}`,
+                location: getRandomItem(LOCATIONS),
                 status: 'active'
-            },
-            {
-                username: 'driver2',
-                firstName: 'Suresh',
-                lastName: 'Sharma',
-                email: 'suresh.sharma@wings.com',
-                phone: '+91-9876543212',
-                role: 'driver',
-                status: 'active'
-            },
-            {
-                username: 'manager1',
-                firstName: 'Priya',
-                lastName: 'Singh',
-                email: 'priya.singh@wings.com',
-                phone: '+91-9876543213',
-                role: 'manager',
-                status: 'active'
+            });
+        }
+        const createdShops = await Shop.bulkCreate(shopsData);
+        console.log(`✓ Created ${shopsData.length} Shops`);
+
+        // 5. Create Orders (Dynamic)
+        const ordersToCreate = 50;
+        console.log(`... Generating ${ordersToCreate} dynamic orders`);
+
+        for (let i = 1; i <= ordersToCreate; i++) {
+            const shop = getRandomItem(createdShops);
+            const status = getRandomItem(STATUSES);
+            const vehicle = status === 'Pending' ? null : getRandomItem(createdVehicles); // Assign vehicle only if active
+            const orderDate = getRandomDate(new Date('2025-01-01'), new Date('2025-12-31'));
+            const scheduledDate = new Date(orderDate);
+            scheduledDate.setDate(orderDate.getDate() + 1); // Deliver next day
+
+            // Construct Delivery Data JSON
+            let deliveryData = {};
+            if (['Delivered', 'In Transit'].includes(status)) {
+                const henDeliveries = [];
+                const numItems = getRandomInt(1, 3);
+                for (let j = 0; j < numItems; j++) {
+                    const type = getRandomItem(HEN_TYPES).code;
+                    const qty = getRandomInt(50, 300);
+                    henDeliveries.push({
+                        henType: type,
+                        quantity: qty,
+                        totalWeightKg: Math.round(qty * getRandomItem([1.5, 2.0, 2.5]))
+                    });
+                }
+
+                deliveryData = {
+                    henDeliveries: henDeliveries,
+                    amountReceived: getRandomInt(5000, 50000),
+                    paymentMethod: getRandomItem(PAYMENT_METHODS),
+                    deliveryDate: status === 'Delivered' ? scheduledDate : null
+                };
+            } else {
+                // Structure exists but empty for non-delivered
+                deliveryData = {
+                    henDeliveries: [],
+                    amountReceived: 0,
+                    paymentMethod: '',
+                    deliveryDate: ''
+                };
             }
-        ]);
-        console.log(`✓ Created ${users.length} users`);
 
-        // Seed Vehicles
-        const vehicles = await Vehicle.bulkCreate([
-            {
-                registrationNumber: 'KA-01-AB-1234',
-                vehicleType: 'truck',
-                make: 'Tata',
-                model: 'Ace',
-                henCapacity: 500,
-                status: 'available'
-            },
-            {
-                registrationNumber: 'KA-02-CD-5678',
-                vehicleType: 'van',
-                make: 'Mahindra',
-                model: 'Bolero',
-                henCapacity: 300,
-                status: 'available'
-            },
-            {
-                registrationNumber: 'KA-03-EF-9012',
-                vehicleType: 'truck',
-                make: 'Ashok Leyland',
-                model: 'Partner',
-                henCapacity: 1000,
-                status: 'in-use'
-            },
-            {
-                registrationNumber: 'KA-04-GH-3456',
-                vehicleType: 'pickup',
-                make: 'Isuzu',
-                model: 'D-Max',
-                henCapacity: 200,
-                status: 'available'
+            const order = await ShopOrder.create({
+                orderId: `ORD-${20250000 + i}`,
+                shopName: shop.name,
+                shopCode: shop.code,
+                status: status,
+                orderDate: orderDate,
+                scheduledDeliveryDate: scheduledDate,
+                assignedVehicleId: vehicle ? vehicle.vehicleId : null,
+                shopId: shop.id,
+                deliveryData: deliveryData
+            });
+
+            // Create Order Details (Line Items requested by shop)
+            const detailsCount = getRandomInt(1, 3);
+            for (let k = 0; k < detailsCount; k++) {
+                await ShopOrderDetail.create({
+                    orderId: order.orderId,
+                    henType: getRandomItem(HEN_TYPES).code,
+                    birdCount: getRandomInt(50, 500),
+                    weightKg: null // Or random weight
+                });
             }
-        ]);
-        console.log(`✓ Created ${vehicles.length} vehicles`);
+        }
+        console.log(`✓ Successfully seeded ${ordersToCreate} Orders`);
 
-        // Seed Poultry Farms
-        const farms = await PoultryFarm.bulkCreate([
-            {
-                code: 'PF001',
-                name: 'Green Valley Farms',
-                location: 'Bangalore Rural',
-                owner: 'Ramesh Reddy',
-                pointOfContactName: 'Ramesh Reddy',
-                pointOfContactPhone: '+91-9876000001',
-                phone: '+91-8012345671',
-                status: 'active'
-            },
-            {
-                code: 'PF002',
-                name: 'Sunrise Poultry',
-                location: 'Tumkur District',
-                owner: 'Lakshmi Devi',
-                pointOfContactName: 'Lakshmi Devi',
-                pointOfContactPhone: '+91-9876000002',
-                phone: '+91-8012345672',
-                status: 'active'
-            },
-            {
-                code: 'PF003',
-                name: 'Hillside Hen Farm',
-                location: 'Mysore',
-                owner: 'Venkatesh',
-                pointOfContactName: 'Venkatesh',
-                pointOfContactPhone: '+91-9876000003',
-                phone: '+91-8012345673',
-                status: 'active'
-            }
-        ]);
-        console.log(`✓ Created ${farms.length} poultry farms`);
+        // 6. Create Users
+        await User.create({
+            username: 'admin',
+            firstName: 'System',
+            lastName: 'Admin',
+            email: 'admin@wings.com',
+            role: 'admin',
+            status: 'active' // Ensure this matches enum
+        });
 
-        // Seed Hen Types
-        const henTypes = await HenType.bulkCreate([
-            {
-                code: 'BROILER',
-                name: 'Broiler',
-                description: 'Fast-growing chickens raised for meat production'
-            },
-            {
-                code: 'LAYER',
-                name: 'Layer',
-                description: 'Chickens raised for egg production'
-            },
-            {
-                code: 'COUNTRY',
-                name: 'Country Chicken',
-                description: 'Free-range indigenous chickens'
-            },
-            {
-                code: 'KADAKNATH',
-                name: 'Kadaknath',
-                description: 'Black-feathered indigenous breed from Madhya Pradesh'
-            }
-        ]);
-        console.log(`✓ Created ${henTypes.length} hen types`);
-
-        // Seed Shops
-        const shops = await Shop.bulkCreate([
-            {
-                code: 'SH001',
-                name: 'City Fresh Mart',
-                owner: 'Anand Krishnan',
-                phoneNumber: '+91-9900112233',
-                location: 'Jayanagar, Bangalore',
+        // Create random users
+        const roles = ['driver', 'manager', 'user'];
+        for (let i = 0; i < 5; i++) {
+            await User.create({
+                username: `user${i + 1}`,
+                firstName: `User`,
+                lastName: `${i + 1}`,
+                email: `user${i + 1}@wings.com`,
+                role: getRandomItem(roles),
                 status: 'active'
-            },
-            {
-                code: 'SH002',
-                name: 'Royal Chicken Center',
-                owner: 'Mohammed Salim',
-                phoneNumber: '+91-9900112234',
-                location: 'Koramangala, Bangalore',
-                status: 'active'
-            },
-            {
-                code: 'SH003',
-                name: 'Fresh Poultry Shop',
-                owner: 'Geetha Ramesh',
-                phoneNumber: '+91-9900112235',
-                location: 'Indiranagar, Bangalore',
-                status: 'active'
-            },
-            {
-                code: 'SH004',
-                name: 'Golden Hen Store',
-                owner: 'Sunil Kumar',
-                phoneNumber: '+91-9900112236',
-                location: 'Whitefield, Bangalore',
-                status: 'active'
-            },
-            {
-                code: 'SH005',
-                name: 'Premium Poultry',
-                owner: 'Rajesh Patel',
-                phoneNumber: '+91-9900112237',
-                location: 'HSR Layout, Bangalore',
-                status: 'active'
-            }
-        ]);
-        console.log(`✓ Created ${shops.length} shops`);
+            });
+        }
+        console.log('✓ Created Users');
 
-        // Seed Shop Orders
-        const orders = await ShopOrder.bulkCreate([
-            {
-                shopName: shops[0].name,
-                shopCode: shops[0].code,
-                shopId: shops[0].id,
-                status: 'delivered',
-                orderDate: new Date('2024-12-20'),
-                scheduledDeliveryDate: new Date('2024-12-21'),
-                assignedVehicleId: vehicles[2].vehicleId
-            },
-            {
-                shopName: shops[1].name,
-                shopCode: shops[1].code,
-                shopId: shops[1].id,
-                status: 'scheduled',
-                orderDate: new Date('2024-12-23'),
-                scheduledDeliveryDate: new Date('2024-12-24'),
-                assignedVehicleId: vehicles[0].vehicleId
-            },
-            {
-                shopName: shops[2].name,
-                shopCode: shops[2].code,
-                shopId: shops[2].id,
-                status: 'pending',
-                orderDate: new Date('2024-12-24'),
-                scheduledDeliveryDate: new Date('2024-12-25'),
-                assignedVehicleId: null
-            },
-            {
-                shopName: shops[3].name,
-                shopCode: shops[3].code,
-                shopId: shops[3].id,
-                status: 'in-transit',
-                orderDate: new Date('2024-12-23'),
-                scheduledDeliveryDate: new Date('2024-12-24'),
-                assignedVehicleId: vehicles[1].vehicleId
-            }
-        ]);
-        console.log(`✓ Created ${orders.length} shop orders`);
-
-        // Seed Shop Order Details
-        const orderDetails = await ShopOrderDetail.bulkCreate([
-            // Order 1 details
-            {
-                orderId: orders[0].orderId,
-                henType: 'BROILER',
-                birdCount: 100,
-                weightKg: 150.5
-            },
-            {
-                orderId: orders[0].orderId,
-                henType: 'LAYER',
-                birdCount: 50,
-                weightKg: 75.0
-            },
-            // Order 2 details
-            {
-                orderId: orders[1].orderId,
-                henType: 'COUNTRY',
-                birdCount: 80,
-                weightKg: 120.0
-            },
-            {
-                orderId: orders[1].orderId,
-                henType: 'KADAKNATH',
-                birdCount: 20,
-                weightKg: 30.0
-            },
-            // Order 3 details
-            {
-                orderId: orders[2].orderId,
-                henType: 'BROILER',
-                birdCount: 150,
-                weightKg: 225.0
-            },
-            // Order 4 details
-            {
-                orderId: orders[3].orderId,
-                henType: 'LAYER',
-                birdCount: 100,
-                weightKg: 150.0
-            }
-        ]);
-        console.log(`✓ Created ${orderDetails.length} order details`);
-
-        // Seed Hen Deliveries (only for delivered orders)
-        const deliveries = await HenDelivery.bulkCreate([
-            {
-                orderId: orders[0].orderId,
-                henType: 'BROILER',
-                quantity: 100,
-                totalWeightKg: 150.5,
-                amountReceived: 22575.0,
-                paymentMethod: 'upi',
-                deliveryDate: new Date('2024-12-21T10:30:00')
-            },
-            {
-                orderId: orders[0].orderId,
-                henType: 'LAYER',
-                quantity: 50,
-                totalWeightKg: 75.0,
-                amountReceived: 9375.0,
-                paymentMethod: 'cash',
-                deliveryDate: new Date('2024-12-21T10:30:00')
-            }
-        ]);
-        console.log(`✓ Created ${deliveries.length} delivery records`);
-
-        console.log('\n✓ Database seeding completed successfully!');
-        console.log('\nSummary:');
-        console.log(`  - Users: ${users.length}`);
-        console.log(`  - Vehicles: ${vehicles.length}`);
-        console.log(`  - Poultry Farms: ${farms.length}`);
-        console.log(`  - Hen Types: ${henTypes.length}`);
-        console.log(`  - Shops: ${shops.length}`);
-        console.log(`  - Shop Orders: ${orders.length}`);
-        console.log(`  - Order Details: ${orderDetails.length}`);
-        console.log(`  - Deliveries: ${deliveries.length}`);
-
+        console.log('\n✓ Dynamic Data Seeding Completed Successfully!');
         await sequelize.close();
+
     } catch (error) {
         console.error('✗ Error seeding database:', error);
         process.exit(1);

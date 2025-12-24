@@ -3,8 +3,7 @@ const sequelize = require('../config/database');
 
 const Vehicle = sequelize.define('Vehicle', {
     vehicleId: {
-        type: DataTypes.UUID,
-        defaultValue: DataTypes.UUIDV4,
+        type: DataTypes.STRING,
         primaryKey: true
     },
     registrationNumber: {
