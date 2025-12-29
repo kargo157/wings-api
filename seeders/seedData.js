@@ -68,7 +68,7 @@ const seedDatabase = async () => {
             vehiclesData.push({
                 vehicleId: `V${1000 + i}`, // String ID as per model update
                 registrationNumber: `KA-${getRandomInt(10, 80)}-${String.fromCharCode(65 + getRandomInt(0, 25))}${String.fromCharCode(65 + getRandomInt(0, 25))}-${getRandomInt(1000, 9999)}`,
-                vehicleType: getRandomItem(['Truck', 'Pickup', 'Van']),
+                vehicleType: getRandomItem(['truck', 'pickup', 'van']),
                 make: getRandomItem(['Tata', 'Ashok Leyland', 'Mahindra']),
                 model: getRandomItem(['Ace', 'Dost', 'Bolero']),
                 henCapacity: getRandomInt(500, 2000),

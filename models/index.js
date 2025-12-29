@@ -25,10 +25,12 @@ ShopOrder.belongsTo(Shop, {
 // Vehicle <-> ShopOrder
 Vehicle.hasMany(ShopOrder, {
     foreignKey: 'assignedVehicleId',
+    sourceKey: 'vehicleId',
     as: 'orders'
 });
 ShopOrder.belongsTo(Vehicle, {
     foreignKey: 'assignedVehicleId',
+    targetKey: 'vehicleId',
     as: 'vehicle'
 });
 
