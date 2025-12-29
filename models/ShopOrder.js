@@ -3,9 +3,15 @@ const sequelize = require('../config/database');
 
 const ShopOrder = sequelize.define('ShopOrder', {
     orderId: {
-        type: DataTypes.STRING,
+        type: DataTypes.UUID,
+        defaultValue: DataTypes.UUIDV4,
         primaryKey: true,
         allowNull: false
+    },
+    orderCode: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        unique: true
     },
     shopName: {
         type: DataTypes.STRING,
@@ -37,12 +43,13 @@ const ShopOrder = sequelize.define('ShopOrder', {
         type: DataTypes.INTEGER,
         allowNull: true
     },
-    // Replaced separate columns and table with a single JSON structure
-    deliveryData: {
-        type: DataTypes.JSON,
+    deliveryId: {
+        type: DataTypes.UUID,
         allowNull: true,
-        defaultValue: {}
-        // This will store: { henDeliveries: [...], amountReceived, paymentMethod, deliveryDate }
+        references: {
+            model: 'deliveries',
+            key: 'id'
+        }
     }
 }, {
     tableName: 'shop_orders',

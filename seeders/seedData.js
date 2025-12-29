@@ -97,6 +97,9 @@ const seedDatabase = async () => {
         const ordersToCreate = 50;
         console.log(`... Generating ${ordersToCreate} dynamic orders`);
 
+        // Get updated ShopOrder with Delivery model
+        const { Delivery: DeliveryModel } = require('../models');
+
         for (let i = 1; i <= ordersToCreate; i++) {
             const shop = getRandomItem(createdShops);
             const status = getRandomItem(STATUSES);
@@ -105,8 +108,8 @@ const seedDatabase = async () => {
             const scheduledDate = new Date(orderDate);
             scheduledDate.setDate(orderDate.getDate() + 1); // Deliver next day
 
-            // Construct Delivery Data JSON
-            let deliveryData = {};
+            // Construct Delivery Data
+            let deliveryId = null;
             if (['Delivered', 'In Transit'].includes(status)) {
                 const henDeliveries = [];
                 const numItems = getRandomInt(1, 3);
@@ -120,32 +123,30 @@ const seedDatabase = async () => {
                     });
                 }
 
-                deliveryData = {
+                const delivery = await DeliveryModel.create({
                     henDeliveries: henDeliveries,
                     amountReceived: getRandomInt(5000, 50000),
                     paymentMethod: getRandomItem(PAYMENT_METHODS),
-                    deliveryDate: status === 'Delivered' ? scheduledDate : null
-                };
-            } else {
-                // Structure exists but empty for non-delivered
-                deliveryData = {
-                    henDeliveries: [],
-                    amountReceived: 0,
-                    paymentMethod: '',
-                    deliveryDate: ''
-                };
+                    deliveryDate: status === 'Delivered' ? scheduledDate : null,
+                    status: status === 'Delivered' ? 'Completed' : 'Pending'
+                });
+                deliveryId = delivery.id;
             }
 
+            // Generate orderCode manually for seeding since we bypass controller
+            const orderCount = await ShopOrder.count({ where: { shopCode: shop.code }, paranoid: false });
+            const orderCode = `${shop.code}-${orderCount + 1}`;
+
             const order = await ShopOrder.create({
-                orderId: `ORD-${20250000 + i}`,
                 shopName: shop.name,
                 shopCode: shop.code,
+                orderCode: orderCode,
                 status: status,
                 orderDate: orderDate,
                 scheduledDeliveryDate: scheduledDate,
                 assignedVehicleId: vehicle ? vehicle.vehicleId : null,
                 shopId: shop.id,
-                deliveryData: deliveryData
+                deliveryId: deliveryId
             });
 
             // Create Order Details (Line Items requested by shop)

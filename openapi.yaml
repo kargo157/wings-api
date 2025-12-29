@@ -1074,7 +1074,11 @@ components:
       properties:
         orderID:
           type: string
-          example: "GF001-1"
+          format: uuid
+          example: "742e3c2b-434c-4e83-9c74-11d556d3cfa5"
+        orderCode:
+          type: string
+          example: "TS-1"
         shopName:
           type: string
         shopCode:
@@ -1094,12 +1098,9 @@ components:
     ShopOrderInput:
       type: object
       required:
-        - orderID
         - shopName
         - shopCode
       properties:
-        orderID:
-          type: string
         shopName:
           type: string
         shopCode:
@@ -1160,9 +1161,43 @@ components:
           type: number
           format: float
 
+    Delivery:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        henDeliveries:
+          type: array
+          items:
+            type: object
+            properties:
+                henType: 
+                    type: string
+                quantity:
+                    type: integer
+                totalWeightKg:
+                    type: number
+        amountReceived:
+          type: number
+          format: float
+        paymentMethod:
+          type: string
+        deliveryDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
     DeliveryData:
       type: object
-      description: Flexible JSON object storing delivery details
+      description: Flexible JSON object for providing delivery details in requests
       properties:
         henDeliveries:
           type: array
@@ -1194,7 +1229,7 @@ components:
               items:
                 $ref: '#/components/schemas/ShopOrderDetail'
             deliveryData:
-              $ref: '#/components/schemas/DeliveryData'
+              $ref: '#/components/schemas/Delivery'
 
     Error:
       type: object
