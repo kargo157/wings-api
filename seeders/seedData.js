@@ -47,7 +47,7 @@ const seedDatabase = async () => {
 
         // 2. Create Poultry Farms
         const farms = [];
-        for (let i = 1; i <= 3; i++) {
+        for (let i = 1; i <= 5; i++) {
             farms.push({
                 code: `PF${100 + i}`,
                 name: `Farm ${LOCATIONS[i % LOCATIONS.length]}`,
@@ -64,7 +64,7 @@ const seedDatabase = async () => {
 
         // 3. Create Vehicles
         const vehiclesData = [];
-        for (let i = 1; i <= 10; i++) {
+        for (let i = 1; i <= 5; i++) {
             vehiclesData.push({
                 vehicleId: `V${1000 + i}`, // String ID as per model update
                 registrationNumber: `KA-${getRandomInt(10, 80)}-${String.fromCharCode(65 + getRandomInt(0, 25))}${String.fromCharCode(65 + getRandomInt(0, 25))}-${getRandomInt(1000, 9999)}`,
@@ -80,7 +80,7 @@ const seedDatabase = async () => {
 
         // 4. Create Shops
         const shopsData = [];
-        for (let i = 1; i <= 20; i++) {
+        for (let i = 1; i <= 5; i++) {
             shopsData.push({
                 code: `SH${1000 + i}`,
                 name: `${getRandomItem(SHOP_NAMES)} ${i}`,
@@ -94,7 +94,7 @@ const seedDatabase = async () => {
         console.log(`✓ Created ${shopsData.length} Shops`);
 
         // 5. Create Orders (Dynamic)
-        const ordersToCreate = 50;
+        const ordersToCreate = 5;
         console.log(`... Generating ${ordersToCreate} dynamic orders`);
 
         // Get updated ShopOrder with Delivery model
@@ -174,7 +174,7 @@ const seedDatabase = async () => {
 
         // Create random users
         const roles = ['driver', 'manager', 'user'];
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < 4; i++) {
             await User.create({
                 username: `user${i + 1}`,
                 firstName: `User`,
