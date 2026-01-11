@@ -16,6 +16,7 @@ const poultryFarmRoutes = require('./routes/poultryFarmRoutes');
 const henTypeRoutes = require('./routes/henTypeRoutes');
 const shopRoutes = require('./routes/shopRoutes');
 const orderRoutes = require('./routes/orderRoutes');
+const deliveryRoutes = require('./routes/deliveryRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -37,7 +38,8 @@ app.get('/', (req, res) => {
             poultryFarms: '/api/poultry-farms',
             henTypes: '/api/hen-types',
             shops: '/api/shops',
-            orders: '/api/orders'
+            orders: '/api/orders',
+            deliveries: '/api/deliveries'
         }
     });
 });
@@ -54,6 +56,7 @@ app.use('/api/poultry-farms', poultryFarmRoutes);
 app.use('/api/hen-types', henTypeRoutes);
 app.use('/api/shops', shopRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/deliveries', deliveryRoutes);
 
 // Error handling middleware (must be last)
 app.use(errorHandler);
