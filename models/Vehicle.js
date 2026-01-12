@@ -2,9 +2,18 @@ const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
 
 const Vehicle = sequelize.define('Vehicle', {
+    id: {
+        type: DataTypes.INTEGER,
+        primaryKey: true,
+        autoIncrement: true
+    },
     vehicleId: {
         type: DataTypes.STRING,
-        primaryKey: true
+        allowNull: false,
+        unique: true,
+        validate: {
+            notEmpty: true
+        }
     },
     registrationNumber: {
         type: DataTypes.STRING,
@@ -17,8 +26,9 @@ const Vehicle = sequelize.define('Vehicle', {
     vehicleType: {
         type: DataTypes.STRING,
         allowNull: false,
+        defaultValue: 'pickup',
         validate: {
-            isIn: [['truck', 'van', 'pickup', 'motorcycle']]
+            isIn: [['truck', 'van', 'pickup', 'other']]
         }
     },
     make: {
@@ -29,9 +39,14 @@ const Vehicle = sequelize.define('Vehicle', {
         type: DataTypes.STRING,
         allowNull: true
     },
+    year: {
+        type: DataTypes.INTEGER,
+        allowNull: true
+    },
     henCapacity: {
         type: DataTypes.INTEGER,
         allowNull: false,
+        defaultValue: 0,
         validate: {
             min: 0
         }
@@ -39,9 +54,9 @@ const Vehicle = sequelize.define('Vehicle', {
     status: {
         type: DataTypes.STRING,
         allowNull: false,
-        defaultValue: 'available',
+        defaultValue: 'active',
         validate: {
-            isIn: [['available', 'in-use', 'maintenance', 'retired']]
+            isIn: [['active', 'inactive', 'maintenance', 'retired']]
         }
     }
 }, {

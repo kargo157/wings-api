@@ -1,24 +1,9 @@
-# Dependencies
 node_modules/
-
-# Environment variables
 .env
-
-# Database
 *.sqlite
+*.sqlite3
 *.db
-
-# Logs
 logs/
-*.log
-npm-debug.log*
-
-# OS files
+config/rds-ca-bundle.pem
 .DS_Store
-Thumbs.db
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
+*.log
