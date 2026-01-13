@@ -1,9 +1,37 @@
+# Dependencies
 node_modules/
+package-lock.json
+
+# Environment variables (contains sensitive credentials)
 .env
+.env.local
+.env.production
+
+# Database files (local development only)
 *.sqlite
 *.sqlite3
 *.db
+
+# Logs
 logs/
-config/rds-ca-bundle.pem
-.DS_Store
 *.log
+npm-debug.log*
+
+# AWS RDS SSL Certificate (downloaded via script)
+config/rds-ca-bundle.pem
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary files
+tmp/
+temp/
+
