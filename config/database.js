@@ -76,8 +76,8 @@ const sequelizeConfig = {
   username: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
 
-  // Use replication if configured
-  replication: getReplicationConfig(),
+  // Use replication if configured (only add if DB_READ_HOST is set)
+  ...(process.env.DB_READ_HOST && { replication: getReplicationConfig() }),
 
   // Connection pool
   pool: poolConfig,
@@ -146,10 +146,7 @@ const sequelizeConfig = {
     backoffExponent: 1.5,
     timeout: 60000,
     name: 'query'
-  },
-
-  // Security: Disable operator aliases
-  operatorsAliases: false
+  }
 };
 
 // Create Sequelize instance
