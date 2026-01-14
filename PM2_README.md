@@ -61,8 +61,3 @@ pm2 reload wings-api
 ```
 *Note: Since we are running 1 instance, `restart` is standard. Increase instances in ecosystem.config.js for cluster mode.*
 
-## 6. Log Rotation
-`pm2-logrotate` is installed to prevent logs from growing indefinitely.
-Default settings:
-- Max size: 10M
-- Retain: 30 files
