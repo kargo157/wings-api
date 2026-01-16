@@ -21,8 +21,8 @@ info:
 servers:
   - url: http://localhost:3000
     description: Local Development
-  - url: http://3.110.107.31
-    description: AWS EC2 Production
+  - url: https://wings-api.yellanti.in
+    description: Production Server
 
 tags:
   - name: Users
