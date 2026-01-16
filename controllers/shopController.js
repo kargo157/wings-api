@@ -1,95 +1,86 @@
 const { Shop } = require('../models');
+const catchAsync = require('../utils/catchAsync');
+const ApiError = require('../utils/ApiError');
 
-// Create a new shop
-exports.createShop = async (req, res, next) => {
-    try {
-        const shop = await Shop.create(req.body);
-        res.status(201).json({
-            success: true,
-            data: shop
-        });
-    } catch (error) {
-        next(error);
+/**
+ * Create a new shop
+ */
+const createShop = catchAsync(async (req, res) => {
+    const shop = await Shop.create(req.body);
+    res.status(201).json({
+        success: true,
+        data: shop,
+    });
+});
+
+/**
+ * Get all shops
+ */
+const getAllShops = catchAsync(async (req, res) => {
+    const shops = await Shop.findAll();
+    res.status(200).json({
+        success: true,
+        count: shops.length,
+        data: shops,
+    });
+});
+
+/**
+ * Get shop by ID
+ */
+const getShopById = catchAsync(async (req, res) => {
+    const shop = await Shop.findByPk(req.params.id);
+
+    if (!shop) {
+        throw new ApiError(404, 'Shop not found');
     }
-};
 
-// Get all shops
-exports.getAllShops = async (req, res, next) => {
-    try {
-        const shops = await Shop.findAll();
-        res.status(200).json({
-            success: true,
-            count: shops.length,
-            data: shops
-        });
-    } catch (error) {
-        next(error);
+    res.status(200).json({
+        success: true,
+        data: shop,
+    });
+});
+
+/**
+ * Update shop
+ */
+const updateShop = catchAsync(async (req, res) => {
+    const shop = await Shop.findByPk(req.params.id);
+
+    if (!shop) {
+        throw new ApiError(404, 'Shop not found');
     }
-};
 
-// Get shop by ID
-exports.getShopById = async (req, res, next) => {
-    try {
-        const shop = await Shop.findByPk(req.params.id);
+    await shop.update(req.body);
 
-        if (!shop) {
-            return res.status(404).json({
-                success: false,
-                message: 'Shop not found'
-            });
-        }
+    res.status(200).json({
+        success: true,
+        data: shop,
+    });
+});
 
-        res.status(200).json({
-            success: true,
-            data: shop
-        });
-    } catch (error) {
-        next(error);
+/**
+ * Delete shop (soft delete)
+ */
+const deleteShop = catchAsync(async (req, res) => {
+    const shop = await Shop.findByPk(req.params.id);
+
+    if (!shop) {
+        throw new ApiError(404, 'Shop not found');
     }
-};
 
-// Update shop
-exports.updateShop = async (req, res, next) => {
-    try {
-        const shop = await Shop.findByPk(req.params.id);
+    await shop.destroy();
 
-        if (!shop) {
-            return res.status(404).json({
-                success: false,
-                message: 'Shop not found'
-            });
-        }
+    res.status(200).json({
+        success: true,
+        message: 'Shop deleted successfully',
+    });
+});
 
-        await shop.update(req.body);
-
-        res.status(200).json({
-            success: true,
-            data: shop
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-// Delete shop (soft delete)
-exports.deleteShop = async (req, res, next) => {
-    try {
-        const shop = await Shop.findByPk(req.params.id);
-
-        if (!shop) {
-            return res.status(404).json({
-                success: false,
-                message: 'Shop not found'
-            });
-        }
-
-        await shop.destroy(); // Soft delete due to paranoid: true
-
-        res.status(200).json({
-            success: true,
-            message: 'Shop deleted successfully'
-        });
-    } catch (error) {
-        next(error);
-    }
+module.exports = {
+    createShop,
+    getAllShops,
+    getShopById,
+    updateShop,
+    deleteShop,
 };

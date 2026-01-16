@@ -1,9 +1,5 @@
 'use strict';
 
-/**
- * Migration: Create HenTypes Table
- */
-
 module.exports = {
     async up(queryInterface, Sequelize) {
         await queryInterface.createTable('hen_types', {
@@ -38,11 +34,7 @@ module.exports = {
             }
         });
 
-        // Add indexes
-        await queryInterface.addIndex('hen_types', ['code'], {
-            unique: true,
-            name: 'hen_types_code_unique'
-        });
+        await queryInterface.addIndex('hen_types', ['code'], { unique: true });
     },
 
     async down(queryInterface, Sequelize) {

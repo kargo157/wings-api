@@ -1,12 +1,5 @@
 'use strict';
 
-/**
- * Migration: Create Users Table
- * 
- * This migration creates the users table with all necessary fields,
- * constraints, and indexes for the Wings API application.
- */
-
 module.exports = {
     async up(queryInterface, Sequelize) {
         await queryInterface.createTable('users', {
@@ -44,9 +37,9 @@ module.exports = {
                 defaultValue: 'user'
             },
             status: {
-                type: Sequelize.ENUM('active', 'inactive', 'suspended'),
+                type: Sequelize.ENUM('Active', 'Inactive'),
                 allowNull: false,
-                defaultValue: 'active'
+                defaultValue: 'Active'
             },
             createdAt: {
                 type: Sequelize.DATE,
@@ -64,28 +57,12 @@ module.exports = {
             }
         });
 
-        // Add indexes
-        await queryInterface.addIndex('users', ['email'], {
-            unique: true,
-            name: 'users_email_unique'
-        });
-
-        await queryInterface.addIndex('users', ['username'], {
-            unique: true,
-            name: 'users_username_unique'
-        });
-
-        await queryInterface.addIndex('users', ['status'], {
-            name: 'users_status_idx'
-        });
-
-        await queryInterface.addIndex('users', ['role'], {
-            name: 'users_role_idx'
-        });
+        await queryInterface.addIndex('users', ['email'], { unique: true });
+        await queryInterface.addIndex('users', ['username'], { unique: true });
+        await queryInterface.addIndex('users', ['status']);
     },
 
     async down(queryInterface, Sequelize) {
-        // Drop table (indexes are dropped automatically)
         await queryInterface.dropTable('users');
     }
 };

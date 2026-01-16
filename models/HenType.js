@@ -5,27 +5,27 @@ const HenType = sequelize.define('HenType', {
     id: {
         type: DataTypes.INTEGER,
         primaryKey: true,
-        autoIncrement: true
+        autoIncrement: true,
     },
     code: {
         type: DataTypes.STRING,
         allowNull: false,
         unique: true,
         validate: {
-            notEmpty: true
-        }
+            notEmpty: true,
+        },
     },
     name: {
         type: DataTypes.STRING,
-        allowNull: false
+        allowNull: false,
     },
     description: {
         type: DataTypes.TEXT,
-        allowNull: true
-    }
+        allowNull: true,
+    },
 }, {
     tableName: 'hen_types',
-    timestamps: true
+    timestamps: true,
 });
 
 module.exports = HenType;

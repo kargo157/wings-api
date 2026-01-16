@@ -1,9 +1,5 @@
 'use strict';
 
-/**
- * Migration: Create Vehicles Table
- */
-
 module.exports = {
     async up(queryInterface, Sequelize) {
         await queryInterface.createTable('vehicles', {
@@ -24,7 +20,7 @@ module.exports = {
                 unique: true
             },
             vehicleType: {
-                type: Sequelize.ENUM('truck', 'pickup', 'van', 'other'),
+                type: Sequelize.ENUM('truck', 'van', 'pickup', 'other'),
                 allowNull: false,
                 defaultValue: 'pickup'
             },
@@ -46,9 +42,9 @@ module.exports = {
                 defaultValue: 0
             },
             status: {
-                type: Sequelize.ENUM('active', 'inactive', 'maintenance', 'retired'),
+                type: Sequelize.ENUM('Active', 'Inactive', 'Maintenance'),
                 allowNull: false,
-                defaultValue: 'active'
+                defaultValue: 'Active'
             },
             createdAt: {
                 type: Sequelize.DATE,
@@ -66,20 +62,9 @@ module.exports = {
             }
         });
 
-        // Add indexes
-        await queryInterface.addIndex('vehicles', ['vehicleId'], {
-            unique: true,
-            name: 'vehicles_vehicleid_unique'
-        });
-
-        await queryInterface.addIndex('vehicles', ['registrationNumber'], {
-            unique: true,
-            name: 'vehicles_registration_unique'
-        });
-
-        await queryInterface.addIndex('vehicles', ['status'], {
-            name: 'vehicles_status_idx'
-        });
+        await queryInterface.addIndex('vehicles', ['vehicleId'], { unique: true });
+        await queryInterface.addIndex('vehicles', ['registrationNumber'], { unique: true });
+        await queryInterface.addIndex('vehicles', ['status']);
     },
 
     async down(queryInterface, Sequelize) {

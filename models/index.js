@@ -7,7 +7,6 @@ const PoultryFarm = require('./PoultryFarm');
 const HenType = require('./HenType');
 const Shop = require('./Shop');
 const ShopOrder = require('./ShopOrder');
-const ShopOrderDetail = require('./ShopOrderDetail');
 const Delivery = require('./Delivery');
 
 // Define associations
@@ -15,11 +14,11 @@ const Delivery = require('./Delivery');
 // Shop <-> ShopOrder
 Shop.hasMany(ShopOrder, {
     foreignKey: 'shopId',
-    as: 'orders'
+    as: 'orders',
 });
 ShopOrder.belongsTo(Shop, {
     foreignKey: 'shopId',
-    as: 'shop'
+    as: 'shop',
 });
 
 // Vehicle <-> ShopOrder
@@ -27,32 +26,22 @@ ShopOrder.belongsTo(Shop, {
 Vehicle.hasMany(ShopOrder, {
     foreignKey: 'assignedVehicleId',
     sourceKey: 'vehicleId',
-    as: 'orders'
+    as: 'orders',
 });
 ShopOrder.belongsTo(Vehicle, {
     foreignKey: 'assignedVehicleId',
     targetKey: 'vehicleId',
-    as: 'vehicle'
-});
-
-// ShopOrder <-> ShopOrderDetail
-ShopOrder.hasMany(ShopOrderDetail, {
-    foreignKey: 'orderId',
-    as: 'orderDetails'
-});
-ShopOrderDetail.belongsTo(ShopOrder, {
-    foreignKey: 'orderId',
-    as: 'order'
+    as: 'vehicle',
 });
 
 // ShopOrder <-> Delivery
 ShopOrder.belongsTo(Delivery, {
     foreignKey: 'deliveryId',
-    as: 'delivery'
+    as: 'delivery',
 });
 Delivery.hasOne(ShopOrder, {
     foreignKey: 'deliveryId',
-    as: 'shopOrder'
+    as: 'shopOrder',
 });
 
 // Export all models and sequelize instance
@@ -64,6 +53,5 @@ module.exports = {
     HenType,
     Shop,
     ShopOrder,
-    ShopOrderDetail,
-    Delivery
+    Delivery,
 };

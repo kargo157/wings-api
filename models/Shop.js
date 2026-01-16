@@ -5,44 +5,44 @@ const Shop = sequelize.define('Shop', {
     id: {
         type: DataTypes.INTEGER,
         primaryKey: true,
-        autoIncrement: true
+        autoIncrement: true,
     },
     code: {
         type: DataTypes.STRING,
         allowNull: false,
         unique: true,
         validate: {
-            notEmpty: true
-        }
+            notEmpty: true,
+        },
     },
     name: {
         type: DataTypes.STRING,
-        allowNull: false
+        allowNull: false,
     },
     owner: {
         type: DataTypes.STRING,
-        allowNull: true
+        allowNull: true,
     },
     phoneNumber: {
         type: DataTypes.STRING,
-        allowNull: true
+        allowNull: true,
     },
     location: {
         type: DataTypes.STRING,
-        allowNull: true
+        allowNull: true,
     },
     status: {
         type: DataTypes.STRING,
         allowNull: false,
-        defaultValue: 'active',
+        defaultValue: 'Active',
         validate: {
-            isIn: [['active', 'inactive', 'suspended']]
-        }
-    }
+            isIn: [['Active', 'Inactive']],
+        },
+    },
 }, {
     tableName: 'shops',
     timestamps: true,
-    paranoid: true // Soft delete
+    paranoid: true,
 });
 
 module.exports = Shop;

@@ -1,95 +1,86 @@
 const { HenType } = require('../models');
+const catchAsync = require('../utils/catchAsync');
+const ApiError = require('../utils/ApiError');
 
-// Create a new hen type
-exports.createHenType = async (req, res, next) => {
-    try {
-        const henType = await HenType.create(req.body);
-        res.status(201).json({
-            success: true,
-            data: henType
-        });
-    } catch (error) {
-        next(error);
+/**
+ * Create a new hen type
+ */
+const createHenType = catchAsync(async (req, res) => {
+    const henType = await HenType.create(req.body);
+    res.status(201).json({
+        success: true,
+        data: henType,
+    });
+});
+
+/**
+ * Get all hen types
+ */
+const getAllHenTypes = catchAsync(async (req, res) => {
+    const henTypes = await HenType.findAll();
+    res.status(200).json({
+        success: true,
+        count: henTypes.length,
+        data: henTypes,
+    });
+});
+
+/**
+ * Get hen type by ID
+ */
+const getHenTypeById = catchAsync(async (req, res) => {
+    const henType = await HenType.findByPk(req.params.id);
+
+    if (!henType) {
+        throw new ApiError(404, 'Hen type not found');
     }
-};
 
-// Get all hen types
-exports.getAllHenTypes = async (req, res, next) => {
-    try {
-        const henTypes = await HenType.findAll();
-        res.status(200).json({
-            success: true,
-            count: henTypes.length,
-            data: henTypes
-        });
-    } catch (error) {
-        next(error);
+    res.status(200).json({
+        success: true,
+        data: henType,
+    });
+});
+
+/**
+ * Update hen type
+ */
+const updateHenType = catchAsync(async (req, res) => {
+    const henType = await HenType.findByPk(req.params.id);
+
+    if (!henType) {
+        throw new ApiError(404, 'Hen type not found');
     }
-};
 
-// Get hen type by ID
-exports.getHenTypeById = async (req, res, next) => {
-    try {
-        const henType = await HenType.findByPk(req.params.id);
+    await henType.update(req.body);
 
-        if (!henType) {
-            return res.status(404).json({
-                success: false,
-                message: 'Hen type not found'
-            });
-        }
+    res.status(200).json({
+        success: true,
+        data: henType,
+    });
+});
 
-        res.status(200).json({
-            success: true,
-            data: henType
-        });
-    } catch (error) {
-        next(error);
+/**
+ * Delete hen type
+ */
+const deleteHenType = catchAsync(async (req, res) => {
+    const henType = await HenType.findByPk(req.params.id);
+
+    if (!henType) {
+        throw new ApiError(404, 'Hen type not found');
     }
-};
 
-// Update hen type
-exports.updateHenType = async (req, res, next) => {
-    try {
-        const henType = await HenType.findByPk(req.params.id);
+    await henType.destroy();
 
-        if (!henType) {
-            return res.status(404).json({
-                success: false,
-                message: 'Hen type not found'
-            });
-        }
+    res.status(200).json({
+        success: true,
+        message: 'Hen type deleted successfully',
+    });
+});
 
-        await henType.update(req.body);
-
-        res.status(200).json({
-            success: true,
-            data: henType
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-// Delete hen type
-exports.deleteHenType = async (req, res, next) => {
-    try {
-        const henType = await HenType.findByPk(req.params.id);
-
-        if (!henType) {
-            return res.status(404).json({
-                success: false,
-                message: 'Hen type not found'
-            });
-        }
-
-        await henType.destroy();
-
-        res.status(200).json({
-            success: true,
-            message: 'Hen type deleted successfully'
-        });
-    } catch (error) {
-        next(error);
-    }
+module.exports = {
+    createHenType,
+    getAllHenTypes,
+    getHenTypeById,
+    updateHenType,
+    deleteHenType,
 };

@@ -1,11 +1,18 @@
 const express = require('express');
-const router = express.Router();
-const shopController = require('../controllers/shopController');
+const {
+    createShop,
+    getAllShops,
+    getShopById,
+    updateShop,
+    deleteShop,
+} = require('../controllers/shopController');
 
-router.post('/', shopController.createShop);
-router.get('/', shopController.getAllShops);
-router.get('/:id', shopController.getShopById);
-router.put('/:id', shopController.updateShop);
-router.delete('/:id', shopController.deleteShop);
+const router = express.Router();
+
+router.post('/', createShop);
+router.get('/', getAllShops);
+router.get('/:id', getShopById);
+router.put('/:id', updateShop);
+router.delete('/:id', deleteShop);
 
 module.exports = router;

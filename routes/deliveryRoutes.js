@@ -1,11 +1,18 @@
 const express = require('express');
-const router = express.Router();
-const deliveryController = require('../controllers/deliveryController');
+const {
+    createDelivery,
+    getAllDeliveries,
+    getDeliveryById,
+    updateDelivery,
+    deleteDelivery,
+} = require('../controllers/deliveryController');
 
-router.post('/', deliveryController.createDelivery);
-router.get('/', deliveryController.getAllDeliveries);
-router.get('/:id', deliveryController.getDeliveryById);
-router.put('/:id', deliveryController.updateDelivery);
-router.delete('/:id', deliveryController.deleteDelivery);
+const router = express.Router();
+
+router.post('/', createDelivery);
+router.get('/', getAllDeliveries);
+router.get('/:id', getDeliveryById);
+router.put('/:id', updateDelivery);
+router.delete('/:id', deleteDelivery);
 
 module.exports = router;

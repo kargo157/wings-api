@@ -6,55 +6,59 @@ const ShopOrder = sequelize.define('ShopOrder', {
         type: DataTypes.UUID,
         defaultValue: DataTypes.UUIDV4,
         primaryKey: true,
-        allowNull: false
+        allowNull: false,
     },
     orderCode: {
         type: DataTypes.STRING,
         allowNull: false,
-        unique: true
+        unique: true,
     },
     shopName: {
         type: DataTypes.STRING,
-        allowNull: false
+        allowNull: false,
     },
     shopCode: {
         type: DataTypes.STRING,
-        allowNull: false
+        allowNull: false,
     },
     status: {
         type: DataTypes.STRING,
         allowNull: false,
-        defaultValue: 'Pending',
+        defaultValue: 'Ordered',
+        validate: {
+            isIn: [['Ordered', 'Out for Delivery', 'Cancelled', 'Delivered']],
+        },
     },
     orderDate: {
         type: DataTypes.DATE,
         allowNull: false,
-        defaultValue: DataTypes.NOW
+        defaultValue: DataTypes.NOW,
     },
     scheduledDeliveryDate: {
         type: DataTypes.DATE,
-        allowNull: true
+        allowNull: true,
     },
     assignedVehicleId: {
         type: DataTypes.STRING,
-        allowNull: true
+        allowNull: true,
     },
     shopId: {
         type: DataTypes.INTEGER,
-        allowNull: true
+        allowNull: true,
     },
     deliveryId: {
         type: DataTypes.UUID,
         allowNull: true,
-        references: {
-            model: 'deliveries',
-            key: 'id'
-        }
-    }
+    },
+    orderDetails: {
+        type: DataTypes.JSON,
+        allowNull: true,
+        defaultValue: [],
+    },
 }, {
     tableName: 'shop_orders',
     timestamps: true,
-    paranoid: true // Soft delete
+    paranoid: true,
 });
 
 module.exports = ShopOrder;

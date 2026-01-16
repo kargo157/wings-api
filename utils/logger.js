@@ -13,11 +13,16 @@ if (!fs.existsSync(logsDir)) {
  */
 const customFormat = winston.format.combine(
     winston.format.timestamp({
-        format: 'YYYY-MM-DD HH:mm:ss'
+        format: 'YYYY-MM-DD HH:mm:ss',
     }),
     winston.format.errors({ stack: true }),
     winston.format.splat(),
-    winston.format.printf(({ timestamp, level, message, ...metadata }) => {
+    winston.format.printf(({
+        timestamp,
+        level,
+        message,
+        ...metadata
+    }) => {
         let msg = `${timestamp} [${level.toUpperCase()}]: ${message}`;
 
         // Add metadata if present
@@ -26,7 +31,7 @@ const customFormat = winston.format.combine(
         }
 
         return msg;
-    })
+    }),
 );
 
 /**
@@ -38,26 +43,26 @@ const logger = winston.createLogger({
         winston.format.timestamp(),
         winston.format.errors({ stack: true }),
         winston.format.splat(),
-        winston.format.json()
+        winston.format.json(),
     ),
     defaultMeta: {
         service: 'wings-api',
-        environment: process.env.NODE_ENV || 'development'
+        environment: process.env.NODE_ENV || 'development',
     },
     transports: [
         // Console output
         new winston.transports.Console({
             format: winston.format.combine(
                 winston.format.colorize(),
-                customFormat
-            )
+                customFormat,
+            ),
         }),
 
         // All logs
         new winston.transports.File({
             filename: path.join(logsDir, 'combined.log'),
             maxsize: 5242880, // 5MB
-            maxFiles: 5
+            maxFiles: 5,
         }),
 
         // Error logs
@@ -65,7 +70,7 @@ const logger = winston.createLogger({
             filename: path.join(logsDir, 'error.log'),
             level: 'error',
             maxsize: 5242880,
-            maxFiles: 5
+            maxFiles: 5,
         }),
 
         // Database logs
@@ -73,23 +78,23 @@ const logger = winston.createLogger({
             filename: path.join(logsDir, 'database.log'),
             level: 'debug',
             maxsize: 5242880,
-            maxFiles: 5
-        })
+            maxFiles: 5,
+        }),
     ],
 
     // Handle exceptions
     exceptionHandlers: [
         new winston.transports.File({
-            filename: path.join(logsDir, 'exceptions.log')
-        })
+            filename: path.join(logsDir, 'exceptions.log'),
+        }),
     ],
 
     // Handle rejections
     rejectionHandlers: [
         new winston.transports.File({
-            filename: path.join(logsDir, 'rejections.log')
-        })
-    ]
+            filename: path.join(logsDir, 'rejections.log'),
+        }),
+    ],
 });
 
 /**
@@ -98,7 +103,7 @@ const logger = winston.createLogger({
 logger.stream = {
     write: (message) => {
         logger.info(message.trim());
-    }
+    },
 };
 
 /**
@@ -108,14 +113,14 @@ logger.query = (sql, timing) => {
     if (process.env.DB_LOGGING === 'true') {
         logger.debug('Database Query', {
             sql: sql.substring(0, 200), // Truncate long queries
-            timing: `${timing}ms`
+            timing: `${timing}ms`,
         });
 
         // Warn about slow queries
         if (timing > 1000) {
             logger.warn('Slow Query Detected', {
                 sql: sql.substring(0, 200),
-                timing: `${timing}ms`
+                timing: `${timing}ms`,
             });
         }
     }
