@@ -5,51 +5,51 @@ const PoultryFarm = sequelize.define('PoultryFarm', {
     id: {
         type: DataTypes.INTEGER,
         primaryKey: true,
-        autoIncrement: true
+        autoIncrement: true,
     },
     code: {
         type: DataTypes.STRING,
         allowNull: false,
         unique: true,
         validate: {
-            notEmpty: true
-        }
+            notEmpty: true,
+        },
     },
     name: {
         type: DataTypes.STRING,
-        allowNull: false
+        allowNull: false,
     },
     location: {
         type: DataTypes.STRING,
-        allowNull: true
+        allowNull: true,
     },
     owner: {
         type: DataTypes.STRING,
-        allowNull: true
+        allowNull: true,
     },
     pointOfContactName: {
         type: DataTypes.STRING,
-        allowNull: true
+        allowNull: true,
     },
     pointOfContactPhone: {
         type: DataTypes.STRING,
-        allowNull: true
+        allowNull: true,
     },
     phone: {
         type: DataTypes.STRING,
-        allowNull: true
+        allowNull: true,
     },
     status: {
         type: DataTypes.STRING,
         allowNull: false,
-        defaultValue: 'active',
+        defaultValue: 'Active',
         validate: {
-            isIn: [['active', 'inactive']]
-        }
-    }
+            isIn: [['Active', 'Inactive']],
+        },
+    },
 }, {
     tableName: 'poultry_farms',
-    timestamps: true
+    timestamps: true,
 });
 
 module.exports = PoultryFarm;

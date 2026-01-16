@@ -1,77 +1,62 @@
 const { Delivery, ShopOrder, sequelize } = require('../models');
+const catchAsync = require('../utils/catchAsync');
+const ApiError = require('../utils/ApiError');
 
-// Get all deliveries
-exports.getAllDeliveries = async (req, res, next) => {
-    try {
-        const deliveries = await Delivery.findAll({
-            include: [{
-                model: ShopOrder,
-                as: 'shopOrder',
-                attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'status']
-            }],
-            order: [['createdAt', 'DESC']]
-        });
+/**
+ * Get all deliveries
+ */
+const getAllDeliveries = catchAsync(async (req, res) => {
+    const deliveries = await Delivery.findAll({
+        include: [{
+            model: ShopOrder,
+            as: 'shopOrder',
+            attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'status'],
+        }],
+        order: [['createdAt', 'DESC']],
+    });
 
-        res.status(200).json({
-            success: true,
-            count: deliveries.length,
-            data: deliveries
-        });
-    } catch (error) {
-        next(error);
+    res.status(200).json({
+        success: true,
+        count: deliveries.length,
+        data: deliveries,
+    });
+});
+
+/**
+ * Get delivery by ID
+ */
+const getDeliveryById = catchAsync(async (req, res) => {
+    const delivery = await Delivery.findByPk(req.params.id, {
+        include: [{
+            model: ShopOrder,
+            as: 'shopOrder',
+            attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'status', 'orderDate', 'scheduledDeliveryDate'],
+        }],
+    });
+
+    if (!delivery) {
+        throw new ApiError(404, 'Delivery not found');
     }
-};
 
-// Get delivery by ID
-exports.getDeliveryById = async (req, res, next) => {
-    try {
-        const delivery = await Delivery.findByPk(req.params.id, {
-            include: [{
-                model: ShopOrder,
-                as: 'shopOrder',
-                attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'status', 'orderDate', 'scheduledDeliveryDate']
-            }]
-        });
+    res.status(200).json({
+        success: true,
+        data: delivery,
+    });
+});
 
-        if (!delivery) {
-            return res.status(404).json({
-                success: false,
-                message: 'Delivery not found'
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            data: delivery
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-// Create a new delivery
-exports.createDelivery = async (req, res, next) => {
+/**
+ * Create a new delivery
+ */
+const createDelivery = catchAsync(async (req, res) => {
     const t = await sequelize.transaction();
     try {
         const {
-            henDeliveries,
-            amountReceived,
-            paymentMethod,
-            deliveryDate,
-            status,
-            orderId // Optional: link to an order
+            orderId,
+            ...deliveryData
         } = req.body;
 
-        // Create the delivery
-        const delivery = await Delivery.create({
-            henDeliveries,
-            amountReceived,
-            paymentMethod,
-            deliveryDate,
-            status
-        }, { transaction: t });
+        const delivery = await Delivery.create(deliveryData, { transaction: t });
 
-        // If orderId is provided, link it to the order
         if (orderId) {
             const order = await ShopOrder.findByPk(orderId);
             if (order) {
@@ -81,104 +66,88 @@ exports.createDelivery = async (req, res, next) => {
 
         await t.commit();
 
-        // Fetch the complete delivery with related order
         const completeDelivery = await Delivery.findByPk(delivery.id, {
             include: [{
                 model: ShopOrder,
                 as: 'shopOrder',
-                attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'status']
-            }]
+                attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'status'],
+            }],
         });
 
         res.status(201).json({
             success: true,
-            data: completeDelivery
+            data: completeDelivery,
         });
     } catch (error) {
         await t.rollback();
-        next(error);
+        throw error;
     }
-};
+});
 
-// Update delivery
-exports.updateDelivery = async (req, res, next) => {
-    try {
-        const delivery = await Delivery.findByPk(req.params.id);
+/**
+ * Update delivery
+ */
+const updateDelivery = catchAsync(async (req, res) => {
+    const delivery = await Delivery.findByPk(req.params.id);
 
-        if (!delivery) {
-            return res.status(404).json({
-                success: false,
-                message: 'Delivery not found'
-            });
-        }
-
-        const {
-            henDeliveries,
-            amountReceived,
-            paymentMethod,
-            deliveryDate,
-            status
-        } = req.body;
-
-        await delivery.update({
-            henDeliveries,
-            amountReceived,
-            paymentMethod,
-            deliveryDate,
-            status
-        });
-
-        // Fetch updated delivery with relations
-        const updatedDelivery = await Delivery.findByPk(req.params.id, {
-            include: [{
-                model: ShopOrder,
-                as: 'shopOrder',
-                attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'status']
-            }]
-        });
-
-        res.status(200).json({
-            success: true,
-            data: updatedDelivery
-        });
-    } catch (error) {
-        next(error);
+    if (!delivery) {
+        throw new ApiError(404, 'Delivery not found');
     }
-};
 
-// Delete delivery
-exports.deleteDelivery = async (req, res, next) => {
+    await delivery.update(req.body);
+
+    const updatedDelivery = await Delivery.findByPk(req.params.id, {
+        include: [{
+            model: ShopOrder,
+            as: 'shopOrder',
+            attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'status'],
+        }],
+    });
+
+    res.status(200).json({
+        success: true,
+        data: updatedDelivery,
+    });
+});
+
+/**
+ * Delete delivery
+ */
+const deleteDelivery = catchAsync(async (req, res) => {
     const t = await sequelize.transaction();
     try {
         const delivery = await Delivery.findByPk(req.params.id);
 
         if (!delivery) {
-            return res.status(404).json({
-                success: false,
-                message: 'Delivery not found'
-            });
+            throw new ApiError(404, 'Delivery not found');
         }
 
-        // Unlink from any orders before deletion
         await ShopOrder.update(
             { deliveryId: null },
             {
                 where: { deliveryId: delivery.id },
-                transaction: t
-            }
+                transaction: t,
+            },
         );
 
-        // Delete the delivery
         await delivery.destroy({ transaction: t });
 
         await t.commit();
 
         res.status(200).json({
             success: true,
-            message: 'Delivery deleted successfully'
+            message: 'Delivery deleted successfully',
         });
     } catch (error) {
         await t.rollback();
-        next(error);
+        throw error;
     }
+});
+
+module.exports = {
+    getAllDeliveries,
+    getDeliveryById,
+    createDelivery,
+    updateDelivery,
+    deleteDelivery,
 };

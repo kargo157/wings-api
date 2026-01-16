@@ -1,7 +1,16 @@
-const { ShopOrder, ShopOrderDetail, Shop, Vehicle, Delivery, sequelize } = require('../models');
-const { Op } = require('sequelize');
+const {
+    ShopOrder,
+    Shop,
+    Vehicle,
+    Delivery,
+    sequelize,
+} = require('../models');
+const catchAsync = require('../utils/catchAsync');
+const ApiError = require('../utils/ApiError');
 
-// Helper to transform DB order object to the requested API response format
+/**
+ * Helper to transform DB order object to the requested API response format
+ */
 const transformOrderResponse = (order) => {
     const plainOrder = order.get({ plain: true });
 
@@ -14,30 +23,28 @@ const transformOrderResponse = (order) => {
         orderDate: plainOrder.orderDate,
         scheduledDeliveryDate: plainOrder.scheduledDeliveryDate,
         assignedVehicleId: plainOrder.assignedVehicleId,
-        orderDetails: plainOrder.orderDetails ? plainOrder.orderDetails.map(detail => ({
-            henType: detail.henType,
-            birdCount: detail.birdCount,
-            weightKg: detail.weightKg
-        })) : [],
-        deliveryData: plainOrder.delivery || null
+        orderDetails: plainOrder.orderDetails || [],
+        deliveryData: plainOrder.delivery || null,
     };
 };
 
-// Create a new order with order details and delivery data
-exports.createOrder = async (req, res, next) => {
-    const t = await sequelize.transaction();
-    try {
-        const {
-            shopName, shopCode, status, orderDate, scheduledDeliveryDate, assignedVehicleId,
-            orderDetails,
-            deliveryData
-        } = req.body;
+/**
+ * Create a new order with order details and delivery data
+ */
+const createOrder = catchAsync(async (req, res) => {
+    const {
+        shopCode,
+        deliveryData,
+        ...orderBody
+    } = req.body;
 
-        // 1. Generate orderCode (SHOPCODE-SEQUENCE)
-        // Find the count of orders for this shop to determine the sequence
+    const t = await sequelize.transaction();
+
+    try {
+        // 1. Generate orderCode (SHOPCODE-ORDERCOUNT)
         const orderCount = await ShopOrder.count({
-            where: { shopCode: shopCode },
-            paranoid: false // Count even soft-deleted for unique sequence
+            where: { shopCode },
+            paranoid: false,
         });
         const orderCode = `${shopCode}-${orderCount + 1}`;
 
@@ -48,121 +55,93 @@ exports.createOrder = async (req, res, next) => {
             deliveryId = delivery.id;
         }
 
-        // 3. Create the order
+        // 3. Create the order (orderDetails will be part of orderBody)
         const order = await ShopOrder.create({
-            shopName,
+            ...orderBody,
             shopCode,
             orderCode,
-            status,
-            orderDate,
-            scheduledDeliveryDate,
-            assignedVehicleId,
-            deliveryId
+            deliveryId,
         }, { transaction: t });
-
-        // 4. Create order details if provided
-        if (orderDetails && Array.isArray(orderDetails)) {
-            const details = orderDetails.map(detail => ({
-                ...detail,
-                orderId: order.orderId
-            }));
-            await ShopOrderDetail.bulkCreate(details, { transaction: t });
-        }
 
         await t.commit();
 
-        // Fetch the complete order with details and delivery
         const completeOrder = await ShopOrder.findByPk(order.orderId, {
             include: [
-                { model: ShopOrderDetail, as: 'orderDetails' },
-                { model: Delivery, as: 'delivery' }
-            ]
+                { model: Delivery, as: 'delivery' },
+            ],
         });
 
         res.status(201).json({
             success: true,
-            data: transformOrderResponse(completeOrder)
+            data: transformOrderResponse(completeOrder),
         });
     } catch (error) {
         await t.rollback();
-        next(error);
+        throw error;
     }
-};
+});
 
-// Get all orders with eager loading
-exports.getAllOrders = async (req, res, next) => {
-    try {
-        const orders = await ShopOrder.findAll({
-            include: [
-                { model: ShopOrderDetail, as: 'orderDetails' },
-                { model: Delivery, as: 'delivery' }
-            ],
-            order: [['orderDate', 'DESC']]
-        });
+/**
+ * Get all orders with eager loading
+ */
+const getAllOrders = catchAsync(async (req, res) => {
+    const orders = await ShopOrder.findAll({
+        include: [
+            { model: Delivery, as: 'delivery' },
+        ],
+        order: [['orderDate', 'DESC']],
+    });
 
-        // Transform all orders to the requested format
-        const transformedOrders = orders.map(order => transformOrderResponse(order));
+    const transformedOrders = orders.map((order) => transformOrderResponse(order));
 
-        res.status(200).json({
-            success: true,
-            count: transformedOrders.length,
-            data: transformedOrders
-        });
-    } catch (error) {
-        next(error);
+    res.status(200).json({
+        success: true,
+        count: transformedOrders.length,
+        data: transformedOrders,
+    });
+});
+
+/**
+ * Get order by ID with all related data
+ */
+const getOrderById = catchAsync(async (req, res) => {
+    const order = await ShopOrder.findByPk(req.params.id, {
+        include: [
+            { model: Shop, as: 'shop' },
+            { model: Vehicle, as: 'vehicle' },
+            { model: Delivery, as: 'delivery' },
+        ],
+    });
+
+    if (!order) {
+        throw new ApiError(404, 'Order not found');
     }
-};
 
-// Get order by ID with all related data
-exports.getOrderById = async (req, res, next) => {
-    try {
-        const order = await ShopOrder.findByPk(req.params.id, {
-            include: [
-                { model: ShopOrderDetail, as: 'orderDetails' },
-                { model: Shop, as: 'shop' },
-                { model: Vehicle, as: 'vehicle' },
-                { model: Delivery, as: 'delivery' }
-            ]
-        });
+    res.status(200).json({
+        success: true,
+        data: transformOrderResponse(order),
+    });
+});
 
-        if (!order) {
-            return res.status(404).json({
-                success: false,
-                message: 'Order not found'
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            data: transformOrderResponse(order)
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-// Update order
-exports.updateOrder = async (req, res, next) => {
+/**
+ * Update order
+ */
+const updateOrder = catchAsync(async (req, res) => {
     const t = await sequelize.transaction();
+
     try {
         const order = await ShopOrder.findByPk(req.params.id, {
-            include: [{ model: Delivery, as: 'delivery' }]
+            include: [{ model: Delivery, as: 'delivery' }],
         });
 
         if (!order) {
-            await t.rollback();
-            return res.status(404).json({
-                success: false,
-                message: 'Order not found'
-            });
+            throw new ApiError(404, 'Order not found');
         }
 
         const { deliveryData, ...orderData } = req.body;
 
-        // Update basic order data
         await order.update(orderData, { transaction: t });
 
-        // Update or create delivery data
         if (deliveryData) {
             if (order.deliveryId) {
                 const delivery = await Delivery.findByPk(order.deliveryId);
@@ -177,68 +156,70 @@ exports.updateOrder = async (req, res, next) => {
 
         const updatedOrder = await ShopOrder.findByPk(req.params.id, {
             include: [
-                { model: ShopOrderDetail, as: 'orderDetails' },
-                { model: Delivery, as: 'delivery' }
-            ]
+                { model: Delivery, as: 'delivery' },
+            ],
         });
 
         res.status(200).json({
             success: true,
-            data: transformOrderResponse(updatedOrder)
+            data: transformOrderResponse(updatedOrder),
         });
     } catch (error) {
         await t.rollback();
-        next(error);
+        throw error;
     }
-};
+});
 
-// Delete order (soft delete)
-exports.deleteOrder = async (req, res, next) => {
-    try {
-        const order = await ShopOrder.findByPk(req.params.id);
+/**
+ * Delete order (soft delete)
+ */
+const deleteOrder = catchAsync(async (req, res) => {
+    const order = await ShopOrder.findByPk(req.params.id);
 
-        if (!order) {
-            return res.status(404).json({
-                success: false,
-                message: 'Order not found'
-            });
-        }
-
-        await order.destroy(); // Soft delete
-
-        res.status(200).json({
-            success: true,
-            message: 'Order deleted successfully'
-        });
-    } catch (error) {
-        next(error);
+    if (!order) {
+        throw new ApiError(404, 'Order not found');
     }
-};
 
-exports.addDeliveryData = async (req, res, next) => {
-    // Simply update the deliveryData field via updateOrder logic
+    await order.destroy();
+
+    res.status(200).json({
+        success: true,
+        message: 'Order deleted successfully',
+    });
+});
+
+/**
+ * Add or update delivery data
+ */
+const addDeliveryData = catchAsync(async (req, res) => {
     req.body = { deliveryData: req.body };
-    return exports.updateOrder(req, res, next);
-};
+    return updateOrder(req, res);
+});
 
-exports.getDeliveryData = async (req, res, next) => {
-    try {
-        const order = await ShopOrder.findByPk(req.params.id, {
-            include: [{ model: Delivery, as: 'delivery' }]
-        });
+/**
+ * Get delivery data for an order
+ */
+const getDeliveryData = catchAsync(async (req, res) => {
+    const order = await ShopOrder.findByPk(req.params.id, {
+        include: [{ model: Delivery, as: 'delivery' }],
+    });
 
-        if (!order) {
-            return res.status(404).json({
-                success: false,
-                message: 'Order not found'
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            data: order.delivery || null
-        });
-    } catch (error) {
-        next(error);
+    if (!order) {
+        throw new ApiError(404, 'Order not found');
     }
+
+    res.status(200).json({
+        success: true,
+        data: order.delivery || null,
+    });
+});
+
+module.exports = {
+    createOrder,
+    getAllOrders,
+    getOrderById,
+    updateOrder,
+    deleteOrder,
+    addDeliveryData,
+    getDeliveryData,
 };

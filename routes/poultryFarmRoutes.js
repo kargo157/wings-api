@@ -1,11 +1,18 @@
 const express = require('express');
-const router = express.Router();
-const poultryFarmController = require('../controllers/poultryFarmController');
+const {
+    createPoultryFarm,
+    getAllPoultryFarms,
+    getPoultryFarmById,
+    updatePoultryFarm,
+    deletePoultryFarm,
+} = require('../controllers/poultryFarmController');
 
-router.post('/', poultryFarmController.createPoultryFarm);
-router.get('/', poultryFarmController.getAllPoultryFarms);
-router.get('/:id', poultryFarmController.getPoultryFarmById);
-router.put('/:id', poultryFarmController.updatePoultryFarm);
-router.delete('/:id', poultryFarmController.deletePoultryFarm);
+const router = express.Router();
+
+router.post('/', createPoultryFarm);
+router.get('/', getAllPoultryFarms);
+router.get('/:id', getPoultryFarmById);
+router.put('/:id', updatePoultryFarm);
+router.delete('/:id', deletePoultryFarm);
 
 module.exports = router;

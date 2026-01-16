@@ -5,36 +5,35 @@ const Delivery = sequelize.define('Delivery', {
     id: {
         type: DataTypes.UUID,
         defaultValue: DataTypes.UUIDV4,
-        primaryKey: true
+        primaryKey: true,
     },
     henDeliveries: {
         type: DataTypes.JSON,
         allowNull: true,
-        defaultValue: []
-        // Example: [{ henType: 'Boiler', birdCount: 100, weightKg: 150 }]
+        defaultValue: [],
     },
     amountReceived: {
         type: DataTypes.DECIMAL(10, 2),
         allowNull: true,
-        defaultValue: 0.00
+        defaultValue: 0.00,
     },
     paymentMethod: {
         type: DataTypes.STRING,
-        allowNull: true
+        allowNull: true,
     },
     deliveryDate: {
         type: DataTypes.DATE,
         allowNull: true,
-        defaultValue: DataTypes.NOW
+        defaultValue: DataTypes.NOW,
     },
     status: {
         type: DataTypes.STRING,
         allowNull: false,
-        defaultValue: 'Completed'
-    }
+        defaultValue: 'Completed',
+    },
 }, {
     tableName: 'deliveries',
-    timestamps: true
+    timestamps: true,
 });
 
 module.exports = Delivery;

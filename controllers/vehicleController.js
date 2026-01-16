@@ -1,95 +1,86 @@
 const { Vehicle } = require('../models');
+const catchAsync = require('../utils/catchAsync');
+const ApiError = require('../utils/ApiError');
 
-// Create a new vehicle
-exports.createVehicle = async (req, res, next) => {
-    try {
-        const vehicle = await Vehicle.create(req.body);
-        res.status(201).json({
-            success: true,
-            data: vehicle
-        });
-    } catch (error) {
-        next(error);
+/**
+ * Create a new vehicle
+ */
+const createVehicle = catchAsync(async (req, res) => {
+    const vehicle = await Vehicle.create(req.body);
+    res.status(201).json({
+        success: true,
+        data: vehicle,
+    });
+});
+
+/**
+ * Get all vehicles
+ */
+const getAllVehicles = catchAsync(async (req, res) => {
+    const vehicles = await Vehicle.findAll();
+    res.status(200).json({
+        success: true,
+        count: vehicles.length,
+        data: vehicles,
+    });
+});
+
+/**
+ * Get vehicle by ID
+ */
+const getVehicleById = catchAsync(async (req, res) => {
+    const vehicle = await Vehicle.findByPk(req.params.id);
+
+    if (!vehicle) {
+        throw new ApiError(404, 'Vehicle not found');
     }
-};
 
-// Get all vehicles
-exports.getAllVehicles = async (req, res, next) => {
-    try {
-        const vehicles = await Vehicle.findAll();
-        res.status(200).json({
-            success: true,
-            count: vehicles.length,
-            data: vehicles
-        });
-    } catch (error) {
-        next(error);
+    res.status(200).json({
+        success: true,
+        data: vehicle,
+    });
+});
+
+/**
+ * Update vehicle
+ */
+const updateVehicle = catchAsync(async (req, res) => {
+    const vehicle = await Vehicle.findByPk(req.params.id);
+
+    if (!vehicle) {
+        throw new ApiError(404, 'Vehicle not found');
     }
-};
 
-// Get vehicle by ID
-exports.getVehicleById = async (req, res, next) => {
-    try {
-        const vehicle = await Vehicle.findByPk(req.params.id);
+    await vehicle.update(req.body);
 
-        if (!vehicle) {
-            return res.status(404).json({
-                success: false,
-                message: 'Vehicle not found'
-            });
-        }
+    res.status(200).json({
+        success: true,
+        data: vehicle,
+    });
+});
 
-        res.status(200).json({
-            success: true,
-            data: vehicle
-        });
-    } catch (error) {
-        next(error);
+/**
+ * Delete vehicle (soft delete)
+ */
+const deleteVehicle = catchAsync(async (req, res) => {
+    const vehicle = await Vehicle.findByPk(req.params.id);
+
+    if (!vehicle) {
+        throw new ApiError(404, 'Vehicle not found');
     }
-};
 
-// Update vehicle
-exports.updateVehicle = async (req, res, next) => {
-    try {
-        const vehicle = await Vehicle.findByPk(req.params.id);
+    await vehicle.destroy();
 
-        if (!vehicle) {
-            return res.status(404).json({
-                success: false,
-                message: 'Vehicle not found'
-            });
-        }
+    res.status(200).json({
+        success: true,
+        message: 'Vehicle deleted successfully',
+    });
+});
 
-        await vehicle.update(req.body);
-
-        res.status(200).json({
-            success: true,
-            data: vehicle
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-// Delete vehicle (soft delete)
-exports.deleteVehicle = async (req, res, next) => {
-    try {
-        const vehicle = await Vehicle.findByPk(req.params.id);
-
-        if (!vehicle) {
-            return res.status(404).json({
-                success: false,
-                message: 'Vehicle not found'
-            });
-        }
-
-        await vehicle.destroy(); // Soft delete due to paranoid: true
-
-        res.status(200).json({
-            success: true,
-            message: 'Vehicle deleted successfully'
-        });
-    } catch (error) {
-        next(error);
-    }
+module.exports = {
+    createVehicle,
+    getAllVehicles,
+    getVehicleById,
+    updateVehicle,
+    deleteVehicle,
 };

@@ -1,9 +1,5 @@
 'use strict';
 
-/**
- * Migration: Create PoultryFarms Table
- */
-
 module.exports = {
     async up(queryInterface, Sequelize) {
         await queryInterface.createTable('poultry_farms', {
@@ -43,9 +39,9 @@ module.exports = {
                 allowNull: true
             },
             status: {
-                type: Sequelize.ENUM('active', 'inactive'),
+                type: Sequelize.ENUM('Active', 'Inactive'),
                 allowNull: false,
-                defaultValue: 'active'
+                defaultValue: 'Active'
             },
             createdAt: {
                 type: Sequelize.DATE,
@@ -59,15 +55,8 @@ module.exports = {
             }
         });
 
-        // Add indexes
-        await queryInterface.addIndex('poultry_farms', ['code'], {
-            unique: true,
-            name: 'poultry_farms_code_unique'
-        });
-
-        await queryInterface.addIndex('poultry_farms', ['status'], {
-            name: 'poultry_farms_status_idx'
-        });
+        await queryInterface.addIndex('poultry_farms', ['code'], { unique: true });
+        await queryInterface.addIndex('poultry_farms', ['status']);
     },
 
     async down(queryInterface, Sequelize) {

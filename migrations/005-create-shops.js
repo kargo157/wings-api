@@ -1,9 +1,5 @@
 'use strict';
 
-/**
- * Migration: Create Shops Table
- */
-
 module.exports = {
     async up(queryInterface, Sequelize) {
         await queryInterface.createTable('shops', {
@@ -35,9 +31,9 @@ module.exports = {
                 allowNull: true
             },
             status: {
-                type: Sequelize.ENUM('active', 'inactive', 'suspended'),
+                type: Sequelize.ENUM('Active', 'Inactive'),
                 allowNull: false,
-                defaultValue: 'active'
+                defaultValue: 'Active'
             },
             createdAt: {
                 type: Sequelize.DATE,
@@ -55,15 +51,8 @@ module.exports = {
             }
         });
 
-        // Add indexes
-        await queryInterface.addIndex('shops', ['code'], {
-            unique: true,
-            name: 'shops_code_unique'
-        });
-
-        await queryInterface.addIndex('shops', ['status'], {
-            name: 'shops_status_idx'
-        });
+        await queryInterface.addIndex('shops', ['code'], { unique: true });
+        await queryInterface.addIndex('shops', ['status']);
     },
 
     async down(queryInterface, Sequelize) {

@@ -4,7 +4,7 @@ A production-ready Node.js backend application using Express and Sequelize ORM t
 
 ## 🚀 Features
 
-- **8 Core Entities**: User, Vehicle, PoultryFarm, HenType, Shop, ShopOrder, ShopOrderDetail, Delivery
+- **7 Core Entities**: User, Vehicle, PoultryFarm, HenType, Shop, ShopOrder, Delivery
 - **Complete REST API**: Full CRUD operations for all entities
 - **AWS Aurora PostgreSQL**: Production-grade relational database with RDS
 - **Sequelize ORM**: Database migrations, seeding, and model management
@@ -154,9 +154,8 @@ wings-api/
 │   ├── PoultryFarm.js         # Poultry farm model
 │   ├── HenType.js             # Hen type model
 │   ├── Shop.js                # Shop model
-│   ├── ShopOrder.js           # Shop order model
-│   ├── ShopOrderDetail.js     # Order line items model
-│   └── Delivery.js            # Delivery data model
+│   ├── ShopOrder.js           # Shop order model (with JSON line items)
+│   └── Delivery.js            # Delivery data model (with JSON line items)
 ├── controllers/               # Business logic for each entity
 ├── routes/                    # API route definitions
 ├── migrations/                # Database migration files
@@ -270,10 +269,8 @@ curl -X POST http://localhost:3000/api/orders \
 - **ShopOrder** `belongsTo` **Shop**
 - **Vehicle** `hasMany` **ShopOrder**
 - **ShopOrder** `belongsTo` **Vehicle**
-- **ShopOrder** `hasMany` **ShopOrderDetail**
-- **ShopOrderDetail** `belongsTo` **ShopOrder**
-- **ShopOrder** `hasOne` **Delivery**
-- **Delivery** `belongsTo` **ShopOrder**
+- **ShopOrder** `belongsTo` **Delivery**
+- **Delivery** `hasOne` **ShopOrder**
 
 ### Soft Deletes
 

@@ -1,11 +1,18 @@
 const express = require('express');
-const router = express.Router();
-const henTypeController = require('../controllers/henTypeController');
+const {
+    createHenType,
+    getAllHenTypes,
+    getHenTypeById,
+    updateHenType,
+    deleteHenType,
+} = require('../controllers/henTypeController');
 
-router.post('/', henTypeController.createHenType);
-router.get('/', henTypeController.getAllHenTypes);
-router.get('/:id', henTypeController.getHenTypeById);
-router.put('/:id', henTypeController.updateHenType);
-router.delete('/:id', henTypeController.deleteHenType);
+const router = express.Router();
+
+router.post('/', createHenType);
+router.get('/', getAllHenTypes);
+router.get('/:id', getHenTypeById);
+router.put('/:id', updateHenType);
+router.delete('/:id', deleteHenType);
 
 module.exports = router;

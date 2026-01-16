@@ -1,9 +1,5 @@
 'use strict';
 
-/**
- * Migration: Create Deliveries Table
- */
-
 module.exports = {
     async up(queryInterface, Sequelize) {
         await queryInterface.createTable('deliveries', {
@@ -49,14 +45,8 @@ module.exports = {
             }
         });
 
-        // Add indexes
-        await queryInterface.addIndex('deliveries', ['status'], {
-            name: 'deliveries_status_idx'
-        });
-
-        await queryInterface.addIndex('deliveries', ['deliveryDate'], {
-            name: 'deliveries_delivery_date_idx'
-        });
+        await queryInterface.addIndex('deliveries', ['status']);
+        await queryInterface.addIndex('deliveries', ['deliveryDate']);
     },
 
     async down(queryInterface, Sequelize) {

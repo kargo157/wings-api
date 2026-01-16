@@ -5,62 +5,65 @@ const User = sequelize.define('User', {
     id: {
         type: DataTypes.INTEGER,
         primaryKey: true,
-        autoIncrement: true
+        autoIncrement: true,
     },
     username: {
         type: DataTypes.STRING,
         allowNull: false,
         unique: true,
         validate: {
-            notEmpty: true
-        }
+            notEmpty: true,
+        },
     },
     firstName: {
         type: DataTypes.STRING,
-        allowNull: false
+        allowNull: false,
     },
     lastName: {
         type: DataTypes.STRING,
-        allowNull: false
+        allowNull: false,
     },
     fullName: {
         type: DataTypes.VIRTUAL,
         get() {
             return `${this.firstName} ${this.lastName}`;
-        }
+        },
+        set() {
+            throw new Error('Do not try to set the `fullName` value!');
+        },
     },
     email: {
         type: DataTypes.STRING,
         allowNull: false,
         unique: true,
         validate: {
-            isEmail: true
-        }
+            isEmail: true,
+        },
     },
     phone: {
         type: DataTypes.STRING,
-        allowNull: true
+        allowNull: true,
     },
     role: {
         type: DataTypes.STRING,
         allowNull: false,
         defaultValue: 'user',
         validate: {
-            isIn: [['admin', 'driver', 'manager', 'user']]
-        }
+            isIn: [['admin', 'driver', 'manager', 'user']],
+        },
     },
     status: {
         type: DataTypes.STRING,
         allowNull: false,
-        defaultValue: 'active',
+        defaultValue: 'Active',
         validate: {
-            isIn: [['active', 'inactive', 'suspended']]
-        }
-    }
+            isIn: [['Active', 'Inactive']],
+        },
+    },
 }, {
     tableName: 'users',
     timestamps: true,
-    paranoid: true // Soft delete
+    paranoid: true,
 });
 
 module.exports = User;

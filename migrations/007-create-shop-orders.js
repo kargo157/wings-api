@@ -1,9 +1,5 @@
 'use strict';
 
-/**
- * Migration: Create ShopOrders Table
- */
-
 module.exports = {
     async up(queryInterface, Sequelize) {
         await queryInterface.createTable('shop_orders', {
@@ -27,9 +23,9 @@ module.exports = {
                 allowNull: false
             },
             status: {
-                type: Sequelize.STRING(50),
+                type: Sequelize.ENUM('Ordered', 'Out for Delivery', 'Cancelled', 'Delivered'),
                 allowNull: false,
-                defaultValue: 'Pending'
+                defaultValue: 'Ordered'
             },
             orderDate: {
                 type: Sequelize.DATE,
@@ -42,7 +38,13 @@ module.exports = {
             },
             assignedVehicleId: {
                 type: Sequelize.STRING(50),
-                allowNull: true
+                allowNull: true,
+                references: {
+                    model: 'vehicles',
+                    key: 'vehicleId'
+                },
+                onUpdate: 'CASCADE',
+                onDelete: 'SET NULL'
             },
             shopId: {
                 type: Sequelize.INTEGER,
@@ -64,6 +66,11 @@ module.exports = {
                 onUpdate: 'CASCADE',
                 onDelete: 'SET NULL'
             },
+            orderDetails: {
+                type: Sequelize.JSON,
+                allowNull: true,
+                defaultValue: '[]'
+            },
             createdAt: {
                 type: Sequelize.DATE,
                 allowNull: false,
@@ -80,27 +87,11 @@ module.exports = {
             }
         });
 
-        // Add indexes
-        await queryInterface.addIndex('shop_orders', ['orderCode'], {
-            unique: true,
-            name: 'shop_orders_order_code_unique'
-        });
-
-        await queryInterface.addIndex('shop_orders', ['shopId'], {
-            name: 'shop_orders_shop_id_idx'
-        });
-
-        await queryInterface.addIndex('shop_orders', ['deliveryId'], {
-            name: 'shop_orders_delivery_id_idx'
-        });
-
-        await queryInterface.addIndex('shop_orders', ['status'], {
-            name: 'shop_orders_status_idx'
-        });
-
-        await queryInterface.addIndex('shop_orders', ['orderDate'], {
-            name: 'shop_orders_order_date_idx'
-        });
+        await queryInterface.addIndex('shop_orders', ['orderCode'], { unique: true });
+        await queryInterface.addIndex('shop_orders', ['shopId']);
+        await queryInterface.addIndex('shop_orders', ['deliveryId']);
+        await queryInterface.addIndex('shop_orders', ['status']);
+        await queryInterface.addIndex('shop_orders', ['assignedVehicleId']);
     },
 
     async down(queryInterface, Sequelize) {

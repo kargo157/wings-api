@@ -9,66 +9,75 @@ const { v4: uuidv4 } = require('uuid');
 
 module.exports = {
     async up(queryInterface, Sequelize) {
-        const now = new Date();
-        const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-        const twoDaysAgo = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000);
+        return queryInterface.sequelize.transaction(async (transaction) => {
+            const now = new Date();
+            const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+            const twoDaysAgo = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000);
 
-        // Generate fixed UUIDs for reference in shop_orders seeder
-        const deliveryIds = {
-            del1: '11111111-1111-1111-1111-111111111111',
-            del2: '22222222-2222-2222-2222-222222222222',
-            del3: '33333333-3333-3333-3333-333333333333'
-        };
+            // Check if deliveries already exist to avoid duplicates
+            const existingDeliveries = await queryInterface.sequelize.query(
+                `SELECT id FROM deliveries WHERE "paymentMethod" IN ('Cash', 'UPI', 'Bank Transfer') AND status = 'Completed'`,
+                {
+                    type: queryInterface.sequelize.QueryTypes.SELECT,
+                    transaction
+                }
+            );
 
-        await queryInterface.bulkInsert('deliveries', [
-            {
-                id: deliveryIds.del1,
-                henDeliveries: JSON.stringify([
-                    { henType: 'Broiler', birdCount: 100, weightKg: 180 },
-                    { henType: 'Layer', birdCount: 50, weightKg: 75 }
-                ]),
-                amountReceived: 25000.00,
-                paymentMethod: 'Cash',
-                deliveryDate: twoDaysAgo,
-                status: 'Completed',
-                createdAt: twoDaysAgo,
-                updatedAt: twoDaysAgo
-            },
-            {
-                id: deliveryIds.del2,
-                henDeliveries: JSON.stringify([
-                    { henType: 'Country', birdCount: 75, weightKg: 112.5 }
-                ]),
-                amountReceived: 18000.00,
-                paymentMethod: 'UPI',
-                deliveryDate: yesterday,
-                status: 'Completed',
-                createdAt: yesterday,
-                updatedAt: yesterday
-            },
-            {
-                id: deliveryIds.del3,
-                henDeliveries: JSON.stringify([
-                    { henType: 'Broiler', birdCount: 200, weightKg: 360 }
-                ]),
-                amountReceived: 45000.00,
-                paymentMethod: 'Bank Transfer',
-                deliveryDate: now,
-                status: 'Completed',
-                createdAt: now,
-                updatedAt: now
+            if (existingDeliveries.length > 0) {
+                console.log('Demo deliveries already exist. Skipping...');
+                return;
             }
-        ], {});
+
+            await queryInterface.bulkInsert('deliveries', [
+                {
+                    id: uuidv4(),
+                    henDeliveries: JSON.stringify([
+                        { henType: 'Broiler', birdCount: 100, weightKg: 180 },
+                        { henType: 'Layer', birdCount: 50, weightKg: 75 }
+                    ]),
+                    amountReceived: 25000.00,
+                    paymentMethod: 'Cash',
+                    deliveryDate: twoDaysAgo,
+                    status: 'Completed',
+                    createdAt: twoDaysAgo,
+                    updatedAt: twoDaysAgo
+                },
+                {
+                    id: uuidv4(),
+                    henDeliveries: JSON.stringify([
+                        { henType: 'Country', birdCount: 75, weightKg: 112.5 }
+                    ]),
+                    amountReceived: 18000.00,
+                    paymentMethod: 'UPI',
+                    deliveryDate: yesterday,
+                    status: 'Completed',
+                    createdAt: yesterday,
+                    updatedAt: yesterday
+                },
+                {
+                    id: uuidv4(),
+                    henDeliveries: JSON.stringify([
+                        { henType: 'Broiler', birdCount: 200, weightKg: 360 }
+                    ]),
+                    amountReceived: 45000.00,
+                    paymentMethod: 'Bank Transfer',
+                    deliveryDate: now,
+                    status: 'Completed',
+                    createdAt: now,
+                    updatedAt: now
+                }
+            ], { transaction });
+        });
     },
 
     async down(queryInterface, Sequelize) {
+        // Delete deliveries based on distinct attributes used in seed
         await queryInterface.bulkDelete('deliveries', {
-            id: {
-                [Sequelize.Op.in]: [
-                    '11111111-1111-1111-1111-111111111111',
-                    '22222222-2222-2222-2222-222222222222',
-                    '33333333-3333-3333-3333-333333333333'
-                ]
+            paymentMethod: {
+                [Sequelize.Op.in]: ['Cash', 'UPI', 'Bank Transfer']
+            },
+            amountReceived: {
+                [Sequelize.Op.in]: [25000.00, 18000.00, 45000.00]
             }
         }, {});
     }

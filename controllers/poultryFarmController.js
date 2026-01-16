@@ -1,95 +1,86 @@
 const { PoultryFarm } = require('../models');
+const catchAsync = require('../utils/catchAsync');
+const ApiError = require('../utils/ApiError');
 
-// Create a new poultry farm
-exports.createPoultryFarm = async (req, res, next) => {
-    try {
-        const farm = await PoultryFarm.create(req.body);
-        res.status(201).json({
-            success: true,
-            data: farm
-        });
-    } catch (error) {
-        next(error);
+/**
+ * Create a new poultry farm
+ */
+const createPoultryFarm = catchAsync(async (req, res) => {
+    const farm = await PoultryFarm.create(req.body);
+    res.status(201).json({
+        success: true,
+        data: farm,
+    });
+});
+
+/**
+ * Get all poultry farms
+ */
+const getAllPoultryFarms = catchAsync(async (req, res) => {
+    const farms = await PoultryFarm.findAll();
+    res.status(200).json({
+        success: true,
+        count: farms.length,
+        data: farms,
+    });
+});
+
+/**
+ * Get poultry farm by ID
+ */
+const getPoultryFarmById = catchAsync(async (req, res) => {
+    const farm = await PoultryFarm.findByPk(req.params.id);
+
+    if (!farm) {
+        throw new ApiError(404, 'Poultry farm not found');
     }
-};
 
-// Get all poultry farms
-exports.getAllPoultryFarms = async (req, res, next) => {
-    try {
-        const farms = await PoultryFarm.findAll();
-        res.status(200).json({
-            success: true,
-            count: farms.length,
-            data: farms
-        });
-    } catch (error) {
-        next(error);
+    res.status(200).json({
+        success: true,
+        data: farm,
+    });
+});
+
+/**
+ * Update poultry farm
+ */
+const updatePoultryFarm = catchAsync(async (req, res) => {
+    const farm = await PoultryFarm.findByPk(req.params.id);
+
+    if (!farm) {
+        throw new ApiError(404, 'Poultry farm not found');
     }
-};
 
-// Get poultry farm by ID
-exports.getPoultryFarmById = async (req, res, next) => {
-    try {
-        const farm = await PoultryFarm.findByPk(req.params.id);
+    await farm.update(req.body);
 
-        if (!farm) {
-            return res.status(404).json({
-                success: false,
-                message: 'Poultry farm not found'
-            });
-        }
+    res.status(200).json({
+        success: true,
+        data: farm,
+    });
+});
 
-        res.status(200).json({
-            success: true,
-            data: farm
-        });
-    } catch (error) {
-        next(error);
+/**
+ * Delete poultry farm
+ */
+const deletePoultryFarm = catchAsync(async (req, res) => {
+    const farm = await PoultryFarm.findByPk(req.params.id);
+
+    if (!farm) {
+        throw new ApiError(404, 'Poultry farm not found');
     }
-};
 
-// Update poultry farm
-exports.updatePoultryFarm = async (req, res, next) => {
-    try {
-        const farm = await PoultryFarm.findByPk(req.params.id);
+    await farm.destroy();
 
-        if (!farm) {
-            return res.status(404).json({
-                success: false,
-                message: 'Poultry farm not found'
-            });
-        }
+    res.status(200).json({
+        success: true,
+        message: 'Poultry farm deleted successfully',
+    });
+});
 
-        await farm.update(req.body);
-
-        res.status(200).json({
-            success: true,
-            data: farm
-        });
-    } catch (error) {
-        next(error);
-    }
-};
-
-// Delete poultry farm
-exports.deletePoultryFarm = async (req, res, next) => {
-    try {
-        const farm = await PoultryFarm.findByPk(req.params.id);
-
-        if (!farm) {
-            return res.status(404).json({
-                success: false,
-                message: 'Poultry farm not found'
-            });
-        }
-
-        await farm.destroy();
-
-        res.status(200).json({
-            success: true,
-            message: 'Poultry farm deleted successfully'
-        });
-    } catch (error) {
-        next(error);
-    }
+module.exports = {
+    createPoultryFarm,
+    getAllPoultryFarms,
+    getPoultryFarmById,
+    updatePoultryFarm,
+    deletePoultryFarm,
 };
