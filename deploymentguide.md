@@ -136,7 +136,7 @@ This makes your app accessible on port 80 (standard HTTP) instead of 3000.
     ```nginx
     server {
         listen 80;
-        server_name _;
+        server_name wings-api.yellanti.in;
 
         location / {
             proxy_pass http://localhost:3000;
@@ -153,13 +153,16 @@ This makes your app accessible on port 80 (standard HTTP) instead of 3000.
     sudo systemctl restart nginx
     ```
 
-Now you should be able to visit `http://<YOUR_EC2_PUBLIC_IP>` in your browser!
+Now you should be able to visit `http://wings-api.yellanti.in` in your browser!
 
 ---
 
 ## Step 7: SSL Setup (Optional but Recommended)
 
 For HTTPS (requires a custom domain name):
+> [!IMPORTANT]
+> **Ensure your DNS is configured!**
+> Go to your domain provider (where you bought `yellanti.in`) and ensure an **A Record** for `wings-api` points to your EC2 Public IP (`3.110.107.31`).
 
 1.  **Install Certbot**:
     ```bash
@@ -167,5 +170,5 @@ For HTTPS (requires a custom domain name):
     ```
 2.  **Run Certbot**:
     ```bash
-    sudo certbot --nginx -d yourdomain.com
+    sudo certbot --nginx -d wings-api.yellanti.in
     ```
