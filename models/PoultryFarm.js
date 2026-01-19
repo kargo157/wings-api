@@ -42,9 +42,9 @@ const PoultryFarm = sequelize.define('PoultryFarm', {
     status: {
         type: DataTypes.STRING,
         allowNull: false,
-        defaultValue: 'Active',
+        defaultValue: 'active',
         validate: {
-            isIn: [['Active', 'Inactive']],
+            isIn: [['active', 'inactive']],
         },
     },
 }, {

@@ -23,9 +23,9 @@ module.exports = {
                 allowNull: false
             },
             status: {
-                type: Sequelize.ENUM('Ordered', 'Out for Delivery', 'Cancelled', 'Delivered'),
+                type: Sequelize.ENUM('ordered', 'out for delivery', 'cancelled', 'delivered'),
                 allowNull: false,
-                defaultValue: 'Ordered'
+                defaultValue: 'ordered'
             },
             orderDate: {
                 type: Sequelize.DATE,

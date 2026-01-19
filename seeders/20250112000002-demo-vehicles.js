@@ -18,7 +18,7 @@ module.exports = {
                 model: 'LPT 1613',
                 year: 2022,
                 henCapacity: 5000,
-                status: 'Active',
+                status: 'active',
                 createdAt: now,
                 updatedAt: now
             },
@@ -30,7 +30,7 @@ module.exports = {
                 model: 'Bolero Pickup',
                 year: 2023,
                 henCapacity: 2000,
-                status: 'Active',
+                status: 'active',
                 createdAt: now,
                 updatedAt: now
             },
@@ -42,7 +42,7 @@ module.exports = {
                 model: 'Ace',
                 year: 2021,
                 henCapacity: 1500,
-                status: 'Active',
+                status: 'active',
                 createdAt: now,
                 updatedAt: now
             },
@@ -54,7 +54,7 @@ module.exports = {
                 model: 'Partner',
                 year: 2020,
                 henCapacity: 3000,
-                status: 'Maintenance',
+                status: 'maintenance',
                 createdAt: now,
                 updatedAt: now
             },
@@ -66,7 +66,7 @@ module.exports = {
                 model: 'Xenon',
                 year: 2023,
                 henCapacity: 1800,
-                status: 'Active',
+                status: 'active',
                 createdAt: now,
                 updatedAt: now
             }

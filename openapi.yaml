@@ -1003,7 +1003,7 @@ components:
           enum: [admin, driver, manager, user]
         status:
           type: string
-          enum: [Active, Inactive]
+          enum: [active, inactive]
         createdAt:
           type: string
           format: date-time
@@ -1040,8 +1040,8 @@ components:
           enum: [admin, driver, manager, user]
         status:
           type: string
-          enum: [Active, Inactive]
-          default: Active
+          enum: [active, inactive]
+          default: active
 
     Vehicle:
       type: object
@@ -1055,7 +1055,7 @@ components:
           type: string
         vehicleType:
           type: string
-          enum: [truck, van, pickup, other]
+          enum: [truck, van, pickup]
         make:
           type: string
         model:
@@ -1066,7 +1066,7 @@ components:
           type: integer
         status:
           type: string
-          enum: [Active, Inactive, Maintenance]
+          enum: [active, inactive, maintenance]
         createdAt:
           type: string
           format: date-time
@@ -1092,7 +1092,7 @@ components:
           type: string
         vehicleType:
           type: string
-          enum: [truck, van, pickup, other]
+          enum: [truck, van, pickup]
         make:
           type: string
         model:
@@ -1104,8 +1104,8 @@ components:
           minimum: 0
         status:
           type: string
-          enum: [Active, Inactive, Maintenance]
-          default: Active
+          enum: [active, inactive, maintenance]
+          default: active
 
     PoultryFarm:
       type: object
@@ -1128,7 +1128,7 @@ components:
           type: string
         status:
           type: string
-          enum: [Active, Inactive]
+          enum: [active, inactive]
         createdAt:
           type: string
           format: date-time
@@ -1158,8 +1158,8 @@ components:
           type: string
         status:
           type: string
-          enum: [Active, Inactive]
-          default: Active
+          enum: [active, inactive]
+          default: active
 
     HenType:
       type: object
@@ -1209,7 +1209,7 @@ components:
           type: string
         status:
           type: string
-          enum: [Active, Inactive]
+          enum: [active, inactive]
         createdAt:
           type: string
           format: date-time
@@ -1239,8 +1239,8 @@ components:
           type: string
         status:
           type: string
-          enum: [Active, Inactive]
-          default: Active
+          enum: [active, inactive]
+          default: active
 
     ShopOrder:
       type: object
@@ -1258,7 +1258,7 @@ components:
           type: string
         status:
           type: string
-          enum: [Ordered, Out for Delivery, Cancelled, Delivered]
+          enum: [ordered, out for delivery, cancelled, delivered]
         orderDate:
           type: string
           format: date-time
@@ -1304,8 +1304,8 @@ components:
           type: string
         status:
           type: string
-          enum: [Ordered, Out for Delivery, Cancelled, Delivered]
-          default: Ordered
+          enum: [ordered, out for delivery, cancelled, delivered]
+          default: ordered
         orderDate:
           type: string
           format: date-time
@@ -1336,7 +1336,7 @@ components:
       properties:
         status:
           type: string
-          enum: [Ordered, Out for Delivery, Cancelled, Delivered]
+          enum: [ordered, out for delivery, cancelled, delivered]
         scheduledDeliveryDate:
           type: string
           format: date-time

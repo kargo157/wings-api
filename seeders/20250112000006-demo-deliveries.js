@@ -16,7 +16,7 @@ module.exports = {
 
             // Check if deliveries already exist to avoid duplicates
             const existingDeliveries = await queryInterface.sequelize.query(
-                `SELECT id FROM deliveries WHERE "paymentMethod" IN ('Cash', 'UPI', 'Bank Transfer') AND status = 'Completed'`,
+                `SELECT id FROM deliveries WHERE "paymentMethod" IN ('Cash', 'UPI', 'Bank Transfer') AND status = 'completed'`,
                 {
                     type: queryInterface.sequelize.QueryTypes.SELECT,
                     transaction
@@ -38,7 +38,7 @@ module.exports = {
                     amountReceived: 25000.00,
                     paymentMethod: 'Cash',
                     deliveryDate: twoDaysAgo,
-                    status: 'Completed',
+                    status: 'completed',
                     createdAt: twoDaysAgo,
                     updatedAt: twoDaysAgo
                 },
@@ -50,7 +50,7 @@ module.exports = {
                     amountReceived: 18000.00,
                     paymentMethod: 'UPI',
                     deliveryDate: yesterday,
-                    status: 'Completed',
+                    status: 'completed',
                     createdAt: yesterday,
                     updatedAt: yesterday
                 },
@@ -62,7 +62,7 @@ module.exports = {
                     amountReceived: 45000.00,
                     paymentMethod: 'Bank Transfer',
                     deliveryDate: now,
-                    status: 'Completed',
+                    status: 'completed',
                     createdAt: now,
                     updatedAt: now
                 }

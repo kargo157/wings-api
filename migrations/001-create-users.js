@@ -32,14 +32,14 @@ module.exports = {
                 allowNull: true
             },
             role: {
-                type: Sequelize.ENUM('admin', 'driver', 'manager', 'user'),
+                type: Sequelize.ENUM('admin', 'driver', 'manager'),
                 allowNull: false,
-                defaultValue: 'user'
+                defaultValue: 'driver'
             },
             status: {
-                type: Sequelize.ENUM('Active', 'Inactive'),
+                type: Sequelize.ENUM('active', 'inactive'),
                 allowNull: false,
-                defaultValue: 'Active'
+                defaultValue: 'active'
             },
             createdAt: {
                 type: Sequelize.DATE,

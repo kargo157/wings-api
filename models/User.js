@@ -55,9 +55,9 @@ const User = sequelize.define('User', {
     status: {
         type: DataTypes.STRING,
         allowNull: false,
-        defaultValue: 'Active',
+        defaultValue: 'active',
         validate: {
-            isIn: [['Active', 'Inactive']],
+            isIn: [['active', 'inactive']],
         },
     },
 }, {

@@ -16,7 +16,7 @@ module.exports = {
                 owner: 'Ganesh Pillai',
                 phoneNumber: '9876601234',
                 location: 'T. Nagar, Chennai',
-                status: 'Active',
+                status: 'active',
                 createdAt: now,
                 updatedAt: now,
                 deletedAt: null
@@ -27,7 +27,7 @@ module.exports = {
                 owner: 'Arjun Reddy',
                 phoneNumber: '9876602345',
                 location: 'Anna Nagar, Chennai',
-                status: 'Active',
+                status: 'active',
                 createdAt: now,
                 updatedAt: now,
                 deletedAt: null
@@ -38,7 +38,7 @@ module.exports = {
                 owner: 'Mohammed Ali',
                 phoneNumber: '9876603456',
                 location: 'Vadapalani, Chennai',
-                status: 'Active',
+                status: 'active',
                 createdAt: now,
                 updatedAt: now,
                 deletedAt: null
@@ -49,7 +49,7 @@ module.exports = {
                 owner: 'Sathya Narayanan',
                 phoneNumber: '9876604567',
                 location: 'Adyar, Chennai',
-                status: 'Active',
+                status: 'active',
                 createdAt: now,
                 updatedAt: now,
                 deletedAt: null
@@ -60,7 +60,7 @@ module.exports = {
                 owner: 'Prakash Kumar',
                 phoneNumber: '9876605678',
                 location: 'Velachery, Chennai',
-                status: 'Inactive',
+                status: 'inactive',
                 createdAt: now,
                 updatedAt: now,
                 deletedAt: null

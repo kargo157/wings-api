@@ -24,9 +24,9 @@ const ShopOrder = sequelize.define('ShopOrder', {
     status: {
         type: DataTypes.STRING,
         allowNull: false,
-        defaultValue: 'Ordered',
+        defaultValue: 'ordered',
         validate: {
-            isIn: [['Ordered', 'Out for Delivery', 'Cancelled', 'Delivered']],
+            isIn: [['ordered', 'out for delivery', 'cancelled', 'delivered']],
         },
     },
     orderDate: {

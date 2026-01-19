@@ -17,7 +17,7 @@ module.exports = {
                 email: 'admin@wings.com',
                 phone: null,
                 role: 'admin',
-                status: 'Active',
+                status: 'active',
                 createdAt: now,
                 updatedAt: now
             },
@@ -28,7 +28,7 @@ module.exports = {
                 email: 'john.doe@wings.com',
                 phone: '9876543210',
                 role: 'driver',
-                status: 'Active',
+                status: 'active',
                 createdAt: now,
                 updatedAt: now
             },
@@ -39,7 +39,7 @@ module.exports = {
                 email: 'jane.smith@wings.com',
                 phone: '9876543211',
                 role: 'manager',
-                status: 'Active',
+                status: 'active',
                 createdAt: now,
                 updatedAt: now
             },
@@ -50,7 +50,7 @@ module.exports = {
                 email: 'bob.johnson@wings.com',
                 phone: '9876543212',
                 role: 'user',
-                status: 'Active',
+                status: 'active',
                 createdAt: now,
                 updatedAt: now
             }

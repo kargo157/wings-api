@@ -20,7 +20,7 @@ module.exports = {
                 unique: true
             },
             vehicleType: {
-                type: Sequelize.ENUM('truck', 'van', 'pickup', 'other'),
+                type: Sequelize.ENUM('truck', 'van', 'pickup'),
                 allowNull: false,
                 defaultValue: 'pickup'
             },
@@ -42,9 +42,9 @@ module.exports = {
                 defaultValue: 0
             },
             status: {
-                type: Sequelize.ENUM('Active', 'Inactive', 'Maintenance'),
+                type: Sequelize.ENUM('active', 'inactive', 'maintenance'),
                 allowNull: false,
-                defaultValue: 'Active'
+                defaultValue: 'active'
             },
             createdAt: {
                 type: Sequelize.DATE,

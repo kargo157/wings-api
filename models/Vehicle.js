@@ -28,7 +28,7 @@ const Vehicle = sequelize.define('Vehicle', {
         allowNull: false,
         defaultValue: 'pickup',
         validate: {
-            isIn: [['truck', 'van', 'pickup', 'other']],
+            isIn: [['truck', 'van', 'pickup']],
         },
     },
     make: {
@@ -54,9 +54,9 @@ const Vehicle = sequelize.define('Vehicle', {
     status: {
         type: DataTypes.STRING,
         allowNull: false,
-        defaultValue: 'Active',
+        defaultValue: 'active',
         validate: {
-            isIn: [['Active', 'Inactive', 'Maintenance']],
+            isIn: [['active', 'inactive', 'maintenance']],
         },
     },
 }, {

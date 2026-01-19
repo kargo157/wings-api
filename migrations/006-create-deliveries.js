@@ -31,7 +31,7 @@ module.exports = {
             status: {
                 type: Sequelize.STRING(50),
                 allowNull: false,
-                defaultValue: 'Completed'
+                defaultValue: 'completed'
             },
             createdAt: {
                 type: Sequelize.DATE,

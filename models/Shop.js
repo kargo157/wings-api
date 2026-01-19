@@ -34,9 +34,9 @@ const Shop = sequelize.define('Shop', {
     status: {
         type: DataTypes.STRING,
         allowNull: false,
-        defaultValue: 'Active',
+        defaultValue: 'active',
         validate: {
-            isIn: [['Active', 'Inactive']],
+            isIn: [['active', 'inactive']],
         },
     },
 }, {
