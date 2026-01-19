@@ -18,7 +18,7 @@ module.exports = {
                 pointOfContactName: 'Suresh Kumar',
                 pointOfContactPhone: '9876501234',
                 phone: '04222123456',
-                status: 'active',
+                status: 'Active',
                 createdAt: now,
                 updatedAt: now
             },
@@ -30,7 +30,7 @@ module.exports = {
                 pointOfContactName: 'Ramesh Babu',
                 pointOfContactPhone: '9876502345',
                 phone: '04287234567',
-                status: 'active',
+                status: 'Active',
                 createdAt: now,
                 updatedAt: now
             },
@@ -42,7 +42,7 @@ module.exports = {
                 pointOfContactName: 'Dr. Anand',
                 pointOfContactPhone: '9876503456',
                 phone: '04443456789',
-                status: 'active',
+                status: 'Active',
                 createdAt: now,
                 updatedAt: now
             },
@@ -54,7 +54,7 @@ module.exports = {
                 pointOfContactName: 'Karthik M',
                 pointOfContactPhone: '9876504567',
                 phone: '04244567890',
-                status: 'active',
+                status: 'Active',
                 createdAt: now,
                 updatedAt: now
             },
@@ -66,7 +66,7 @@ module.exports = {
                 pointOfContactName: 'Priya Devi',
                 pointOfContactPhone: '9876505678',
                 phone: '04275678901',
-                status: 'inactive',
+                status: 'Inactive',
                 createdAt: now,
                 updatedAt: now
             }

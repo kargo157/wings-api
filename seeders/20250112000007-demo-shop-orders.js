@@ -62,6 +62,27 @@ module.exports = {
                 console.warn('Not enough deliveries found. Some orders will differ from plan.');
             }
 
+
+            // Fetch Vehicles
+            const vehicles = await queryInterface.sequelize.query(
+                `SELECT id, "registrationNumber" FROM vehicles`,
+                {
+                    type: queryInterface.sequelize.QueryTypes.SELECT,
+                    transaction
+                }
+            );
+
+            const vehicleMap = vehicles.reduce((acc, vehicle) => {
+                acc[vehicle.registrationNumber] = vehicle.id;
+                return acc;
+            }, {});
+
+            const vehicle1 = vehicleMap['TN-01-AB-1234'] || null;
+            const vehicle2 = vehicleMap['TN-02-CD-5678'] || null;
+            const vehicle3 = vehicleMap['TN-03-EF-9012'] || null;
+            const vehicle4 = vehicleMap['TN-04-GH-3456'] || null;
+            const vehicle5 = vehicleMap['TN-05-IJ-7890'] || null;
+
             const delivery1 = deliveries[0] ? deliveries[0].id : null;
             const delivery2 = deliveries[1] ? deliveries[1].id : null;
             const delivery3 = deliveries[2] ? deliveries[2].id : null;
@@ -72,10 +93,10 @@ module.exports = {
                     orderCode: 'ORD-2025-0001',
                     shopName: shopMap['SH001']?.name || 'Fresh Chicken Center',
                     shopCode: 'SH001',
-                    status: 'delivered',
+                    status: 'Delivered',
                     orderDate: twoDaysAgo,
                     scheduledDeliveryDate: twoDaysAgo,
-                    assignedVehicleId: 'VH001',
+                    assignedVehicleId: vehicle1,
                     shopId: shopMap['SH001']?.id || null,
                     deliveryId: delivery1,
                     orderDetails: JSON.stringify([
@@ -91,10 +112,10 @@ module.exports = {
                     orderCode: 'ORD-2025-0002',
                     shopName: shopMap['SH002']?.name || 'Poultry Paradise',
                     shopCode: 'SH002',
-                    status: 'delivered',
+                    status: 'Delivered',
                     orderDate: yesterday,
                     scheduledDeliveryDate: yesterday,
-                    assignedVehicleId: 'VH002',
+                    assignedVehicleId: vehicle2,
                     shopId: shopMap['SH002']?.id || null,
                     deliveryId: delivery2,
                     orderDetails: JSON.stringify([
@@ -109,10 +130,10 @@ module.exports = {
                     orderCode: 'ORD-2025-0003',
                     shopName: shopMap['SH003']?.name || 'City Chicken Shop',
                     shopCode: 'SH003',
-                    status: 'delivered',
+                    status: 'Delivered',
                     orderDate: now,
                     scheduledDeliveryDate: now,
-                    assignedVehicleId: 'VH003',
+                    assignedVehicleId: vehicle3,
                     shopId: shopMap['SH003']?.id || null,
                     deliveryId: delivery3,
                     orderDetails: JSON.stringify([
@@ -127,10 +148,10 @@ module.exports = {
                     orderCode: 'ORD-2025-0004',
                     shopName: shopMap['SH004']?.name || 'Meat & Poultry Mart',
                     shopCode: 'SH004',
-                    status: 'out for delivery', // Will be corrected
+                    status: 'Out For Delivery', // Will be corrected
                     orderDate: now,
                     scheduledDeliveryDate: tomorrow,
-                    assignedVehicleId: 'VH004',
+                    assignedVehicleId: vehicle4,
                     shopId: shopMap['SH004']?.id || null,
                     deliveryId: null,
                     orderDetails: JSON.stringify([
@@ -146,7 +167,7 @@ module.exports = {
                     orderCode: 'ORD-2025-0005',
                     shopName: shopMap['SH001']?.name || 'Fresh Chicken Center',
                     shopCode: 'SH001',
-                    status: 'ordered',
+                    status: 'Ordered',
                     orderDate: now,
                     scheduledDeliveryDate: tomorrow,
                     assignedVehicleId: null,
@@ -160,7 +181,7 @@ module.exports = {
                     deletedAt: null
                 }
             ].map(order => {
-                if (order.status === 'out for delivery') order.status = 'out for delivery';
+                if (order.status === 'Out For Delivery') order.status = 'Out For Delivery';
                 return order;
             }), { transaction });
         });

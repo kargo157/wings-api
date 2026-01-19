@@ -23,9 +23,9 @@ module.exports = {
                 allowNull: false
             },
             status: {
-                type: Sequelize.ENUM('ordered', 'out for delivery', 'cancelled', 'delivered'),
+                type: Sequelize.ENUM('Ordered', 'Out For Delivery', 'Cancelled', 'Delivered'),
                 allowNull: false,
-                defaultValue: 'ordered'
+                defaultValue: 'Ordered'
             },
             orderDate: {
                 type: Sequelize.DATE,
@@ -37,11 +37,11 @@ module.exports = {
                 allowNull: true
             },
             assignedVehicleId: {
-                type: Sequelize.STRING(50),
+                type: Sequelize.INTEGER,
                 allowNull: true,
                 references: {
                     model: 'vehicles',
-                    key: 'vehicleId'
+                    key: 'id'
                 },
                 onUpdate: 'CASCADE',
                 onDelete: 'SET NULL'

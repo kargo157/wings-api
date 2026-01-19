@@ -9,11 +9,7 @@ module.exports = {
                 autoIncrement: true,
                 allowNull: false
             },
-            vehicleId: {
-                type: Sequelize.STRING(50),
-                allowNull: false,
-                unique: true
-            },
+
             registrationNumber: {
                 type: Sequelize.STRING(50),
                 allowNull: false,
@@ -42,9 +38,9 @@ module.exports = {
                 defaultValue: 0
             },
             status: {
-                type: Sequelize.ENUM('active', 'inactive', 'maintenance'),
+                type: Sequelize.ENUM('Active', 'Inactive', 'Maintenance'),
                 allowNull: false,
-                defaultValue: 'active'
+                defaultValue: 'Active'
             },
             createdAt: {
                 type: Sequelize.DATE,
@@ -62,7 +58,7 @@ module.exports = {
             }
         });
 
-        await queryInterface.addIndex('vehicles', ['vehicleId'], { unique: true });
+
         await queryInterface.addIndex('vehicles', ['registrationNumber'], { unique: true });
         await queryInterface.addIndex('vehicles', ['status']);
     },

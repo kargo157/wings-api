@@ -951,7 +951,7 @@ components:
       in: path
       required: true
       schema:
-        type: string
+        type: integer
       description: Vehicle ID
     
     PoultryFarmId:
@@ -1003,7 +1003,7 @@ components:
           enum: [admin, driver, manager, user]
         status:
           type: string
-          enum: [active, inactive]
+          enum: [Active, Inactive]
         createdAt:
           type: string
           format: date-time
@@ -1040,17 +1040,14 @@ components:
           enum: [admin, driver, manager, user]
         status:
           type: string
-          enum: [active, inactive]
-          default: active
+          enum: [Active, Inactive]
+          default: Active
 
     Vehicle:
       type: object
       properties:
         id:
           type: integer
-        vehicleId:
-          type: string
-          example: "v001-uuid-1234"
         registrationNumber:
           type: string
         vehicleType:
@@ -1066,7 +1063,7 @@ components:
           type: integer
         status:
           type: string
-          enum: [active, inactive, maintenance]
+          enum: [Active, Inactive, Maintenance]
         createdAt:
           type: string
           format: date-time
@@ -1081,13 +1078,10 @@ components:
     VehicleInput:
       type: object
       required:
-        - vehicleId
         - registrationNumber
         - vehicleType
         - henCapacity
       properties:
-        vehicleId:
-          type: string
         registrationNumber:
           type: string
         vehicleType:
@@ -1104,8 +1098,8 @@ components:
           minimum: 0
         status:
           type: string
-          enum: [active, inactive, maintenance]
-          default: active
+          enum: [Active, Inactive, Maintenance]
+          default: Active
 
     PoultryFarm:
       type: object
@@ -1128,7 +1122,7 @@ components:
           type: string
         status:
           type: string
-          enum: [active, inactive]
+          enum: [Active, Inactive]
         createdAt:
           type: string
           format: date-time
@@ -1158,8 +1152,8 @@ components:
           type: string
         status:
           type: string
-          enum: [active, inactive]
-          default: active
+          enum: [Active, Inactive]
+          default: Active
 
     HenType:
       type: object
@@ -1209,7 +1203,7 @@ components:
           type: string
         status:
           type: string
-          enum: [active, inactive]
+          enum: [Active, Inactive]
         createdAt:
           type: string
           format: date-time
@@ -1239,8 +1233,8 @@ components:
           type: string
         status:
           type: string
-          enum: [active, inactive]
-          default: active
+          enum: [Active, Inactive]
+          default: Active
 
     ShopOrder:
       type: object
@@ -1258,7 +1252,7 @@ components:
           type: string
         status:
           type: string
-          enum: [ordered, out for delivery, cancelled, delivered]
+          enum: [Ordered, Out For Delivery, Cancelled, Delivered]
         orderDate:
           type: string
           format: date-time
@@ -1266,7 +1260,7 @@ components:
           type: string
           format: date-time
         assignedVehicleId:
-          type: string
+          type: integer
           nullable: true
         shopId:
           type: integer
@@ -1304,8 +1298,8 @@ components:
           type: string
         status:
           type: string
-          enum: [ordered, out for delivery, cancelled, delivered]
-          default: ordered
+          enum: [Ordered, Out For Delivery, Cancelled, Delivered]
+          default: Ordered
         orderDate:
           type: string
           format: date-time
@@ -1313,7 +1307,7 @@ components:
           type: string
           format: date-time
         assignedVehicleId:
-          type: string
+          type: integer
         orderDetails:
           type: array
           items:
@@ -1336,12 +1330,12 @@ components:
       properties:
         status:
           type: string
-          enum: [ordered, out for delivery, cancelled, delivered]
+          enum: [Ordered, Out For Delivery, Cancelled, Delivered]
         scheduledDeliveryDate:
           type: string
           format: date-time
         assignedVehicleId:
-          type: string
+          type: integer
         deliveryData:
           $ref: '#/components/schemas/DeliveryData'
 

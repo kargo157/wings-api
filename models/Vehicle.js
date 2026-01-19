@@ -1,5 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
+const { setEnumCaseInsensitive } = require('../utils/modelHelpers');
 
 const Vehicle = sequelize.define('Vehicle', {
     id: {
@@ -7,14 +8,7 @@ const Vehicle = sequelize.define('Vehicle', {
         primaryKey: true,
         autoIncrement: true,
     },
-    vehicleId: {
-        type: DataTypes.STRING,
-        allowNull: false,
-        unique: true,
-        validate: {
-            notEmpty: true,
-        },
-    },
+
     registrationNumber: {
         type: DataTypes.STRING,
         allowNull: false,
@@ -52,12 +46,10 @@ const Vehicle = sequelize.define('Vehicle', {
         },
     },
     status: {
-        type: DataTypes.STRING,
+        type: DataTypes.ENUM('Active', 'Inactive', 'Maintenance'),
         allowNull: false,
-        defaultValue: 'active',
-        validate: {
-            isIn: [['active', 'inactive', 'maintenance']],
-        },
+        defaultValue: 'Active',
+        set: setEnumCaseInsensitive('status'),
     },
 }, {
     tableName: 'vehicles',

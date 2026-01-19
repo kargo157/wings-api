@@ -38,7 +38,7 @@ module.exports = {
                     amountReceived: 25000.00,
                     paymentMethod: 'Cash',
                     deliveryDate: twoDaysAgo,
-                    status: 'completed',
+                    status: 'Completed',
                     createdAt: twoDaysAgo,
                     updatedAt: twoDaysAgo
                 },
@@ -50,7 +50,7 @@ module.exports = {
                     amountReceived: 18000.00,
                     paymentMethod: 'UPI',
                     deliveryDate: yesterday,
-                    status: 'completed',
+                    status: 'Completed',
                     createdAt: yesterday,
                     updatedAt: yesterday
                 },
@@ -62,7 +62,7 @@ module.exports = {
                     amountReceived: 45000.00,
                     paymentMethod: 'Bank Transfer',
                     deliveryDate: now,
-                    status: 'completed',
+                    status: 'Completed',
                     createdAt: now,
                     updatedAt: now
                 }

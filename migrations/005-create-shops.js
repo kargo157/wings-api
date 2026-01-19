@@ -31,9 +31,9 @@ module.exports = {
                 allowNull: true
             },
             status: {
-                type: Sequelize.ENUM('active', 'inactive'),
+                type: Sequelize.ENUM('Active', 'Inactive'),
                 allowNull: false,
-                defaultValue: 'active'
+                defaultValue: 'Active'
             },
             createdAt: {
                 type: Sequelize.DATE,
