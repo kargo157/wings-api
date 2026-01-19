@@ -1,5 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
+const { setEnumCaseInsensitive } = require('../utils/modelHelpers');
 
 const Shop = sequelize.define('Shop', {
     id: {
@@ -32,12 +33,10 @@ const Shop = sequelize.define('Shop', {
         allowNull: true,
     },
     status: {
-        type: DataTypes.STRING,
+        type: DataTypes.ENUM('Active', 'Inactive'),
         allowNull: false,
         defaultValue: 'Active',
-        validate: {
-            isIn: [['Active', 'Inactive']],
-        },
+        set: setEnumCaseInsensitive('status'),
     },
 }, {
     tableName: 'shops',

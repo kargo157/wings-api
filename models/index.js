@@ -25,12 +25,10 @@ ShopOrder.belongsTo(Shop, {
 // Note: assignedVehicleId references vehicleId (unique field), not the primary key
 Vehicle.hasMany(ShopOrder, {
     foreignKey: 'assignedVehicleId',
-    sourceKey: 'vehicleId',
     as: 'orders',
 });
 ShopOrder.belongsTo(Vehicle, {
     foreignKey: 'assignedVehicleId',
-    targetKey: 'vehicleId',
     as: 'vehicle',
 });
 

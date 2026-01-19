@@ -34,7 +34,7 @@ module.exports = {
             role: {
                 type: Sequelize.ENUM('admin', 'driver', 'manager', 'user'),
                 allowNull: false,
-                defaultValue: 'user'
+                defaultValue: 'driver'
             },
             status: {
                 type: Sequelize.ENUM('Active', 'Inactive'),

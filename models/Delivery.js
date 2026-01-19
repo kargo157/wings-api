@@ -1,5 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
+const { setEnumCaseInsensitive } = require('../utils/modelHelpers');
 
 const Delivery = sequelize.define('Delivery', {
     id: {

@@ -1,5 +1,6 @@
 const { DataTypes } = require('sequelize');
 const sequelize = require('../config/database');
+const { setEnumCaseInsensitive } = require('../utils/modelHelpers');
 
 const ShopOrder = sequelize.define('ShopOrder', {
     orderId: {
@@ -22,12 +23,10 @@ const ShopOrder = sequelize.define('ShopOrder', {
         allowNull: false,
     },
     status: {
-        type: DataTypes.STRING,
+        type: DataTypes.ENUM('Ordered', 'Out For Delivery', 'Cancelled', 'Delivered'),
         allowNull: false,
         defaultValue: 'Ordered',
-        validate: {
-            isIn: [['Ordered', 'Out for Delivery', 'Cancelled', 'Delivered']],
-        },
+        set: setEnumCaseInsensitive('status'),
     },
     orderDate: {
         type: DataTypes.DATE,
@@ -39,7 +38,7 @@ const ShopOrder = sequelize.define('ShopOrder', {
         allowNull: true,
     },
     assignedVehicleId: {
-        type: DataTypes.STRING,
+        type: DataTypes.INTEGER,
         allowNull: true,
     },
     shopId: {
