@@ -39,6 +39,8 @@ tags:
     description: Order management with line items and delivery data
   - name: Deliveries
     description: Delivery tracking and management
+  - name: Poultry Orders
+    description: Poultry farm order management with pricing and bird tracking
 
 paths:
   /:
@@ -936,6 +938,141 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /api/poultry-orders:
+    get:
+      tags:
+        - Poultry Orders
+      summary: Get all poultry orders
+      description: Retrieve all poultry orders with denormalized farm and vehicle data
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/PoultryOrder"
+
+    post:
+      tags:
+        - Poultry Orders
+      summary: Create a new poultry order
+      description: Create a new poultry order with auto-generated order code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PoultryOrderInput"
+      responses:
+        "201":
+          description: Poultry order created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/PoultryOrder"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+
+  /api/poultry-orders/{id}:
+    get:
+      tags:
+        - Poultry Orders
+      summary: Get poultry order by ID
+      description: Retrieve a specific poultry order with denormalized farm and vehicle data
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: Poultry order ID
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/PoultryOrder"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    put:
+      tags:
+        - Poultry Orders
+      summary: Update poultry order
+      description: Update an existing poultry order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PoultryOrderInput"
+      responses:
+        "200":
+          description: Poultry order updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/PoultryOrder"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+    delete:
+      tags:
+        - Poultry Orders
+      summary: Delete poultry order
+      description: Delete a poultry order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Poultry order deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+        "404":
+          $ref: "#/components/responses/NotFound"
+
 components:
   parameters:
     UserId:
@@ -1439,6 +1576,131 @@ components:
           properties:
             deliveryData:
               $ref: "#/components/schemas/Delivery"
+
+    PoultryOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+        poultryOrderCode:
+          type: string
+          description: Auto-generated order code format {poultryCode}-{DDMMYY}-{orderCount}
+          example: "PF001-200126-1"
+        date:
+          type: string
+          format: date-time
+        poultryFarmId:
+          type: integer
+        poultryFarmName:
+          type: string
+        vehicleId:
+          type: integer
+          nullable: true
+          description: Foreign key to vehicle table
+        registrationNumber:
+          type: string
+          nullable: true
+          description: Denormalized vehicle registration number for quick access
+        birds:
+          type: integer
+          minimum: 1
+        totalWeight:
+          type: number
+          format: float
+          minimum: 0.01
+          description: Total weight of birds in kg
+        deliveredWeight:
+          type: number
+          format: float
+          nullable: true
+          description: Delivered weight of birds in kg (used for sinkage calculation)
+        averageBirdWeight:
+          type: number
+          format: float
+          readOnly: true
+          description: Calculated as totalWeight / birds
+        tentativePrice:
+          type: number
+          format: float
+          minimum: 0
+        tentativeAmount:
+          type: number
+          format: float
+          readOnly: true
+          description: Calculated as totalWeight * tentativePrice
+        sinkagePercent:
+          type: number
+          format: float
+          readOnly: true
+          nullable: true
+          description: Calculated as ((totalWeight - deliveredWeight) / totalWeight) * 100
+        sinkageAmount:
+          type: number
+          format: float
+          readOnly: true
+          nullable: true
+          description: Calculated as billingAmount * (sinkagePercent / 100)
+        billingPrice:
+          type: number
+          format: float
+          minimum: 0
+        billingAmount:
+          type: number
+          format: float
+          readOnly: true
+          description: Calculated as totalWeight * billingPrice
+        difference:
+          type: number
+          format: float
+          readOnly: true
+          description: Calculated as billingAmount - tentativeAmount
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    PoultryOrderInput:
+      type: object
+      required:
+        - poultryFarmId
+        - birds
+        - kg
+        - tentativePrice
+        - billingPrice
+      properties:
+        poultryFarmId:
+          type: integer
+        vehicleId:
+          type: integer
+          nullable: true
+          description: ID of the vehicle assigned to this order
+        date:
+          type: string
+          format: date-time
+          description: Optional, defaults to current date
+        birds:
+          type: integer
+          minimum: 1
+        totalWeight:
+          type: number
+          format: float
+          minimum: 0.01
+          description: Total weight of birds in kg
+        deliveredWeight:
+          type: number
+          format: float
+          nullable: true
+          description: Delivered weight of birds in kg (optional, used for sinkage calculation)
+        tentativePrice:
+          type: number
+          format: float
+          minimum: 0
+        billingPrice:
+          type: number
+          format: float
+          minimum: 0
 
     Error:
       type: object
