@@ -4,21 +4,21 @@
  */
 
 // Load test environment variables BEFORE importing database config
-require("dotenv").config({ path: ".env.test" });
+require('dotenv').config({ path: '.env.test' });
 
 // Set test environment
-process.env.NODE_ENV = "test";
+process.env.NODE_ENV = 'test';
 
-const sequelize = require("../config/database");
+const sequelize = require('../config/database');
 
 beforeAll(async () => {
   try {
     // Ensure database connection
     await sequelize.authenticate();
-    // Sync database for tests
-    await sequelize.sync({ alter: true });
+    // Sync database for tests (without alter to avoid constraint issues)
+    await sequelize.sync({ force: false, alter: false });
   } catch (error) {
-    console.error("Database setup error:", error.message);
+    console.error('Database setup error:', error.message);
     throw error;
   }
 });
@@ -26,11 +26,11 @@ beforeAll(async () => {
 afterAll(async () => {
   try {
     // Close database connection
-    if (sequelize && typeof sequelize.close === "function") {
+    if (sequelize && typeof sequelize.close === 'function') {
       await sequelize.close();
     }
   } catch (error) {
-    console.error("Error closing database:", error.message);
+    console.error('Error closing database:', error.message);
   }
 });
 
@@ -44,7 +44,7 @@ beforeEach(async () => {
       }
     }
   } catch (error) {
-    console.error("Error clearing database:", error.message);
+    console.error('Error clearing database:', error.message);
   }
 });
 

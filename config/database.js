@@ -16,7 +16,9 @@ const getSSLConfig = () => {
   const caPath = path.resolve(__dirname, 'rds-ca-bundle.pem');
 
   if (!fs.existsSync(caPath)) {
-    logger.warn('RDS CA certificate not found. SSL might fail. or run: npm run rds:download-cert');
+    logger.warn(
+      'RDS CA certificate not found. SSL might fail. or run: npm run rds:download-cert'
+    );
   }
 
   return {
@@ -61,7 +63,6 @@ const sequelizeConfig = {
     timestamps: true,
     underscored: false,
     freezeTableName: false,
-    paranoid: false,
   },
   retry: {
     max: 3,
