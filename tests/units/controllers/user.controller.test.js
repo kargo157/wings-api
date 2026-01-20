@@ -13,51 +13,49 @@ const {
 } = require("../../testUtils");
 
 describe("User Controller - Unit Tests", () => {
-  describe("Model Integration", () => {
-    it("should have User model available", () => {
-      expect(User).toBeDefined();
-    });
-
-    it("should be able to create users", async () => {
+  describe("User CRUD Operations", () => {
+    it("should create a user with valid data", async () => {
       const user = await createTestUser();
       expect(user).toHaveProperty("id");
       expect(user).toHaveProperty("username");
       expect(user).toHaveProperty("email");
+      expect(user.role).toBe("user");
+      expect(user.status).toBe("Active");
     });
 
-    it("should be able to find users by ID", async () => {
+    it("should find user by ID", async () => {
       const createdUser = await createTestUser();
       const foundUser = await User.findByPk(createdUser.id);
 
       expect(foundUser).toBeDefined();
       expect(foundUser.id).toBe(createdUser.id);
+      expect(foundUser.username).toBe(createdUser.username);
     });
 
-    it("should be able to update users", async () => {
+    it("should update user fields", async () => {
       const user = await createTestUser();
       const updatedUser = await user.update({
         firstName: "UpdatedFirst",
-        lastName: "UpdatedLast",
+        role: "admin",
       });
 
       expect(updatedUser.firstName).toBe("UpdatedFirst");
-      expect(updatedUser.lastName).toBe("UpdatedLast");
+      expect(updatedUser.role).toBe("admin");
     });
 
-    it("should be able to soft delete users", async () => {
+    it("should soft delete user", async () => {
       const user = await createTestUser();
       const userId = user.id;
 
       await user.destroy();
 
-      // User should not be found in normal query
       const deletedUser = await User.findByPk(userId);
       expect(deletedUser).toBeNull();
     });
   });
 
   describe("User Validation", () => {
-    it("should validate required fields", async () => {
+    it("should reject user with missing required fields", async () => {
       try {
         await User.create({
           firstName: "John",
@@ -70,7 +68,7 @@ describe("User Controller - Unit Tests", () => {
       }
     });
 
-    it("should validate email format", async () => {
+    it("should reject invalid email format", async () => {
       try {
         await User.create({
           username: "testuser",
@@ -109,7 +107,7 @@ describe("User Controller - Unit Tests", () => {
     });
   });
 
-  describe("Virtual Fields", () => {
+  describe("Virtual Fields and Defaults", () => {
     it("should generate fullName virtual field", async () => {
       const user = await createTestUser({
         firstName: "John",
@@ -118,15 +116,14 @@ describe("User Controller - Unit Tests", () => {
 
       expect(user.fullName).toBe("John Doe");
     });
-  });
 
-  describe("Default Values", () => {
     it("should set default role to 'user'", async () => {
       const user = await User.create({
         username: `user_${Date.now()}`,
         firstName: "John",
         lastName: "Doe",
         email: `test_${Date.now()}@example.com`,
+        phone: "9876543210",
       });
 
       expect(user.role).toBe("user");
@@ -138,6 +135,7 @@ describe("User Controller - Unit Tests", () => {
         firstName: "John",
         lastName: "Doe",
         email: `test_${Date.now()}@example.com`,
+        phone: "9876543210",
       });
 
       expect(user.status).toBe("Active");
