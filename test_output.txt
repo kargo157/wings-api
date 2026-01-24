@@ -1,0 +1,28 @@
+
+> wings-api@1.0.0 test
+> jest --detectOpenHandles --forceExit tests/integration/api/all_crud.api.test.js
+
+PASS tests/integration/api/all_crud.api.test.js (5.678 s)
+  Full CRUD Integration Tests
+    Users API
+      √ should perform full CRUD operations for Users (320 ms)
+    Vehicles API
+      √ should perform full CRUD operations for Vehicles (222 ms)
+    Poultry Farms API
+      √ should perform full CRUD operations for Poultry Farms (224 ms)
+    Hen Types API
+      √ should perform full CRUD operations for Hen Types (177 ms)
+    Shops API
+      √ should perform full CRUD operations for Shops (184 ms)
+    Shop Orders API
+      √ should perform full CRUD operations for Shop Orders (307 ms)
+    Poultry Orders API
+      √ should perform full CRUD operations for Poultry Orders (265 ms)
+    Deliveries API
+      √ should perform full CRUD operations for Deliveries (297 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       8 passed, 8 total
+Snapshots:   0 total
+Time:        5.752 s, estimated 6 s
+Ran all test suites matching /tests\\integration\\api\\all_crud.api.test.js/i.

@@ -17,7 +17,16 @@ const transformOrderResponse = (order) => {
     orderDate: plainOrder.orderDate,
     scheduledDeliveryDate: plainOrder.scheduledDeliveryDate,
     assignedVehicleId: plainOrder.assignedVehicleId,
+    shopId: plainOrder.shopId,
+    deliveryId: plainOrder.deliveryId,
     orderDetails: plainOrder.orderDetails || [],
+    henQuantity: plainOrder.henQuantity,
+    plannedWeight: plainOrder.plannedWeight,
+    deliveredQuantity: plainOrder.deliveredQuantity,
+    deliveredWeight: plainOrder.deliveredWeight,
+    poultryOrderIds: plainOrder.poultryOrderIds || [],
+    handledByUserId: plainOrder.handledByUserId,
+    deliveredAt: plainOrder.deliveredAt,
     deliveryData: plainOrder.delivery || null,
   };
 };
@@ -214,6 +223,82 @@ const getDeliveryData = catchAsync(async (req, res) => {
   });
 });
 
+/**
+ * Confirm delivery at shop (record actual weight and quantity)
+ */
+const confirmDelivery = catchAsync(async (req, res) => {
+  const { id } = req.params;
+  const { deliveredWeight, deliveredQuantity, handledByUserId } = req.body;
+
+  const order = await ShopOrder.findByPk(id);
+  if (!order) {
+    throw new ApiError(404, 'Order not found');
+  }
+
+  // Validate delivery quantity doesn't exceed ordered quantity
+  if (deliveredQuantity > order.henQuantity) {
+    throw new ApiError(
+      400,
+      `Delivered quantity (${deliveredQuantity}) cannot exceed ordered quantity (${order.henQuantity})`
+    );
+  }
+
+  // Update order
+  await order.update({
+    deliveredWeight,
+    deliveredQuantity,
+    deliveredAt: new Date(),
+    status: 'Delivered',
+    handledByUserId,
+  });
+
+  // Update related delivery line items if in a delivery
+  if (order.deliveryId) {
+    const { DeliveryLineItem } = require('../models');
+    const lineItem = await DeliveryLineItem.findOne({
+      where: { shopOrderId: id },
+    });
+
+    if (lineItem) {
+      await lineItem.update({
+        actualWeight: deliveredWeight,
+        actualHenCount: deliveredQuantity,
+        deliveredAt: new Date(),
+        status: 'Delivered',
+      });
+    }
+  }
+
+  const updatedOrder = await ShopOrder.findByPk(id);
+
+  res.status(200).json({
+    success: true,
+    message: 'Delivery confirmed successfully',
+    data: transformOrderResponse(updatedOrder),
+  });
+});
+
+/**
+ * Get aggregation report for all shop orders
+ */
+const getAggregationReport = catchAsync(async (req, res) => {
+  const demandHelper = require('../utils/demandHelper');
+
+  const totalDemand = await demandHelper.getTotalDemandAggregation();
+  const supplyDemandComparison = await demandHelper.compareSupplyDemand();
+
+  res.status(200).json({
+    success: true,
+    data: {
+      demandSummary: {
+        totalOrders: totalDemand.totalOrders,
+        totalHensOrdered: totalDemand.totalHensOrdered,
+      },
+      supplyComparison: supplyDemandComparison,
+    },
+  });
+});
+
 module.exports = {
   createOrder,
   getAllOrders,
@@ -222,4 +307,6 @@ module.exports = {
   deleteOrder,
   addDeliveryData,
   getDeliveryData,
+  confirmDelivery,
+  getAggregationReport,
 };

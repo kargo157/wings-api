@@ -43,6 +43,10 @@ const User = sequelize.define(
         isEmail: true,
       },
     },
+    password: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
     phone: {
       type: DataTypes.STRING,
       allowNull: false,
@@ -52,7 +56,7 @@ const User = sequelize.define(
       allowNull: false,
       defaultValue: 'user',
       validate: {
-        isIn: [['admin', 'driver', 'manager', 'user']],
+        isIn: [['admin', 'driver', 'manager', 'user', 'handler']],
       },
     },
     status: {

@@ -15,8 +15,8 @@ beforeAll(async () => {
   try {
     // Ensure database connection
     await sequelize.authenticate();
-    // Sync database for tests (without alter to avoid constraint issues)
-    await sequelize.sync({ force: false, alter: false });
+    // Sync database for tests (force: true to recreate tables and ensure schema match)
+    await sequelize.sync({ force: true });
   } catch (error) {
     console.error('Database setup error:', error.message);
     throw error;

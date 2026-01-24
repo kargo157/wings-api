@@ -1,0 +1,65 @@
+'use strict';
+
+module.exports = {
+  async up(queryInterface, Sequelize) {
+    await queryInterface.createTable('poultry_farms', {
+      id: {
+        type: Sequelize.INTEGER,
+        primaryKey: true,
+        autoIncrement: true,
+        allowNull: false,
+      },
+      code: {
+        type: Sequelize.STRING(50),
+        allowNull: false,
+        unique: true,
+      },
+      name: {
+        type: Sequelize.STRING(100),
+        allowNull: false,
+      },
+      location: {
+        type: Sequelize.STRING(255),
+        allowNull: true,
+      },
+      owner: {
+        type: Sequelize.STRING(100),
+        allowNull: true,
+      },
+      pointOfContactName: {
+        type: Sequelize.STRING(100),
+        allowNull: true,
+      },
+      pointOfContactPhone: {
+        type: Sequelize.STRING(20),
+        allowNull: true,
+      },
+      phone: {
+        type: Sequelize.STRING(20),
+        allowNull: true,
+      },
+      status: {
+        type: Sequelize.ENUM('Active', 'Inactive'),
+        allowNull: false,
+        defaultValue: 'Active',
+      },
+      createdAt: {
+        type: Sequelize.DATE,
+        allowNull: false,
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
+      },
+      updatedAt: {
+        type: Sequelize.DATE,
+        allowNull: false,
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
+      },
+    });
+
+    await queryInterface.addIndex('poultry_farms', ['code'], { unique: true });
+    await queryInterface.addIndex('poultry_farms', ['status']);
+  },
+
+  async down(queryInterface, Sequelize) {
+    await queryInterface.dropTable('poultry_farms');
+  },
+};

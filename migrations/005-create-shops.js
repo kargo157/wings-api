@@ -1,8 +1,8 @@
-"use strict";
+'use strict';
 
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.createTable("shops", {
+    await queryInterface.createTable('shops', {
       id: {
         type: Sequelize.INTEGER,
         primaryKey: true,
@@ -31,9 +31,9 @@ module.exports = {
         allowNull: true,
       },
       status: {
-        type: Sequelize.ENUM("Active", "Inactive"),
+        type: Sequelize.ENUM('Active', 'Inactive'),
         allowNull: false,
-        defaultValue: "Active",
+        defaultValue: 'Active',
       },
       discountPrice: {
         type: Sequelize.DECIMAL(10, 2),
@@ -43,12 +43,12 @@ module.exports = {
       createdAt: {
         type: Sequelize.DATE,
         allowNull: false,
-        defaultValue: Sequelize.literal("CURRENT_TIMESTAMP"),
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
       },
       updatedAt: {
         type: Sequelize.DATE,
         allowNull: false,
-        defaultValue: Sequelize.literal("CURRENT_TIMESTAMP"),
+        defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
       },
       deletedAt: {
         type: Sequelize.DATE,
@@ -56,11 +56,11 @@ module.exports = {
       },
     });
 
-    await queryInterface.addIndex("shops", ["code"], { unique: true });
-    await queryInterface.addIndex("shops", ["status"]);
+    await queryInterface.addIndex('shops', ['code'], { unique: true });
+    await queryInterface.addIndex('shops', ['status']);
   },
 
   async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable("shops");
+    await queryInterface.dropTable('shops');
   },
 };

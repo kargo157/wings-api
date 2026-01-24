@@ -18,6 +18,8 @@ const shopRoutes = require('./routes/shopRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const deliveryRoutes = require('./routes/deliveryRoutes');
 const poultryOrderRoutes = require('./routes/poultryOrderRoutes');
+const deliveryLineItemRoutes = require('./routes/deliveryLineItemRoutes');
+const reportRoutes = require('./routes/reportRoutes');
 
 const app = express();
 
@@ -32,17 +34,21 @@ app.use(express.urlencoded({ extended: true }));
 
 // Routes
 app.get('/', (req, res) => {
-    res.json({
-        message: 'Wings API - Poultry Logistics Management System',
-        version: '1.0.0',
-        documentation: '/api-docs',
-    });
+  res.json({
+    message: 'Wings API - Poultry Logistics Management System',
+    version: '1.0.0',
+    documentation: '/api-docs',
+  });
 });
 
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument, {
+app.use(
+  '/api-docs',
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerDocument, {
     customCss: '.swagger-ui .topbar { display: none }',
     customSiteTitle: 'Wings API Documentation',
-}));
+  })
+);
 
 app.use('/api/users', userRoutes);
 app.use('/api/vehicles', vehicleRoutes);
@@ -52,10 +58,12 @@ app.use('/api/shops', shopRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/deliveries', deliveryRoutes);
 app.use('/api/poultry-orders', poultryOrderRoutes);
+app.use('/api/delivery-line-items', deliveryLineItemRoutes);
+app.use('/api/reports', reportRoutes);
 
 // send back a 404 error for any unknown api request
 app.use((req, res, next) => {
-    next(new ApiError(404, 'Not found'));
+  next(new ApiError(404, 'Not found'));
 });
 
 // Global Error Handler
