@@ -5,29 +5,45 @@
 
 const request = require('supertest');
 const app = require('../../../app');
-const { Delivery, Vehicle, User } = require('../../../models');
+const { Delivery, Vehicle, User, Shop, ShopOrder } = require('../../../models');
 
 describe('Delivery Controller - Unit Tests', () => {
   const apiPath = '/api/deliveries';
   let testVehicle;
   let testUser;
+  let testShop;
+  let testOrder;
 
-  beforeAll(async () => {
+  beforeEach(async () => {
+    // Clear previous data if needed or just use unique registrations
     testVehicle = await Vehicle.create({
-      registrationNumber: `VH_${Date.now()}`,
+      registrationNumber: `VH_CONTROLLER_${Date.now()}`,
       vehicleType: 'truck',
       henCapacity: 1000,
       status: 'Active',
     });
 
     testUser = await User.create({
-      username: `driver_${Date.now()}`,
+      username: `driver_ctrl_${Date.now()}`,
       firstName: 'Test',
       lastName: 'Driver',
-      email: `test_${Date.now()}@test.com`,
+      email: `test_ctrl_${Date.now()}@test.com`,
       phone: '9876543210',
       password: 'password123',
       role: 'driver',
+    });
+
+    testShop = await Shop.create({
+      code: `S_CTRL_${Date.now()}`,
+      name: 'Test Shop'
+    });
+
+    testOrder = await ShopOrder.create({
+      orderCode: `O_CTRL_${Date.now()}`,
+      shopCode: testShop.code,
+      shopName: testShop.name,
+      henQuantity: 50,
+      plannedWeight: 75.0
     });
   });
 
@@ -36,8 +52,7 @@ describe('Delivery Controller - Unit Tests', () => {
       const data = {
         vehicleId: testVehicle.id,
         driverId: testUser.id,
-        amountReceived: 5000.0,
-        paymentMethod: 'cash',
+        shopOrderIds: [testOrder.orderId]
       };
 
       const response = await request(app).post(apiPath).send(data);
@@ -50,7 +65,7 @@ describe('Delivery Controller - Unit Tests', () => {
       const delivery = await Delivery.create({
         vehicleId: testVehicle.id,
         driverId: testUser.id,
-        amountReceived: 3000,
+        status: 'Planned'
       });
 
       const response = await request(app).get(`${apiPath}/${delivery.id}`);
@@ -64,22 +79,23 @@ describe('Delivery Controller - Unit Tests', () => {
       const delivery = await Delivery.create({
         vehicleId: testVehicle.id,
         driverId: testUser.id,
-        amountReceived: 2500,
+        status: 'Planned'
       });
 
       const response = await request(app)
         .put(`${apiPath}/${delivery.id}`)
-        .send({ amountReceived: 3500.0 });
+        .send({ status: 'Out For Delivery' });
 
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
+      expect(response.body.data.status).toBe('Out For Delivery');
     });
 
     it('should delete delivery successfully', async () => {
       const delivery = await Delivery.create({
         vehicleId: testVehicle.id,
         driverId: testUser.id,
-        amountReceived: 1500,
+        status: 'Planned'
       });
 
       const response = await request(app).delete(`${apiPath}/${delivery.id}`);
@@ -90,21 +106,13 @@ describe('Delivery Controller - Unit Tests', () => {
   });
 
   describe('Delivery CRUD Operations [NEGATIVE Cases]', () => {
-    it('should handle delivery creation with minimal data', async () => {
+    it('should reject delivery creation with missing shopOrderIds', async () => {
       const response = await request(app).post(apiPath).send({
-        amountReceived: 1000,
+        vehicleId: testVehicle.id,
+        driverId: testUser.id
       });
 
-      expect([201, 400]).toContain(response.status);
-    });
-
-    it('should handle delivery creation with paymentMethod', async () => {
-      const response = await request(app).post(apiPath).send({
-        amountReceived: 1000,
-        paymentMethod: 'cash',
-      });
-
-      expect([201, 400]).toContain(response.status);
+      expect(response.status).toBe(400);
     });
 
     it('should return 404 for non-existent delivery', async () => {
@@ -119,7 +127,7 @@ describe('Delivery Controller - Unit Tests', () => {
     it('should return 404 when updating non-existent delivery', async () => {
       const response = await request(app)
         .put(`${apiPath}/00000000-0000-0000-0000-000000000000`)
-        .send({ amountReceived: 5000 });
+        .send({ status: 'Completed' });
 
       expect(response.status).toBe(404);
       expect(response.body.success).toBe(false);

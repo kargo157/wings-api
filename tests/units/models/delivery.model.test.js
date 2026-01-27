@@ -34,9 +34,9 @@ describe('Delivery Model - Unit Tests', () => {
       expect(field.defaultValue).toBe(0.0);
     });
 
-    it('status should have default Completed', () => {
+    it('status should have default Planned', () => {
       const field = Delivery.rawAttributes.status;
-      expect(field.defaultValue).toBe('Completed');
+      expect(field.defaultValue).toBe('Planned');
     });
   });
 
@@ -64,7 +64,7 @@ describe('Delivery Model - Unit Tests', () => {
       expect(delivery).toHaveProperty('id');
       expect(parseFloat(delivery.amountReceived)).toBe(0.0);
       expect(delivery.henDeliveries).toEqual([]);
-      expect(delivery.status).toBe('Completed');
+      expect(delivery.status).toBe('Planned');
     });
 
     it('should reject invalid amountReceived format', async () => {
@@ -105,7 +105,7 @@ describe('Delivery Model - Unit Tests', () => {
       const delivery = await Delivery.create({
         amountReceived: 100.0,
         paymentMethod: 'Cash',
-        status: 'Pending',
+        status: 'Planned',
       });
 
       await delivery.update({

@@ -17,6 +17,7 @@ const createTestUser = async (userData = {}) => {
     phone: "1234567890",
     role: "user",
     status: "Active",
+    password: "password123",
   };
 
   return User.create({ ...defaultData, ...userData });
@@ -68,6 +69,7 @@ const validUserData = {
   phone: "9876543210",
   role: "driver",
   status: "Active",
+  password: "password123",
 };
 
 /**

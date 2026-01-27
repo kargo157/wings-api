@@ -61,6 +61,7 @@ describe("User Controller - Unit Tests", () => {
           firstName: "John",
           lastName: "Doe",
           email: "test@example.com",
+          password: "password123",
         });
         fail("Should have thrown validation error");
       } catch (error) {
@@ -75,6 +76,7 @@ describe("User Controller - Unit Tests", () => {
           firstName: "John",
           lastName: "Doe",
           email: "invalid-email",
+          password: "password123",
         });
         fail("Should have thrown validation error");
       } catch (error) {
@@ -124,6 +126,7 @@ describe("User Controller - Unit Tests", () => {
         lastName: "Doe",
         email: `test_${Date.now()}@example.com`,
         phone: "9876543210",
+        password: "password123",
       });
 
       expect(user.role).toBe("user");
@@ -136,6 +139,7 @@ describe("User Controller - Unit Tests", () => {
         lastName: "Doe",
         email: `test_${Date.now()}@example.com`,
         phone: "9876543210",
+        password: "password123",
       });
 
       expect(user.status).toBe("Active");

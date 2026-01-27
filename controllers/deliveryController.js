@@ -147,12 +147,21 @@ const createDeliveryRoute = catchAsync(async (req, res) => {
       throw new ApiError(400, 'One or more shop orders not found');
     }
 
+    // Prepare order inputs with correct weight calculation
+    const orderInputs = shopOrders.map((so) => {
+      const plannedWeightRaw = parseFloat(so.plannedWeight);
+      const plannedWeight =
+        plannedWeightRaw > 0 ? plannedWeightRaw : so.henQuantity * 1.5;
+      return {
+        shopOrder: so,
+        shopOrderId: so.orderId,
+        plannedHenCount: so.henQuantity,
+        plannedWeight: parseFloat(plannedWeight.toFixed(2)),
+      };
+    });
+
     // Validate route (no duplicates, capacity check)
-    const validation = await validateRoute(vehicleId, shopOrders.map((so) => ({
-      shopOrderId: so.orderId,
-      plannedHenCount: so.henQuantity,
-      plannedWeight: so.plannedWeight || 0
-    })));
+    const validation = await validateRoute(vehicleId, orderInputs);
     if (!validation.valid) {
       throw new ApiError(400, `Route validation failed: ${validation.error}`);
     }
@@ -164,9 +173,12 @@ const createDeliveryRoute = catchAsync(async (req, res) => {
         vehicleId,
         driverId,
         totalShopOrderIds: shopOrderIds,
-        totalPlannedHens: shopOrders.reduce((sum, o) => sum + o.henQuantity, 0),
-        totalPlannedWeight: shopOrders.reduce(
-          (sum, o) => sum + (o.plannedWeight || o.henQuantity * 1.5),
+        totalPlannedHens: orderInputs.reduce(
+          (sum, item) => sum + item.plannedHenCount,
+          0
+        ),
+        totalPlannedWeight: orderInputs.reduce(
+          (sum, item) => sum + item.plannedWeight,
           0
         ),
       },
@@ -175,21 +187,24 @@ const createDeliveryRoute = catchAsync(async (req, res) => {
 
     // Create delivery line items for each shop order
     let stopSequence = 1;
-    for (const shopOrder of shopOrders) {
+    for (const item of orderInputs) {
       await DeliveryLineItem.create(
         {
           deliveryId: delivery.id,
-          shopOrderId: shopOrder.orderId,
+          shopOrderId: item.shopOrderId,
           stopSequence: stopSequence++,
-          plannedHenCount: shopOrder.henQuantity,
-          plannedWeight: shopOrder.plannedWeight || (shopOrder.henQuantity * 1.5),
+          plannedHenCount: item.plannedHenCount,
+          plannedWeight: item.plannedWeight,
           status: 'Pending',
         },
         { transaction: t }
       );
 
       // Update shop order with delivery reference
-      await shopOrder.update({ status: 'Out For Delivery' }, { transaction: t });
+      await item.shopOrder.update(
+        { status: 'Out For Delivery' },
+        { transaction: t }
+      );
     }
 
     await t.commit();
@@ -237,7 +252,7 @@ const startDelivery = catchAsync(async (req, res) => {
     // Validate transition
     const isValid = validateDeliveryTransition(
       delivery.status,
-      'OutForDelivery'
+      'Out For Delivery'
     );
     if (!isValid) {
       const validNext = getValidNextStates('Delivery', delivery.status);
@@ -250,28 +265,28 @@ const startDelivery = catchAsync(async (req, res) => {
     // Update delivery status and start timestamp
     await delivery.update(
       {
-        status: 'OutForDelivery',
+        status: 'Out For Delivery',
         startedAt: new Date(),
       },
       { transaction: t }
     );
 
-    // Update all line items to InTransit
+    // Update all line items to In Transit
     await DeliveryLineItem.update(
-      { status: 'InTransit' },
+      { status: 'In Transit' },
       {
         where: { deliveryId: delivery.id },
         transaction: t,
       }
     );
 
-    // Update related poultry orders to InTransit
+    // Update related poultry orders to In Transit
     if (
       delivery.totalPoultryOrderIds &&
       delivery.totalPoultryOrderIds.length > 0
     ) {
       await PoultryOrder.update(
-        { status: 'InTransit', deliveryStartedAt: new Date() },
+        { status: 'In Transit', deliveryStartedAt: new Date() },
         {
           where: { id: delivery.totalPoultryOrderIds },
           transaction: t,
@@ -555,7 +570,7 @@ const updateDelivery = catchAsync(async (req, res) => {
   const t = await sequelize.transaction();
   try {
     const { id } = req.params;
-    const { vehicleId, driverId, shopOrderIds } = req.body;
+    const { vehicleId, driverId, shopOrderIds, status, amountReceived, paymentMethod } = req.body;
 
     const delivery = await Delivery.findByPk(id, {
       include: [{ model: DeliveryLineItem, as: 'lineItems' }],
@@ -566,9 +581,15 @@ const updateDelivery = catchAsync(async (req, res) => {
       throw new ApiError(404, 'Delivery not found');
     }
 
-    if (delivery.status !== 'Planned') {
-      throw new ApiError(400, 'Only planned deliveries can be updated');
+    // Allow status update even if not Planned (e.g. to Cancelled)
+    // But route updates (vehicle/driver/orders) should only be for Planned
+    if (delivery.status !== 'Planned' && (vehicleId || driverId || shopOrderIds)) {
+      throw new ApiError(400, 'Route details can only be updated for planned deliveries');
     }
+
+    if (status) delivery.status = status;
+    if (amountReceived !== undefined) delivery.amountReceived = amountReceived;
+    if (paymentMethod) delivery.paymentMethod = paymentMethod;
 
     // Update vehicle and driver if provided
     if (vehicleId) {
@@ -610,41 +631,56 @@ const updateDelivery = catchAsync(async (req, res) => {
         throw new ApiError(400, 'One or more new shop orders not found');
       }
 
+      // Prepare new order inputs with correct weight calculation
+      const orderInputs = newShopOrders.map((so) => {
+        const plannedWeightRaw = parseFloat(so.plannedWeight);
+        const plannedWeight =
+          plannedWeightRaw > 0 ? plannedWeightRaw : so.henQuantity * 1.5;
+        return {
+          shopOrder: so,
+          shopOrderId: so.orderId,
+          plannedHenCount: so.henQuantity,
+          plannedWeight: parseFloat(plannedWeight.toFixed(2)),
+        };
+      });
+
       // Validate new route
-      const validation = await validateRoute(vehicleId || delivery.vehicleId, newShopOrders.map((so) => ({
-        shopOrderId: so.orderId,
-        plannedHenCount: so.henQuantity,
-        plannedWeight: so.plannedWeight || 0
-      })));
+      const validation = await validateRoute(
+        vehicleId || delivery.vehicleId,
+        orderInputs
+      );
       if (!validation.valid) {
         throw new ApiError(400, `Route validation failed: ${validation.error}`);
       }
 
       // 4. Create new line items and update shop order statuses
       let stopSequence = 1;
-      for (const shopOrder of newShopOrders) {
+      for (const item of orderInputs) {
         await DeliveryLineItem.create(
           {
             deliveryId: id,
-            shopOrderId: shopOrder.orderId,
+            shopOrderId: item.shopOrderId,
             stopSequence: stopSequence++,
-            plannedHenCount: shopOrder.henQuantity,
-            plannedWeight: shopOrder.plannedWeight || (shopOrder.henQuantity * 1.5),
+            plannedHenCount: item.plannedHenCount,
+            plannedWeight: item.plannedWeight,
             status: 'Pending',
           },
           { transaction: t }
         );
 
-        await shopOrder.update({ status: 'Out For Delivery' }, { transaction: t });
+        await item.shopOrder.update(
+          { status: 'Out For Delivery' },
+          { transaction: t }
+        );
       }
 
       delivery.totalShopOrderIds = shopOrderIds;
-      delivery.totalPlannedHens = newShopOrders.reduce(
-        (sum, o) => sum + o.henQuantity,
+      delivery.totalPlannedHens = orderInputs.reduce(
+        (sum, item) => sum + item.plannedHenCount,
         0
       );
-      delivery.totalPlannedWeight = newShopOrders.reduce(
-        (sum, o) => sum + (o.plannedWeight || o.henQuantity * 1.5),
+      delivery.totalPlannedWeight = orderInputs.reduce(
+        (sum, item) => sum + item.plannedWeight,
         0
       );
     }

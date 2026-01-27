@@ -26,6 +26,7 @@ describe("User API - Integration Tests", () => {
         email: `john_${Date.now()}@example.com`,
         phone: "9876543210",
         role: "driver",
+        password: "password123",
       };
 
       const response = await request(app).post(apiPath).send(userData);
@@ -108,6 +109,7 @@ describe("User API - Integration Tests", () => {
           lastName: "Doe",
           email: `john_${Date.now()}@example.com`,
           phone: "9876543210",
+          password: "password123",
         });
 
       verifySuccessResponse(response, 201);
@@ -128,6 +130,7 @@ describe("User API - Integration Tests", () => {
             email: `test_${role}_${Date.now()}@example.com`,
             phone: "9876543210",
             role,
+            password: "password123",
           });
 
         verifySuccessResponse(response, 201);

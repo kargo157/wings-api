@@ -53,7 +53,7 @@ const compareSupplyDemand = async () => {
   // Get all pending shop orders
   const demand = await ShopOrder.findAll({
     where: { status: ['Ordered', 'Out For Delivery'] },
-    attributes: [sequelize.fn('SUM', sequelize.col('henQuantity')), 'id'],
+    attributes: [[sequelize.fn('SUM', sequelize.col('henQuantity')), 'totalHens']],
     raw: true,
   });
 
@@ -64,7 +64,7 @@ const compareSupplyDemand = async () => {
     raw: true,
   });
 
-  const totalDemand = demand[0]?.['SUM(`henQuantity`)'] || 0;
+  const totalDemand = demand[0]?.totalHens || 0;
   const totalSupply = supply.reduce((sum, po) => sum + po.birds, 0);
   const supplyWeight = supply.reduce(
     (sum, po) => sum + parseFloat(po.totalWeight),

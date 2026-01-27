@@ -59,6 +59,10 @@ describe("User Model - Unit Tests", () => {
       expect(roleField.validate.isIn).toBeDefined();
     });
 
+    it("password should be required", () => {
+      expect(User.rawAttributes.password.allowNull).toBe(false);
+    });
+
     it("status should default to 'Active' with valid values", () => {
       const statusField = User.rawAttributes.status;
       expect(statusField.allowNull).toBe(false);
@@ -89,6 +93,7 @@ describe("User Model - Unit Tests", () => {
         lastName: "Doe",
         email: `john_${Date.now()}@example.com`,
         phone: "9876543210",
+        password: "password123",
       });
 
       await expect(
@@ -98,6 +103,7 @@ describe("User Model - Unit Tests", () => {
           lastName: "Smith",
           email: `jane_${Date.now()}@example.com`,
           phone: "1234567890",
+          password: "password123",
         }),
       ).rejects.toThrow();
     });
@@ -111,6 +117,7 @@ describe("User Model - Unit Tests", () => {
         lastName: "Doe",
         email,
         phone: "9876543210",
+        password: "password123",
       });
 
       await expect(
@@ -120,6 +127,7 @@ describe("User Model - Unit Tests", () => {
           lastName: "Smith",
           email,
           phone: "1234567890",
+          password: "password123",
         }),
       ).rejects.toThrow();
     });
@@ -135,6 +143,7 @@ describe("User Model - Unit Tests", () => {
         phone: "9876543210",
         role: "admin",
         status: "Active",
+        password: "password123",
       };
 
       const user = await User.create(userData);
@@ -156,6 +165,7 @@ describe("User Model - Unit Tests", () => {
         lastName: "Doe",
         email: `john_${Date.now()}@example.com`,
         phone: "9876543210",
+        password: "password123",
       });
 
       expect(user.role).toBe("user");
@@ -169,6 +179,7 @@ describe("User Model - Unit Tests", () => {
           firstName: "John",
           lastName: "Doe",
           email: `john_${Date.now()}@example.com`,
+          password: "password123",
         }),
       ).rejects.toThrow();
     });
@@ -182,6 +193,7 @@ describe("User Model - Unit Tests", () => {
         lastName: "Doe",
         email: `john_${Date.now()}@example.com`,
         phone: "9876543210",
+        password: "password123",
       });
 
       const found = await User.findByPk(created.id);
@@ -202,6 +214,7 @@ describe("User Model - Unit Tests", () => {
         lastName: "Doe",
         email: `john_${Date.now()}@example.com`,
         phone: "9876543210",
+        password: "password123",
       });
 
       const users = await User.findAll();
@@ -217,6 +230,7 @@ describe("User Model - Unit Tests", () => {
         lastName: "Doe",
         email: `john_${Date.now()}@example.com`,
         phone: "9876543210",
+        password: "password123",
       });
 
       await user.update({
@@ -237,6 +251,7 @@ describe("User Model - Unit Tests", () => {
         lastName: "Doe",
         email: `john_${Date.now()}@example.com`,
         phone: "9876543210",
+        password: "password123",
       });
 
       const userId = user.id;
@@ -259,6 +274,7 @@ describe("User Model - Unit Tests", () => {
         lastName: "Doe",
         email: `john_${Date.now()}@example.com`,
         phone: "9876543210",
+        password: "password123",
       });
 
       await user.destroy();
@@ -275,6 +291,7 @@ describe("User Model - Unit Tests", () => {
         lastName: "Doe",
         email: `john_${Date.now()}@example.com`,
         phone: "9876543210",
+        password: "password123",
       });
 
       await user.destroy();
@@ -293,6 +310,7 @@ describe("User Model - Unit Tests", () => {
         lastName: "Doe",
         email: `john_${Date.now()}@example.com`,
         phone: "9876543210",
+        password: "password123",
       });
 
       expect(user.createdAt).toBeDefined();
@@ -308,6 +326,7 @@ describe("User Model - Unit Tests", () => {
         lastName: "Doe",
         email: `john_${Date.now()}@example.com`,
         phone: "9876543210",
+        password: "password123",
       });
 
       expect(user.deletedAt).toBeNull();
@@ -330,6 +349,7 @@ describe("User Model - Unit Tests", () => {
           firstName: "John",
           lastName: "Doe",
           email: `john_${Date.now()}@example.com`,
+          password: "password123",
         }),
       ).rejects.toThrow();
     });
@@ -340,6 +360,7 @@ describe("User Model - Unit Tests", () => {
           username: `testuser_${Date.now()}`,
           firstName: "John",
           lastName: "Doe",
+          password: "password123",
         }),
       ).rejects.toThrow();
     });
@@ -351,6 +372,7 @@ describe("User Model - Unit Tests", () => {
           firstName: "John",
           lastName: "Doe",
           email: "invalid-email-format",
+          password: "password123",
         }),
       ).rejects.toThrow();
     });

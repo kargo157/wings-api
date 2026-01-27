@@ -41,7 +41,7 @@ const getDemandVsSupplyReport = catchAsync(async (req, res) => {
       {
         model: Shop,
         as: 'shop',
-        attributes: ['shopId', 'shopName', 'location'],
+        attributes: ['id', 'name', 'location'],
       },
     ],
   });
@@ -52,8 +52,8 @@ const getDemandVsSupplyReport = catchAsync(async (req, res) => {
     include: [
       {
         model: PoultryFarm,
-        as: 'farm',
-        attributes: ['poultryFarmId', 'farmName', 'location'],
+        as: 'poultryFarm',
+        attributes: ['id', 'name', 'location'],
       },
     ],
   });
@@ -69,7 +69,7 @@ const getDemandVsSupplyReport = catchAsync(async (req, res) => {
     if (!demandByShop[order.shopId]) {
       demandByShop[order.shopId] = {
         shopId: order.shopId,
-        shopName: order.shop?.shopName || 'Unknown',
+        shopName: order.shop?.name || 'Unknown',
         totalHensOrdered: 0,
         totalWeight: 0,
         orderCount: 0,
@@ -86,7 +86,7 @@ const getDemandVsSupplyReport = catchAsync(async (req, res) => {
     if (!supplyByFarm[order.poultryFarmId]) {
       supplyByFarm[order.poultryFarmId] = {
         poultryFarmId: order.poultryFarmId,
-        farmName: order.farm?.farmName || 'Unknown',
+        farmName: order.poultryFarm?.name || 'Unknown',
         totalHensAvailable: 0,
         totalWeight: 0,
         orderCount: 0,
@@ -175,8 +175,8 @@ const getDeliveryPerformanceReport = catchAsync(async (req, res) => {
     const sinkagePercent =
       delivery.totalPlannedWeight > 0
         ? ((sinkageWeight / (delivery.totalPlannedWeight || 1)) * 100).toFixed(
-            2
-          )
+          2
+        )
         : 0;
 
     deliveryDetails.push({
@@ -254,7 +254,7 @@ const getShopFulfillmentReport = catchAsync(async (req, res) => {
       {
         model: Shop,
         as: 'shop',
-        attributes: ['shopId', 'shopName', 'location', 'contactPerson'],
+        attributes: ['id', 'name', 'location', 'owner'],
       },
     ],
   });
@@ -265,7 +265,7 @@ const getShopFulfillmentReport = catchAsync(async (req, res) => {
     if (!shopStats[order.shopId]) {
       shopStats[order.shopId] = {
         shopId: order.shopId,
-        shopName: order.shop?.shopName || 'Unknown',
+        shopName: order.shop?.name || 'Unknown',
         location: order.shop?.location,
         totalOrders: 0,
         deliveredOrders: 0,
@@ -316,8 +316,8 @@ const getShopFulfillmentReport = catchAsync(async (req, res) => {
     weightFulfillmentRate:
       shop.totalWeightOrdered > 0
         ? ((shop.totalWeightDelivered / shop.totalWeightOrdered) * 100).toFixed(
-            2
-          )
+          2
+        )
         : 0,
   }));
 
@@ -358,8 +358,8 @@ const getFarmProductionReport = catchAsync(async (req, res) => {
     include: [
       {
         model: PoultryFarm,
-        as: 'farm',
-        attributes: ['poultryFarmId', 'farmName', 'location', 'contactPerson'],
+        as: 'poultryFarm',
+        attributes: ['id', 'name', 'location', 'owner'],
       },
     ],
   });
@@ -370,11 +370,12 @@ const getFarmProductionReport = catchAsync(async (req, res) => {
     if (!farmStats[order.poultryFarmId]) {
       farmStats[order.poultryFarmId] = {
         poultryFarmId: order.poultryFarmId,
-        farmName: order.farm?.farmName || 'Unknown',
-        location: order.farm?.location,
+        farmName: order.poultryFarm?.name || 'Unknown',
+        location: order.poultryFarm?.location,
         totalOrders: 0,
         collectedOrders: 0,
         settledOrders: 0,
+        totalBirds: 0,
         totalHensOrdered: 0,
         totalHensCollected: 0,
         totalWeightOrdered: 0,
@@ -385,6 +386,7 @@ const getFarmProductionReport = catchAsync(async (req, res) => {
 
     const farm = farmStats[order.poultryFarmId];
     farm.totalOrders += 1;
+    farm.totalBirds += order.birds || 0;
     farm.totalWeightOrdered += order.totalWeight || 0;
 
     if (order.status === 'InTransit' || order.status === 'Delivered') {
