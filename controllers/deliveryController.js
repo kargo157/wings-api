@@ -2,7 +2,6 @@ const {
   Delivery,
   ShopOrder,
   PoultryOrder,
-  DeliveryLineItem,
   Vehicle,
   User,
   sequelize,
@@ -26,14 +25,16 @@ const getAllDeliveries = catchAsync(async (req, res) => {
   const deliveries = await Delivery.findAll({
     include: [
       {
-        model: DeliveryLineItem,
-        as: 'lineItems',
+        model: ShopOrder,
+        as: 'shopOrders',
         attributes: [
-          'id',
-          'shopOrderId',
-          'stopSequence',
-          'plannedHenCount',
-          'actualHenCount',
+          'orderId',
+          'shopCode',
+          'shopName',
+          'henQuantity',
+          'plannedWeight',
+          'deliveredQuantity',
+          'deliveredWeight',
           'status',
         ],
       },
@@ -65,29 +66,23 @@ const getDeliveryById = catchAsync(async (req, res) => {
   const delivery = await Delivery.findByPk(req.params.id, {
     include: [
       {
-        model: DeliveryLineItem,
-        as: 'lineItems',
-        include: [
-          {
-            model: ShopOrder,
-            as: 'shopOrder',
-            attributes: [
-              'orderId',
-              'shopName',
-              'henQuantity',
-              'deliveredQuantity',
-            ],
-          },
+        model: ShopOrder,
+        as: 'shopOrders',
+        attributes: [
+          'orderId',
+          'shopCode',
+          'shopName',
+          'henQuantity',
+          'plannedWeight',
+          'deliveredQuantity',
+          'deliveredWeight',
+          'status',
         ],
       },
       {
         model: Vehicle,
         as: 'vehicle',
-        attributes: [
-          'id',
-          'registrationNumber',
-          'henCapacity',
-        ],
+        attributes: ['id', 'registrationNumber', 'henCapacity'],
       },
       {
         model: User,
@@ -102,7 +97,6 @@ const getDeliveryById = catchAsync(async (req, res) => {
   }
 
   const summary = await getRouteSummary(delivery);
-
 
   res.status(200).json({
     success: true,
@@ -185,24 +179,13 @@ const createDeliveryRoute = catchAsync(async (req, res) => {
       { transaction: t }
     );
 
-    // Create delivery line items for each shop order
-    let stopSequence = 1;
+    // Update shop orders with delivery reference and status
     for (const item of orderInputs) {
-      await DeliveryLineItem.create(
-        {
-          deliveryId: delivery.id,
-          shopOrderId: item.shopOrderId,
-          stopSequence: stopSequence++,
-          plannedHenCount: item.plannedHenCount,
-          plannedWeight: item.plannedWeight,
-          status: 'Pending',
-        },
-        { transaction: t }
-      );
-
-      // Update shop order with delivery reference
       await item.shopOrder.update(
-        { status: 'Out For Delivery' },
+        {
+          status: 'Out For Delivery',
+          deliveryId: delivery.id
+        },
         { transaction: t }
       );
     }
@@ -212,8 +195,8 @@ const createDeliveryRoute = catchAsync(async (req, res) => {
     const completeDelivery = await Delivery.findByPk(delivery.id, {
       include: [
         {
-          model: DeliveryLineItem,
-          as: 'lineItems',
+          model: ShopOrder,
+          as: 'shopOrders',
         },
         {
           model: Vehicle,
@@ -271,14 +254,9 @@ const startDelivery = catchAsync(async (req, res) => {
       { transaction: t }
     );
 
-    // Update all line items to In Transit
-    await DeliveryLineItem.update(
-      { status: 'In Transit' },
-      {
-        where: { deliveryId: delivery.id },
-        transaction: t,
-      }
-    );
+    // Note: ShopOrders are already 'Out For Delivery' from creation.
+    // If we wanted to be strict, we could enforce it here again, 
+    // but the status 'Out For Delivery' covers both Planned and In Transit phases for the order itself.
 
     // Update related poultry orders to In Transit
     if (
@@ -298,7 +276,7 @@ const startDelivery = catchAsync(async (req, res) => {
 
     const updatedDelivery = await Delivery.findByPk(req.params.id, {
       include: [
-        { model: DeliveryLineItem, as: 'lineItems' },
+        { model: ShopOrder, as: 'shopOrders' },
         { model: Vehicle, as: 'vehicle' },
         { model: User, as: 'driver' },
       ],
@@ -316,12 +294,12 @@ const startDelivery = catchAsync(async (req, res) => {
 });
 
 /**
- * Complete a single delivery stop
+ * Complete a single delivery stop (Shop Order)
  */
 const completeDeliveryStop = catchAsync(async (req, res) => {
   const t = await sequelize.transaction();
   try {
-    const { id: deliveryId, lineItemId } = req.params;
+    const { id: deliveryId, shopOrderId } = req.params;
     const { actualHenCount, actualWeight } = req.body;
 
     // Verify delivery exists
@@ -330,75 +308,54 @@ const completeDeliveryStop = catchAsync(async (req, res) => {
       throw new ApiError(404, 'Delivery not found');
     }
 
-    // Verify line item exists
-    const lineItem = await DeliveryLineItem.findByPk(lineItemId, {
+    // Verify shop order exists and belongs to delivery
+    const shopOrder = await ShopOrder.findByPk(shopOrderId, {
       transaction: t,
     });
-    if (!lineItem) {
-      throw new ApiError(404, 'Delivery line item not found');
+
+    if (!shopOrder) {
+      throw new ApiError(404, 'Shop order not found');
     }
 
-    if (lineItem.deliveryId !== deliveryId) {
-      throw new ApiError(400, 'Line item does not belong to this delivery');
+    if (shopOrder.deliveryId !== deliveryId) {
+      throw new ApiError(400, 'Shop order does not belong to this delivery');
     }
 
     // Validate quantities don't exceed planned
-    if (actualHenCount > lineItem.plannedHenCount) {
+    if (actualHenCount > shopOrder.henQuantity) {
       throw new ApiError(
         400,
-        `Delivered hens (${actualHenCount}) cannot exceed planned (${lineItem.plannedHenCount})`
+        `Delivered hens (${actualHenCount}) cannot exceed planned (${shopOrder.henQuantity})`
       );
     }
 
-    if (actualWeight > lineItem.plannedWeight) {
+    if (actualWeight > shopOrder.plannedWeight) {
       throw new ApiError(
         400,
-        `Delivered weight (${actualWeight}) cannot exceed planned (${lineItem.plannedWeight})`
+        `Delivered weight (${actualWeight}) cannot exceed planned (${shopOrder.plannedWeight})`
       );
     }
 
-    // Update line item
-    await lineItem.update(
+    // Update ShopOrder
+    await shopOrder.update(
       {
-        actualHenCount,
-        actualWeight,
+        deliveredQuantity: actualHenCount,
+        deliveredWeight: actualWeight,
         deliveredAt: new Date(),
         status: 'Delivered',
       },
       { transaction: t }
     );
 
-    // Update related shop order
-    const shopOrder = await ShopOrder.findByPk(lineItem.shopOrderId, {
-      transaction: t,
-    });
-    if (shopOrder) {
-      await shopOrder.update(
-        {
-          deliveredQuantity: actualHenCount,
-          deliveredWeight: actualWeight,
-          deliveredAt: new Date(),
-          status: 'Delivered',
-        },
-        { transaction: t }
-      );
-    }
-
     await t.commit();
 
-    const updatedLineItem = await DeliveryLineItem.findByPk(lineItemId, {
-      include: [
-        {
-          model: ShopOrder,
-          as: 'shopOrder',
-        },
-      ],
-    });
+    // Fetch updated shop order to return
+    const updatedShopOrder = await ShopOrder.findByPk(shopOrderId);
 
     res.status(200).json({
       success: true,
-      message: 'Delivery stop completed',
-      data: updatedLineItem,
+      message: 'Delivery stop (Shop Order) completed',
+      data: updatedShopOrder,
     });
   } catch (error) {
     await t.rollback();
@@ -413,7 +370,7 @@ const completeDelivery = catchAsync(async (req, res) => {
   const t = await sequelize.transaction();
   try {
     const delivery = await Delivery.findByPk(req.params.id, {
-      include: [{ model: DeliveryLineItem, as: 'lineItems' }],
+      include: [{ model: ShopOrder, as: 'shopOrders' }],
       transaction: t,
     });
 
@@ -421,14 +378,14 @@ const completeDelivery = catchAsync(async (req, res) => {
       throw new ApiError(404, 'Delivery not found');
     }
 
-    // Validate all line items are delivered
-    const undeliveredItems = delivery.lineItems.filter(
-      (item) => item.status !== 'Delivered'
+    // Validate all shop orders are delivered
+    const undeliveredOrders = delivery.shopOrders.filter(
+      (order) => order.status !== 'Delivered'
     );
-    if (undeliveredItems.length > 0) {
+    if (undeliveredOrders.length > 0) {
       throw new ApiError(
         400,
-        `Cannot complete delivery: ${undeliveredItems.length} stops not yet delivered`
+        `Cannot complete delivery: ${undeliveredOrders.length} orders not yet delivered`
       );
     }
 
@@ -462,7 +419,7 @@ const completeDelivery = catchAsync(async (req, res) => {
 
     const completedDelivery = await Delivery.findByPk(req.params.id, {
       include: [
-        { model: DeliveryLineItem, as: 'lineItems' },
+        { model: ShopOrder, as: 'shopOrders' },
         { model: Vehicle, as: 'vehicle' },
         { model: User, as: 'driver' },
       ],
@@ -507,7 +464,7 @@ const recordDeliveryPayment = catchAsync(async (req, res) => {
 
   const updatedDelivery = await Delivery.findByPk(req.params.id, {
     include: [
-      { model: DeliveryLineItem, as: 'lineItems' },
+      { model: ShopOrder, as: 'shopOrders' },
       { model: Vehicle, as: 'vehicle' },
       { model: User, as: 'driver' },
     ],
@@ -527,14 +484,8 @@ const getDeliverySummary = catchAsync(async (req, res) => {
   const delivery = await Delivery.findByPk(req.params.id, {
     include: [
       {
-        model: DeliveryLineItem,
-        as: 'lineItems',
-        include: [
-          {
-            model: ShopOrder,
-            as: 'shopOrder',
-          },
-        ],
+        model: ShopOrder,
+        as: 'shopOrders',
       },
       {
         model: Vehicle,
@@ -573,7 +524,7 @@ const updateDelivery = catchAsync(async (req, res) => {
     const { vehicleId, driverId, shopOrderIds, status, amountReceived, paymentMethod } = req.body;
 
     const delivery = await Delivery.findByPk(id, {
-      include: [{ model: DeliveryLineItem, as: 'lineItems' }],
+      include: [{ model: ShopOrder, as: 'shopOrders' }],
       transaction: t,
     });
 
@@ -610,20 +561,17 @@ const updateDelivery = catchAsync(async (req, res) => {
 
     // Update shop orders if provided
     if (shopOrderIds) {
-      // 1. Revert old shop orders status to Ordered
-      const oldShopOrderIds = delivery.lineItems.map((li) => li.shopOrderId);
-      await ShopOrder.update(
-        { status: 'Ordered' },
-        { where: { orderId: oldShopOrderIds }, transaction: t }
-      );
+      // 1. Revert old shop orders status to Ordered and clear deliveryId
+      const oldShopOrders = delivery.shopOrders;
+      if (oldShopOrders.length > 0) {
+        const oldIds = oldShopOrders.map(so => so.orderId);
+        await ShopOrder.update(
+          { status: 'Ordered', deliveryId: null },
+          { where: { orderId: oldIds }, transaction: t }
+        );
+      }
 
-      // 2. Delete old line items
-      await DeliveryLineItem.destroy({
-        where: { deliveryId: id },
-        transaction: t,
-      });
-
-      // 3. Verify new shop orders exist
+      // 2. Verify new shop orders exist
       const newShopOrders = await ShopOrder.findAll({
         where: { orderId: shopOrderIds },
       });
@@ -653,23 +601,13 @@ const updateDelivery = catchAsync(async (req, res) => {
         throw new ApiError(400, `Route validation failed: ${validation.error}`);
       }
 
-      // 4. Create new line items and update shop order statuses
-      let stopSequence = 1;
+      // 3. Update new shop orders with delivery reference and status
       for (const item of orderInputs) {
-        await DeliveryLineItem.create(
-          {
-            deliveryId: id,
-            shopOrderId: item.shopOrderId,
-            stopSequence: stopSequence++,
-            plannedHenCount: item.plannedHenCount,
-            plannedWeight: item.plannedWeight,
-            status: 'Pending',
-          },
-          { transaction: t }
-        );
-
         await item.shopOrder.update(
-          { status: 'Out For Delivery' },
+          {
+            status: 'Out For Delivery',
+            deliveryId: delivery.id
+          },
           { transaction: t }
         );
       }
@@ -690,7 +628,7 @@ const updateDelivery = catchAsync(async (req, res) => {
 
     const updatedDelivery = await Delivery.findByPk(id, {
       include: [
-        { model: DeliveryLineItem, as: 'lineItems' },
+        { model: ShopOrder, as: 'shopOrders' },
         { model: Vehicle, as: 'vehicle' },
         { model: User, as: 'driver' },
       ],
@@ -715,7 +653,7 @@ const deleteDelivery = catchAsync(async (req, res) => {
   try {
     const { id } = req.params;
     const delivery = await Delivery.findByPk(id, {
-      include: [{ model: DeliveryLineItem, as: 'lineItems' }],
+      include: [{ model: ShopOrder, as: 'shopOrders' }],
       transaction: t,
     });
 
@@ -724,7 +662,7 @@ const deleteDelivery = catchAsync(async (req, res) => {
     }
 
     // Revert associated shop orders to Ordered and clear deliveryId
-    const shopOrderIds = delivery.lineItems.map((li) => li.shopOrderId);
+    const shopOrderIds = delivery.shopOrders.map((so) => so.orderId);
     if (shopOrderIds.length > 0) {
       await ShopOrder.update(
         { status: 'Ordered', deliveryId: null },
@@ -745,13 +683,6 @@ const deleteDelivery = catchAsync(async (req, res) => {
         }
       );
     }
-
-    // Line items will be deleted by ON DELETE CASCADE if configured,
-    // but better to be explicit or if not configured.
-    await DeliveryLineItem.destroy({
-      where: { deliveryId: id },
-      transaction: t,
-    });
 
     await delivery.destroy({ transaction: t });
 

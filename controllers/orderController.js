@@ -252,22 +252,7 @@ const confirmDelivery = catchAsync(async (req, res) => {
     handledByUserId,
   });
 
-  // Update related delivery line items if in a delivery
-  if (order.deliveryId) {
-    const { DeliveryLineItem } = require('../models');
-    const lineItem = await DeliveryLineItem.findOne({
-      where: { shopOrderId: id },
-    });
 
-    if (lineItem) {
-      await lineItem.update({
-        actualWeight: deliveredWeight,
-        actualHenCount: deliveredQuantity,
-        deliveredAt: new Date(),
-        status: 'Delivered',
-      });
-    }
-  }
 
   const updatedOrder = await ShopOrder.findByPk(id);
 

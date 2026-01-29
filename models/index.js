@@ -8,7 +8,6 @@ const HenType = require('./HenType');
 const Shop = require('./Shop');
 const ShopOrder = require('./ShopOrder');
 const Delivery = require('./Delivery');
-const DeliveryLineItem = require('./DeliveryLineItem');
 const PoultryOrder = require('./PoultryOrder');
 
 // Define associations
@@ -39,9 +38,9 @@ ShopOrder.belongsTo(Delivery, {
   foreignKey: 'deliveryId',
   as: 'delivery',
 });
-Delivery.hasOne(ShopOrder, {
+Delivery.hasMany(ShopOrder, {
   foreignKey: 'deliveryId',
-  as: 'shopOrder',
+  as: 'shopOrders',
 });
 
 // PoultryFarm <-> PoultryOrder
@@ -65,27 +64,6 @@ PoultryOrder.belongsTo(Vehicle, {
 });
 
 // NEW ASSOCIATIONS FOR HUB-AND-SPOKE DISTRIBUTION
-
-// ShopOrder <-> DeliveryLineItem (1:Many)
-ShopOrder.hasMany(DeliveryLineItem, {
-  foreignKey: 'shopOrderId',
-  as: 'deliveryLineItems',
-});
-DeliveryLineItem.belongsTo(ShopOrder, {
-  foreignKey: 'shopOrderId',
-  as: 'shopOrder',
-});
-
-// Delivery <-> DeliveryLineItem (1:Many)
-Delivery.hasMany(DeliveryLineItem, {
-  foreignKey: 'deliveryId',
-  as: 'lineItems',
-  onDelete: 'CASCADE',
-});
-DeliveryLineItem.belongsTo(Delivery, {
-  foreignKey: 'deliveryId',
-  as: 'delivery',
-});
 
 // Delivery <-> Vehicle (M:1)
 Delivery.belongsTo(Vehicle, {
@@ -137,6 +115,5 @@ module.exports = {
   Shop,
   ShopOrder,
   Delivery,
-  DeliveryLineItem,
   PoultryOrder,
 };

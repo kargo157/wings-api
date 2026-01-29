@@ -2,7 +2,6 @@ const {
   ShopOrder,
   PoultryOrder,
   Delivery,
-  DeliveryLineItem,
   PoultryFarm,
   Shop,
   sequelize,
@@ -139,8 +138,8 @@ const getDeliveryPerformanceReport = catchAsync(async (req, res) => {
     where: deliveryFilter,
     include: [
       {
-        model: DeliveryLineItem,
-        as: 'lineItems',
+        model: ShopOrder,
+        as: 'shopOrders',
       },
     ],
   });
@@ -190,7 +189,7 @@ const getDeliveryPerformanceReport = catchAsync(async (req, res) => {
       deliveredWeight: delivery.totalActualWeight,
       sinkageWeight,
       sinkagePercent,
-      lineItemCount: delivery.lineItems?.length || 0,
+      lineItemCount: delivery.shopOrders?.length || 0,
     });
   }
 

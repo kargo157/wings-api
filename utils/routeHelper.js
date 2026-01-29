@@ -5,7 +5,6 @@
 
 const {
   Delivery,
-  DeliveryLineItem,
   ShopOrder,
   PoultryOrder,
   Vehicle,
@@ -80,57 +79,27 @@ const validateRoute = async (vehicleOrId, lineItems) => {
 };
 
 /**
- * Create delivery with line items
- */
-const createDeliveryRoute = async (vehicleId, driverId, lineItems) => {
-  // Validate route
-  const validation = await validateRoute(vehicleId, lineItems);
-
-  // Create delivery
-  const delivery = await Delivery.create({
-    vehicleId,
-    driverId,
-    status: 'Planned',
-    totalPlannedHens: lineItems.reduce(
-      (sum, item) => sum + item.plannedHenCount,
-      0
-    ),
-    totalPlannedWeight: validation.totals.totalPlanned,
-    totalShopOrderIds: lineItems.map((item) => item.shopOrderId),
-  });
-
-  // Create line items
-  for (const item of lineItems) {
-    await DeliveryLineItem.create({
-      deliveryId: delivery.id,
-      shopOrderId: item.shopOrderId,
-      stopSequence: item.stopSequence,
-      plannedHenCount: item.plannedHenCount,
-      plannedWeight: item.plannedWeight,
-      status: 'Pending',
-    });
-  }
-
-  return delivery;
-};
-
-/**
  * Update route totals (called after deliveries at each stop)
  */
 const updateRouteTotals = async (deliveryId) => {
-  const lineItems = await DeliveryLineItem.findAll({
+  const shopOrders = await ShopOrder.findAll({
     where: { deliveryId },
   });
 
-  const totals = aggregateLineItemWeights(lineItems);
+  const totalDeliveredHens = shopOrders.reduce(
+    (sum, order) => sum + (order.deliveredQuantity || 0),
+    0
+  );
+
+  const totalActualWeight = shopOrders.reduce(
+    (sum, order) => sum + parseFloat(order.deliveredWeight || 0),
+    0
+  );
 
   const delivery = await Delivery.findByPk(deliveryId);
   await delivery.update({
-    totalDeliveredHens: lineItems.reduce(
-      (sum, item) => sum + (item.actualHenCount || 0),
-      0
-    ),
-    totalActualWeight: totals.totalActual || null,
+    totalDeliveredHens,
+    totalActualWeight: parseFloat(totalActualWeight.toFixed(2)) || null,
   });
 
   return delivery;
@@ -156,13 +125,9 @@ const getRouteSummary = async (deliveryOrId) => {
         attributes: ['id', 'firstName', 'lastName'],
       },
       {
-        association: 'lineItems',
-        include: [
-          {
-            association: 'shopOrder',
-            attributes: ['orderId', 'shopName', 'shopCode'],
-          },
-        ],
+        model: ShopOrder,
+        as: 'shopOrders',
+        attributes: ['orderId', 'shopName', 'shopCode', 'henQuantity', 'plannedWeight', 'deliveredQuantity', 'deliveredWeight', 'status'],
       },
     ],
   });
@@ -180,22 +145,21 @@ const getRouteSummary = async (deliveryOrId) => {
     totalDeliveredHens: delivery.totalDeliveredHens,
     totalPlannedWeight: delivery.totalPlannedWeight,
     totalActualWeight: delivery.totalActualWeight,
-    stops: delivery.lineItems.map((item) => ({
-      sequence: item.stopSequence,
-      shop: item.shopOrder.shopName,
-      shopCode: item.shopOrder.shopCode,
-      plannedHens: item.plannedHenCount,
-      plannedWeight: item.plannedWeight,
-      deliveredHens: item.actualHenCount,
-      deliveredWeight: item.actualWeight,
-      status: item.status,
+    stops: delivery.shopOrders.map((order, index) => ({
+      sequence: index + 1,
+      shop: order.shopName,
+      shopCode: order.shopCode,
+      plannedHens: order.henQuantity,
+      plannedWeight: order.plannedWeight,
+      deliveredHens: order.deliveredQuantity,
+      deliveredWeight: order.deliveredWeight,
+      status: order.status,
     })),
   };
 };
 
 module.exports = {
   validateRoute,
-  createDeliveryRoute,
   updateRouteTotals,
   getRouteSummary,
 };

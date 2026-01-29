@@ -24,7 +24,7 @@ router.delete('/:id', deleteDelivery);
 
 // Route lifecycle endpoints
 router.put('/:id/start', startDelivery);
-router.put('/:id/complete-stop/:lineItemId', completeDeliveryStop);
+router.put('/:id/complete-stop/:shopOrderId', completeDeliveryStop);
 router.put('/:id/complete', completeDelivery);
 router.put('/:id/record-payment', recordDeliveryPayment);
 
