@@ -40,14 +40,23 @@ const updatePoultryOrderDeliveredWeight = async (poultryOrderCode) => {
 
                 if (Array.isArray(deliveries)) {
                     deliveries.forEach(d => {
-                        const weight = parseFloat(d.weightKg || 0);
+                        // Handle potential different field names for weight
+                        const weight = parseFloat(d.totalWeightKg || d.weight || d.weightKg || 0);
                         if (!isNaN(weight)) {
                             totalWeight += weight;
                         }
                     });
+                } else if (typeof deliveries === 'object' && deliveries !== null) {
+                    // Handle case where deliveries might be a single object or wrapped
+                    // Only if structure is like { totalWeightKg: 100 } (single object)
+                    const weight = parseFloat(deliveries.totalWeightKg || deliveries.weight || deliveries.weightKg || 0);
+                    if (!isNaN(weight) && weight > 0) {
+                        totalWeight += weight;
+                    }
                 }
             }
         }
+
 
         await PoultryOrder.update(
             { deliveredWeight: totalWeight },
