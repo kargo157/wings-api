@@ -97,6 +97,7 @@ module.exports = {
                     orderDate: twoDaysAgo,
                     scheduledDeliveryDate: twoDaysAgo,
                     assignedVehicleId: vehicle1,
+                    poultryOrderCode: 'PF001-200126-1',
                     shopId: shopMap['SH001']?.id || null,
                     deliveryId: delivery1,
                     orderDetails: JSON.stringify([
@@ -116,6 +117,7 @@ module.exports = {
                     orderDate: yesterday,
                     scheduledDeliveryDate: yesterday,
                     assignedVehicleId: vehicle2,
+                    poultryOrderCode: 'PF002-210126-1',
                     shopId: shopMap['SH002']?.id || null,
                     deliveryId: delivery2,
                     orderDetails: JSON.stringify([
@@ -134,6 +136,7 @@ module.exports = {
                     orderDate: now,
                     scheduledDeliveryDate: now,
                     assignedVehicleId: vehicle3,
+                    poultryOrderCode: 'PF003-220126-1',
                     shopId: shopMap['SH003']?.id || null,
                     deliveryId: delivery3,
                     orderDetails: JSON.stringify([
@@ -152,6 +155,7 @@ module.exports = {
                     orderDate: now,
                     scheduledDeliveryDate: tomorrow,
                     assignedVehicleId: vehicle4,
+                    poultryOrderCode: 'PF004-230126-1',
                     shopId: shopMap['SH004']?.id || null,
                     deliveryId: null,
                     orderDetails: JSON.stringify([
@@ -171,6 +175,7 @@ module.exports = {
                     orderDate: now,
                     scheduledDeliveryDate: tomorrow,
                     assignedVehicleId: null,
+                    poultryOrderCode: null,
                     shopId: shopMap['SH001']?.id || null,
                     deliveryId: null,
                     orderDetails: JSON.stringify([
