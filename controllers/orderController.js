@@ -1,6 +1,7 @@
-const { ShopOrder, Shop, Vehicle, Delivery, sequelize } = require('../models');
+const { ShopOrder, Shop, Vehicle, Delivery, PoultryOrder, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
+const { updatePoultryOrderDeliveredWeight } = require('../utils/poultryCalculations');
 
 /**
  * Helper to transform DB order object to the requested API response format
@@ -11,6 +12,7 @@ const transformOrderResponse = (order) => {
   return {
     orderID: plainOrder.orderId,
     orderCode: plainOrder.orderCode,
+    poultryOrderCode: plainOrder.poultryOrderCode,
     shopName: plainOrder.shopName,
     shopCode: plainOrder.shopCode,
     status: plainOrder.status,
@@ -21,6 +23,8 @@ const transformOrderResponse = (order) => {
     deliveryData: plainOrder.delivery || null,
   };
 };
+
+
 
 /**
  * Create a new order with order details and delivery data
@@ -34,6 +38,22 @@ const createOrder = catchAsync(async (req, res) => {
   }
   if (!shopName) {
     throw new ApiError(400, 'shopName is required');
+  }
+
+  // 0. Handle Poultry Order vehicle assignment
+  if (req.body.poultryOrderCode) {
+    const poultryOrder = await PoultryOrder.findOne({
+      where: { poultryOrderCode: req.body.poultryOrderCode },
+    });
+
+    if (!poultryOrder) {
+      throw new ApiError(400, `Poultry Order with code ${req.body.poultryOrderCode} not found`);
+    }
+
+    // Auto-assign vehicle ID from poultry order
+    if (poultryOrder.vehicleId) {
+      orderBody.assignedVehicleId = poultryOrder.vehicleId;
+    }
   }
 
   const t = await sequelize.transaction();
@@ -70,6 +90,13 @@ const createOrder = catchAsync(async (req, res) => {
     const completeOrder = await ShopOrder.findByPk(order.orderId, {
       include: [{ model: Delivery, as: 'delivery' }],
     });
+
+    // Update PoultryOrder deliveredWeight in background
+    if (completeOrder.poultryOrderCode) {
+      updatePoultryOrderDeliveredWeight(completeOrder.poultryOrderCode).catch(err =>
+        console.error('Failed to update poultry weight:', err)
+      );
+    }
 
     res.status(201).json({
       success: true,
@@ -138,7 +165,24 @@ const updateOrder = catchAsync(async (req, res) => {
       throw new ApiError(404, 'Order not found');
     }
 
+    const oldPoultryOrderCode = order.poultryOrderCode;
+
     const { deliveryData, ...orderData } = req.body;
+
+    // Handle Poultry Order vehicle assignment on update
+    if (orderData.poultryOrderCode) {
+      const poultryOrder = await PoultryOrder.findOne({
+        where: { poultryOrderCode: orderData.poultryOrderCode },
+      });
+
+      if (!poultryOrder) {
+        throw new ApiError(400, `Poultry Order with code ${orderData.poultryOrderCode} not found`);
+      }
+
+      if (poultryOrder.vehicleId) {
+        orderData.assignedVehicleId = poultryOrder.vehicleId;
+      }
+    }
 
     await order.update(orderData, { transaction: t });
 
@@ -160,6 +204,20 @@ const updateOrder = catchAsync(async (req, res) => {
       include: [{ model: Delivery, as: 'delivery' }],
     });
 
+    // Update PoultryOrder deliveredWeight in background
+    if (updatedOrder.poultryOrderCode) {
+      updatePoultryOrderDeliveredWeight(updatedOrder.poultryOrderCode).catch(err =>
+        console.error('Failed to update poultry weight:', err)
+      );
+    }
+
+    // If the poultry order code changed, we also need to update the old one
+    if (oldPoultryOrderCode && oldPoultryOrderCode !== updatedOrder.poultryOrderCode) {
+      updatePoultryOrderDeliveredWeight(oldPoultryOrderCode).catch(err =>
+        console.error('Failed to update OLD poultry weight:', err)
+      );
+    }
+
     res.status(200).json({
       success: true,
       data: transformOrderResponse(updatedOrder),
@@ -180,7 +238,15 @@ const deleteOrder = catchAsync(async (req, res) => {
     throw new ApiError(404, 'Order not found');
   }
 
+  const poultryOrderCode = order.poultryOrderCode;
+
   await order.destroy();
+
+  if (poultryOrderCode) {
+    updatePoultryOrderDeliveredWeight(poultryOrderCode).catch(err =>
+      console.error('Failed to update poultry weight:', err)
+    );
+  }
 
   res.status(200).json({
     success: true,

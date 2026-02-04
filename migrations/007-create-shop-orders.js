@@ -14,6 +14,10 @@ module.exports = {
                 allowNull: false,
                 unique: true
             },
+            poultryOrderCode: {
+                type: Sequelize.STRING,
+                allowNull: true
+            },
             shopName: {
                 type: Sequelize.STRING(100),
                 allowNull: false

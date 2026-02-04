@@ -14,6 +14,10 @@ const ShopOrder = sequelize.define('ShopOrder', {
         allowNull: false,
         unique: true,
     },
+    poultryOrderCode: {
+        type: DataTypes.STRING,
+        allowNull: true,
+    },
     shopName: {
         type: DataTypes.STRING,
         allowNull: false,
