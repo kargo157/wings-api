@@ -1395,9 +1395,6 @@ components:
           type: string
         shopCode:
           type: string
-        status:
-          type: string
-          enum: [Ordered, Out For Delivery, Cancelled, Delivered]
         orderDate:
           type: string
           format: date-time
@@ -1414,6 +1411,12 @@ components:
           type: string
           format: uuid
           nullable: true
+        delivery:
+          type: object
+          nullable: true
+          properties:
+            status:
+              type: string
         orderDetails:
           type: array
           items:
@@ -1585,8 +1588,9 @@ components:
         - $ref: "#/components/schemas/ShopOrder"
         - type: object
           properties:
-            deliveryData:
-              $ref: "#/components/schemas/Delivery"
+            assignedVehicleNo:
+              type: string
+              nullable: true
 
     PoultryOrder:
       type: object

@@ -15,22 +15,23 @@ const transformOrderResponse = (order) => {
     poultryOrderCode: plainOrder.poultryOrderCode,
     shopName: plainOrder.shopName,
     shopCode: plainOrder.shopCode,
-    status: plainOrder.status,
     orderDate: plainOrder.orderDate,
     scheduledDeliveryDate: plainOrder.scheduledDeliveryDate,
     assignedVehicleId: plainOrder.assignedVehicleId,
+    assignedVehicleNo: plainOrder.vehicle ? plainOrder.vehicle.registrationNumber : null,
     orderDetails: plainOrder.orderDetails || [],
-    deliveryData: plainOrder.delivery || null,
+    deliveryId: plainOrder.deliveryId || (plainOrder.delivery ? plainOrder.delivery.id : null),
+    delivery: plainOrder.delivery ? {
+      status: plainOrder.delivery.status
+    } : null,
   };
 };
-
-
 
 /**
  * Create a new order with order details and delivery data
  */
 const createOrder = catchAsync(async (req, res) => {
-  const { shopCode, shopName, deliveryData, ...orderBody } = req.body;
+  const { shopCode, shopName, deliveryData, status, ...orderBody } = req.body;
 
   // Validate required fields
   if (!shopCode) {
@@ -88,7 +89,10 @@ const createOrder = catchAsync(async (req, res) => {
     await t.commit();
 
     const completeOrder = await ShopOrder.findByPk(order.orderId, {
-      include: [{ model: Delivery, as: 'delivery' }],
+      include: [
+        { model: Delivery, as: 'delivery' },
+        { model: Vehicle, as: 'vehicle' }
+      ],
     });
 
     // Update PoultryOrder deliveredWeight in background
@@ -113,7 +117,10 @@ const createOrder = catchAsync(async (req, res) => {
  */
 const getAllOrders = catchAsync(async (req, res) => {
   const orders = await ShopOrder.findAll({
-    include: [{ model: Delivery, as: 'delivery' }],
+    include: [
+      { model: Delivery, as: 'delivery' },
+      { model: Vehicle, as: 'vehicle' }
+    ],
     order: [['orderDate', 'DESC']],
   });
 
@@ -167,7 +174,7 @@ const updateOrder = catchAsync(async (req, res) => {
 
     const oldPoultryOrderCode = order.poultryOrderCode;
 
-    const { deliveryData, ...orderData } = req.body;
+    const { deliveryData, status, ...orderData } = req.body;
 
     // Handle Poultry Order vehicle assignment on update
     if (orderData.poultryOrderCode) {
@@ -201,7 +208,10 @@ const updateOrder = catchAsync(async (req, res) => {
     await t.commit();
 
     const updatedOrder = await ShopOrder.findByPk(req.params.id, {
-      include: [{ model: Delivery, as: 'delivery' }],
+      include: [
+        { model: Delivery, as: 'delivery' },
+        { model: Vehicle, as: 'vehicle' }
+      ],
     });
 
     // Update PoultryOrder deliveredWeight in background

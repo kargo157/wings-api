@@ -93,7 +93,7 @@ module.exports = {
                     orderCode: 'ORD-2025-0001',
                     shopName: shopMap['SH001']?.name || 'Fresh Chicken Center',
                     shopCode: 'SH001',
-                    status: 'Delivered',
+                    shopCode: 'SH001',
                     orderDate: twoDaysAgo,
                     scheduledDeliveryDate: twoDaysAgo,
                     assignedVehicleId: vehicle1,
@@ -113,7 +113,7 @@ module.exports = {
                     orderCode: 'ORD-2025-0002',
                     shopName: shopMap['SH002']?.name || 'Poultry Paradise',
                     shopCode: 'SH002',
-                    status: 'Delivered',
+                    shopCode: 'SH002',
                     orderDate: yesterday,
                     scheduledDeliveryDate: yesterday,
                     assignedVehicleId: vehicle2,
@@ -132,7 +132,7 @@ module.exports = {
                     orderCode: 'ORD-2025-0003',
                     shopName: shopMap['SH003']?.name || 'City Chicken Shop',
                     shopCode: 'SH003',
-                    status: 'Delivered',
+                    shopCode: 'SH003',
                     orderDate: now,
                     scheduledDeliveryDate: now,
                     assignedVehicleId: vehicle3,
@@ -151,7 +151,7 @@ module.exports = {
                     orderCode: 'ORD-2025-0004',
                     shopName: shopMap['SH004']?.name || 'Meat & Poultry Mart',
                     shopCode: 'SH004',
-                    status: 'Out For Delivery', // Will be corrected
+                    shopCode: 'SH004',
                     orderDate: now,
                     scheduledDeliveryDate: tomorrow,
                     assignedVehicleId: vehicle4,
@@ -171,7 +171,7 @@ module.exports = {
                     orderCode: 'ORD-2025-0005',
                     shopName: shopMap['SH001']?.name || 'Fresh Chicken Center',
                     shopCode: 'SH001',
-                    status: 'Ordered',
+                    shopCode: 'SH001',
                     orderDate: now,
                     scheduledDeliveryDate: tomorrow,
                     assignedVehicleId: null,
@@ -185,10 +185,7 @@ module.exports = {
                     updatedAt: now,
                     deletedAt: null
                 }
-            ].map(order => {
-                if (order.status === 'Out For Delivery') order.status = 'Out For Delivery';
-                return order;
-            }), { transaction });
+            ], { transaction });
         });
     },
 

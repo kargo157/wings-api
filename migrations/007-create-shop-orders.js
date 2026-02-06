@@ -26,11 +26,6 @@ module.exports = {
                 type: Sequelize.STRING(50),
                 allowNull: false
             },
-            status: {
-                type: Sequelize.ENUM('Ordered', 'Out For Delivery', 'Cancelled', 'Delivered'),
-                allowNull: false,
-                defaultValue: 'Ordered'
-            },
             orderDate: {
                 type: Sequelize.DATE,
                 allowNull: false,
@@ -94,7 +89,6 @@ module.exports = {
         await queryInterface.addIndex('shop_orders', ['orderCode'], { unique: true });
         await queryInterface.addIndex('shop_orders', ['shopId']);
         await queryInterface.addIndex('shop_orders', ['deliveryId']);
-        await queryInterface.addIndex('shop_orders', ['status']);
         await queryInterface.addIndex('shop_orders', ['assignedVehicleId']);
     },
 
