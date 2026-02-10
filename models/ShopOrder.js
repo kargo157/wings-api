@@ -26,6 +26,11 @@ const ShopOrder = sequelize.define('ShopOrder', {
         type: DataTypes.STRING,
         allowNull: false,
     },
+    status: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        defaultValue: 'Ordered',
+    },
     orderDate: {
         type: DataTypes.DATE,
         allowNull: false,
@@ -43,9 +48,11 @@ const ShopOrder = sequelize.define('ShopOrder', {
         type: DataTypes.INTEGER,
         allowNull: true,
     },
-    deliveryId: {
-        type: DataTypes.UUID,
+
+    amount: {
+        type: DataTypes.DECIMAL(10, 2),
         allowNull: true,
+        defaultValue: 0.00,
     },
     orderDetails: {
         type: DataTypes.JSON,

@@ -9,6 +9,16 @@ module.exports = {
                 primaryKey: true,
                 allowNull: false
             },
+            orderId: {
+                type: Sequelize.UUID,
+                allowNull: true,
+                references: {
+                    model: 'shop_orders',
+                    key: 'orderId'
+                },
+                onUpdate: 'CASCADE',
+                onDelete: 'SET NULL'
+            },
             henDeliveries: {
                 type: Sequelize.JSON,
                 allowNull: true,
@@ -47,6 +57,7 @@ module.exports = {
 
         await queryInterface.addIndex('deliveries', ['status']);
         await queryInterface.addIndex('deliveries', ['deliveryDate']);
+        await queryInterface.addIndex('deliveries', ['orderId']);
     },
 
     async down(queryInterface, Sequelize) {

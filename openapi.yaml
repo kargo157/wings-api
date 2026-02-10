@@ -1404,19 +1404,24 @@ components:
         assignedVehicleId:
           type: integer
           nullable: true
+        assignedVehicleNo:
+          type: string
+          nullable: true
         shopId:
           type: integer
           nullable: true
-        deliveryId:
+        amount:
+          type: number
+          format: float
+          nullable: true
+          description: "Calculated as (Billing Price - Discount Price) * Total Weight"
+        status:
           type: string
-          format: uuid
-          nullable: true
+          enum: [Ordered, Out For Delivery, Cancelled, Delivered]
+          default: Ordered
         delivery:
-          type: object
+          $ref: "#/components/schemas/Delivery"
           nullable: true
-          properties:
-            status:
-              type: string
         orderDetails:
           type: array
           items:
