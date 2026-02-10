@@ -16,7 +16,7 @@ module.exports = {
                 amountReceived: 5000.00,
                 paymentMethod: "cash",
                 deliveryDate: "2026-02-10T18:43:31.304Z",
-                status: "Completed",
+                status: "Delivered",
                 createdAt: new Date(),
                 updatedAt: new Date()
             },
@@ -33,7 +33,7 @@ module.exports = {
                 amountReceived: 4000.00,
                 paymentMethod: "cash",
                 deliveryDate: "2026-02-10T18:43:12.463Z",
-                status: "Completed",
+                status: "Delivered",
                 createdAt: new Date(),
                 updatedAt: new Date()
             }

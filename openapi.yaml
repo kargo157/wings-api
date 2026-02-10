@@ -1526,6 +1526,8 @@ components:
           format: date-time
         status:
           type: string
+          enum: [Ordered, Out For Delivery, Delivered, Cancelled]
+          default: Ordered
         createdAt:
           type: string
           format: date-time
@@ -1582,7 +1584,8 @@ components:
           format: date-time
         status:
           type: string
-          default: Completed
+          enum: [Ordered, Out For Delivery, Delivered, Cancelled]
+          default: Ordered
         orderId:
           type: string
           format: uuid
