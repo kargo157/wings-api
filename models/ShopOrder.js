@@ -27,10 +27,9 @@ const ShopOrder = sequelize.define('ShopOrder', {
         allowNull: false,
     },
     status: {
-        type: DataTypes.ENUM('Ordered', 'Out For Delivery', 'Cancelled', 'Delivered'),
+        type: DataTypes.STRING,
         allowNull: false,
         defaultValue: 'Ordered',
-        set: setEnumCaseInsensitive('status'),
     },
     orderDate: {
         type: DataTypes.DATE,
@@ -49,9 +48,11 @@ const ShopOrder = sequelize.define('ShopOrder', {
         type: DataTypes.INTEGER,
         allowNull: true,
     },
-    deliveryId: {
-        type: DataTypes.UUID,
+
+    amount: {
+        type: DataTypes.DECIMAL(10, 2),
         allowNull: true,
+        defaultValue: 0.00,
     },
     orderDetails: {
         type: DataTypes.JSON,

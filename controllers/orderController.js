@@ -2,6 +2,7 @@ const { ShopOrder, Shop, Vehicle, Delivery, PoultryOrder, sequelize } = require(
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
 const { updatePoultryOrderDeliveredWeight } = require('../utils/poultryCalculations');
+const { updateOrderAmount } = require('../utils/priceCalculations');
 
 /**
  * Helper to transform DB order object to the requested API response format
@@ -15,12 +16,13 @@ const transformOrderResponse = (order) => {
     poultryOrderCode: plainOrder.poultryOrderCode,
     shopName: plainOrder.shopName,
     shopCode: plainOrder.shopCode,
-    status: plainOrder.status,
     orderDate: plainOrder.orderDate,
     scheduledDeliveryDate: plainOrder.scheduledDeliveryDate,
     assignedVehicleId: plainOrder.assignedVehicleId,
+    assignedVehicleNo: plainOrder.vehicle ? plainOrder.vehicle.registrationNumber : null,
     orderDetails: plainOrder.orderDetails || [],
-    deliveryData: plainOrder.delivery || null,
+    delivery: plainOrder.delivery || null,
+    amount: plainOrder.amount,
   };
 };
 
@@ -30,7 +32,7 @@ const transformOrderResponse = (order) => {
  * Create a new order with order details and delivery data
  */
 const createOrder = catchAsync(async (req, res) => {
-  const { shopCode, shopName, deliveryData, ...orderBody } = req.body;
+  const { shopCode, shopName, deliveryData, status, ...orderBody } = req.body;
 
   // Validate required fields
   if (!shopCode) {
@@ -56,6 +58,13 @@ const createOrder = catchAsync(async (req, res) => {
     }
   }
 
+  // Resolve Shop ID
+  let shopId = req.body.shopId;
+  if (!shopId && shopCode) {
+    const shop = await Shop.findOne({ where: { code: shopCode } });
+    if (shop) shopId = shop.id;
+  }
+
   const t = await sequelize.transaction();
 
   try {
@@ -66,29 +75,36 @@ const createOrder = catchAsync(async (req, res) => {
     });
     const orderCode = `${shopCode}-${orderCount + 1}`;
 
-    // 2. Handle Delivery creation if deliveryData is provided
-    let deliveryId = null;
-    if (deliveryData && Object.keys(deliveryData).length > 0) {
-      const delivery = await Delivery.create(deliveryData, { transaction: t });
-      deliveryId = delivery.id;
-    }
-
-    // 3. Create the order (orderDetails will be part of orderBody)
+    // 2. Create the order first (without delivery info yet)
     const order = await ShopOrder.create(
       {
         ...orderBody,
         shopCode,
         shopName,
+        shopId,
         orderCode,
-        deliveryId,
       },
       { transaction: t }
     );
 
+    // 3. Handle Delivery creation if deliveryData is provided
+    if (deliveryData && Object.keys(deliveryData).length > 0) {
+      await Delivery.create(
+        {
+          ...deliveryData,
+          orderId: order.orderId,
+        },
+        { transaction: t }
+      );
+    }
+
     await t.commit();
 
     const completeOrder = await ShopOrder.findByPk(order.orderId, {
-      include: [{ model: Delivery, as: 'delivery' }],
+      include: [
+        { model: Delivery, as: 'delivery' },
+        { model: Vehicle, as: 'vehicle' }
+      ],
     });
 
     // Update PoultryOrder deliveredWeight in background
@@ -98,12 +114,22 @@ const createOrder = catchAsync(async (req, res) => {
       );
     }
 
+    // Calculate and update amount
+    // Reload to check for delivery existence if created
+    if (completeOrder.delivery && completeOrder.poultryOrderCode) {
+      await updateOrderAmount(completeOrder.orderId);
+      // Refresh order to get the updated amount
+      await completeOrder.reload();
+    }
+
     res.status(201).json({
       success: true,
       data: transformOrderResponse(completeOrder),
     });
   } catch (error) {
-    await t.rollback();
+    if (!t.finished) {
+      await t.rollback();
+    }
     throw error;
   }
 });
@@ -113,7 +139,10 @@ const createOrder = catchAsync(async (req, res) => {
  */
 const getAllOrders = catchAsync(async (req, res) => {
   const orders = await ShopOrder.findAll({
-    include: [{ model: Delivery, as: 'delivery' }],
+    include: [
+      { model: Delivery, as: 'delivery' },
+      { model: Vehicle, as: 'vehicle' }
+    ],
     order: [['orderDate', 'DESC']],
   });
 
@@ -167,7 +196,12 @@ const updateOrder = catchAsync(async (req, res) => {
 
     const oldPoultryOrderCode = order.poultryOrderCode;
 
-    const { deliveryData, ...orderData } = req.body;
+    const { deliveryData, status, ...orderData } = req.body;
+
+    if (orderData.shopCode) {
+      const shop = await Shop.findOne({ where: { code: orderData.shopCode } });
+      if (shop) orderData.shopId = shop.id;
+    }
 
     // Handle Poultry Order vehicle assignment on update
     if (orderData.poultryOrderCode) {
@@ -187,21 +221,26 @@ const updateOrder = catchAsync(async (req, res) => {
     await order.update(orderData, { transaction: t });
 
     if (deliveryData) {
-      if (order.deliveryId) {
-        const delivery = await Delivery.findByPk(order.deliveryId);
-        await delivery.update(deliveryData, { transaction: t });
+      if (order.delivery) {
+        await order.delivery.update(deliveryData, { transaction: t });
       } else {
-        const delivery = await Delivery.create(deliveryData, {
-          transaction: t,
-        });
-        await order.update({ deliveryId: delivery.id }, { transaction: t });
+        await Delivery.create(
+          {
+            ...deliveryData,
+            orderId: order.orderId,
+          },
+          { transaction: t }
+        );
       }
     }
 
     await t.commit();
 
     const updatedOrder = await ShopOrder.findByPk(req.params.id, {
-      include: [{ model: Delivery, as: 'delivery' }],
+      include: [
+        { model: Delivery, as: 'delivery' },
+        { model: Vehicle, as: 'vehicle' }
+      ],
     });
 
     // Update PoultryOrder deliveredWeight in background
@@ -209,6 +248,15 @@ const updateOrder = catchAsync(async (req, res) => {
       updatePoultryOrderDeliveredWeight(updatedOrder.poultryOrderCode).catch(err =>
         console.error('Failed to update poultry weight:', err)
       );
+    }
+
+    // Calculate and update amount
+    // Refresh to check associations
+    await updatedOrder.reload();
+    if (updatedOrder.delivery && updatedOrder.poultryOrderCode) {
+      await updateOrderAmount(updatedOrder.orderId);
+      // Reload again to get the updated amount
+      await updatedOrder.reload();
     }
 
     // If the poultry order code changed, we also need to update the old one

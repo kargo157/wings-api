@@ -8,6 +8,10 @@ const Delivery = sequelize.define('Delivery', {
         defaultValue: DataTypes.UUIDV4,
         primaryKey: true,
     },
+    orderId: {
+        type: DataTypes.UUID,
+        allowNull: true,
+    },
     henDeliveries: {
         type: DataTypes.JSON,
         allowNull: true,

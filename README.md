@@ -165,6 +165,13 @@ wings-api/
 ├── scripts/
 │   ├── downloadRdsCertificate.js    # SSL cert downloader
 │   └── verifyRdsConnection.js       # Connection verification
+├── utils/
+│   ├── ApiError.js            # Custom error class
+│   ├── catchAsync.js          # Async error wrapper
+│   ├── logger.js              # Winston logger
+│   ├── modelHelpers.js        # Model utility functions
+│   ├── priceCalculations.js   # Order amount calculations
+│   └── poultryCalculations.js # Poultry weight calculations
 ├── .env                       # Environment variables (git-ignored)
 ├── .env.example               # Environment template
 ├── .sequelizerc               # Sequelize CLI configuration
@@ -261,6 +268,191 @@ curl -X POST http://localhost:3000/api/orders \
   }'
 ```
 
+## 🧪 Testing
+
+This project includes comprehensive test coverage with unit and integration tests using Jest.
+
+### Test Types
+
+1. **Unit Tests** (`tests/units/`) - Test individual components in isolation
+   - Model tests: Data validation, virtual fields, setters
+   - Controller tests: Business logic, error handling, response formats
+   
+2. **Integration Tests** (`tests/integration/api/`) - End-to-end API tests
+   - Full request/response cycle
+   - Database interaction validation
+   - Error handling verification
+
+### Running Tests
+
+```bash
+# Run all tests with coverage
+npm test
+
+# Run tests in watch mode (re-run on file changes)
+npm run test:watch
+
+# Run only unit tests
+npm run test:unit
+
+# Run only integration tests
+npm run test:integration
+
+# Run specific test suite
+npm run test:models
+npm run test:controllers
+npm run test:api
+
+# Generate coverage report
+npm run test:coverage
+```
+
+### Test Configuration
+
+- **Test Framework**: Jest (v29.7.0)
+- **HTTP Testing**: Supertest for API requests
+- **Setup**: [tests/setup.js](./tests/setup.js) - Database initialization and cleanup
+- **Utilities**: [tests/testUtils.js](./tests/testUtils.js) - Helper functions for creating test data
+- **Test Timeout**: 30 seconds (defined in `jest.config.js`)
+- **Database**: Tests use separate database (specified in `.env.test`)
+
+### Test Database Setup
+
+Tests automatically:
+1. Sync database schema before all tests
+2. **Clear all tables before each test** to ensure clean state
+3. Close database connection after all tests complete
+
+```javascript
+// Example test structure
+describe('User API - Integration Tests', () => {
+  it('should create a user with valid data', async () => {
+    const userData = { username: 'john', ... };
+    const response = await request(app).post('/api/users').send(userData);
+    expect(response.status).toBe(201);
+    expect(response.body.success).toBe(true);
+  });
+});
+```
+
+### Test Utilities
+
+Use provided helpers from [testUtils.js](./tests/testUtils.js):
+
+```javascript
+// Create test user
+const user = await createTestUser({ role: 'driver' });
+
+// Create multiple test users
+const users = await createTestUsers(5);
+
+// Verify response format
+verifySuccessResponse(response, 201);
+verifyErrorResponse(response, 400);
+
+// Access valid/invalid test data
+const { validUserData, invalidUserData } = require('./testUtils');
+```
+
+### Important Test Notes
+
+- **Database is destructively cleared** before each test - this ensures test isolation
+- Always ensure `npm run db:migrate` has been run before testing
+- Tests respect `.env.test` file for test-specific configuration
+- Use `createTestUser()` and similar helpers to generate realistic test data with unique values
+
+## ⚙️ Error Handling & Response Format
+
+### Response Structure
+
+All API responses follow a consistent format:
+
+**Success Response (2xx)**:
+```json
+{
+  "success": true,
+  "data": { /* entity or array of entities */ },
+  "count": 5
+}
+```
+
+**Error Response (4xx, 5xx)**:
+```json
+{
+  "success": false,
+  "error": "Error Type",
+  "message": "Human-readable error message",
+  "details": [ /* Optional: validation or constraint details */ ]
+}
+```
+
+### Error Handling Architecture
+
+1. **Controller Layer**: Wrap handlers with `catchAsync()` middleware
+   - Automatically catches and passes errors to error handler
+   - Throw `ApiError(statusCode, message)` for custom errors
+
+2. **Error Handler Middleware** ([middleware/errorHandler.js](./middleware/errorHandler.js))
+   - Handles Sequelize validation errors with detailed field information
+   - Catches unique constraint violations with helpful messages
+   - Masks non-operational errors in production
+   - Logs errors with context (method, URL, body, stack)
+
+3. **Built-in Sequelize Error Handling**
+   - `ValidationError` → 400 with field details
+   - `UniqueConstraintError` → 409 Conflict with duplicate info
+   - `ForeignKeyConstraintError` → 400 with constraint info
+
+### Example Error Handling
+
+```javascript
+// In controller
+const getUserById = catchAsync(async (req, res) => {
+    const user = await User.findByPk(req.params.id);
+    
+    if (!user) {
+        // Throw error - catchAsync will pass to error handler
+        throw new ApiError(404, 'User not found');
+    }
+    
+    res.status(200).json({ success: true, data: user });
+});
+```
+
+## 🛠️ Utility Functions
+
+### Model Helpers ([utils/modelHelpers.js](./utils/modelHelpers.js))
+
+**Enum Case-Insensitive Setter**:
+Handle user input variations for enum fields:
+```javascript
+role: {
+    type: DataTypes.ENUM('driver', 'manager', 'admin'),
+    set: setEnumCaseInsensitive('role')  // Accepts 'Driver', 'DRIVER', 'driver'
+}
+```
+
+Normalizes common variations:
+- `'out for delivery'` → `'Out For Delivery'`
+- `'ordered'` → `'Ordered'`
+- `'cancelled'` → `'Cancelled'`
+
+### Calculation Utilities
+
+**Price Calculations** ([utils/priceCalculations.js](./utils/priceCalculations.js)):
+- `updateOrderAmount(orderId)` - Calculates and updates ShopOrder amount
+- Formula: `(poultryOrder.billingPrice - shop.discountPrice) * delivery.totalWeightKg`
+
+**Poultry Calculations** ([utils/poultryCalculations.js](./utils/poultryCalculations.js)):
+- `updatePoultryOrderDeliveredWeight(poultryOrderCode)` - Recalculates delivered weight from all linked ShopOrders
+
+### Logging ([utils/logger.js](./utils/logger.js))
+
+Winston-based structured logging:
+- Logs written to `logs/` directory
+- Combined format with timestamps
+- Metadata support for context
+
 ## 🗄️ Database Models & Associations
 
 ### Relationships
@@ -296,6 +488,19 @@ Records are marked with a `deletedAt` timestamp instead of being permanently del
 | `NODE_ENV` | Environment mode | `development` / `production` |
 | `PORT` | Server port | `3000` |
 | `DB_TIMEZONE` | Database timezone | `+05:30` (IST) |
+
+### Optional Environment Variables
+
+| Variable | Description | Default | Example |
+|----------|-------------|---------|---------|
+| `LOG_LEVEL` | Winston logger level | `info` | `debug` / `warn` / `error` |
+| `DB_POOL_MAX` | Max connections in pool | `20` | `25` |
+| `DB_POOL_MIN` | Min connections in pool | `5` | `2` |
+| `DB_POOL_ACQUIRE` | Timeout for acquiring connection | `60000` | `30000` |
+| `DB_POOL_IDLE` | Idle timeout | `10000` | `5000` |
+| `DB_POOL_MAX_USES` | Max uses per connection | `1000` | `500` |
+| `DB_FORCE_SYNC` | Force sync DB on startup | `false` | `true` (dev only) |
+| `DB_LOGGING` | Enable Sequelize query logging | `true` | `false` (for production) |
 
 ## 🔧 AWS RDS Setup Guide
 
@@ -343,14 +548,32 @@ CREATE DATABASE wings_production;
 |---------|-------------|
 | `npm start` | Start server in production mode |
 | `npm run dev` | Start server with auto-reload (nodemon) |
+| `npm test` | Run all tests (unit + integration) with coverage |
+| `npm run test:watch` | Run tests in watch mode |
+| `npm run test:unit` | Run unit tests only (controllers, models) |
+| `npm run test:integration` | Run integration API tests |
+| `npm run test:models` | Run model-specific tests |
+| `npm run test:controllers` | Run controller-specific tests |
+| `npm run test:api` | Run API integration tests |
+| `npm run test:coverage` | Generate test coverage report |
 | `npm run db:migrate` | Run all pending migrations |
 | `npm run db:migrate:undo` | Undo last migration |
 | `npm run db:migrate:status` | Check migration status |
 | `npm run db:seed` | Run all seeders |
 | `npm run db:seed:undo:all` | Undo all seeders |
+| `npm run migration:create` | Create new migration file |
+| `npm run seed:create` | Create new seeder file |
+| `npm run db:force-reset` | Force reset database (dev only) |
 | `npm run rds:download-cert` | Download AWS RDS SSL certificate |
 | `npm run rds:test` | Test RDS connection |
 | `npm run rds:verify` | Comprehensive RDS connection verification |
+| `npm run pm2:start` | Start app with PM2 (development) |
+| `npm run pm2:start:prod` | Start app with PM2 (production) |
+| `npm run pm2:stop` | Stop PM2 app |
+| `npm run pm2:restart` | Restart PM2 app |
+| `npm run pm2:delete` | Delete PM2 app |
+| `npm run pm2:monit` | Monitor PM2 app |
+| `npm run pm2:logs` | View PM2 logs |
 
 ## ❗ Troubleshooting
 

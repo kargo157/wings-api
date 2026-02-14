@@ -27,7 +27,7 @@ module.exports = {
                 allowNull: false
             },
             status: {
-                type: Sequelize.ENUM('Ordered', 'Out For Delivery', 'Cancelled', 'Delivered'),
+                type: Sequelize.STRING(50),
                 allowNull: false,
                 defaultValue: 'Ordered'
             },
@@ -60,16 +60,12 @@ module.exports = {
                 onUpdate: 'CASCADE',
                 onDelete: 'SET NULL'
             },
-            deliveryId: {
-                type: Sequelize.UUID,
+            amount: {
+                type: Sequelize.DECIMAL(10, 2),
                 allowNull: true,
-                references: {
-                    model: 'deliveries',
-                    key: 'id'
-                },
-                onUpdate: 'CASCADE',
-                onDelete: 'SET NULL'
+                defaultValue: 0.00
             },
+
             orderDetails: {
                 type: Sequelize.JSON,
                 allowNull: true,
@@ -93,8 +89,7 @@ module.exports = {
 
         await queryInterface.addIndex('shop_orders', ['orderCode'], { unique: true });
         await queryInterface.addIndex('shop_orders', ['shopId']);
-        await queryInterface.addIndex('shop_orders', ['deliveryId']);
-        await queryInterface.addIndex('shop_orders', ['status']);
+
         await queryInterface.addIndex('shop_orders', ['assignedVehicleId']);
     },
 

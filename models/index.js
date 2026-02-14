@@ -34,13 +34,13 @@ ShopOrder.belongsTo(Vehicle, {
 });
 
 // ShopOrder <-> Delivery
-ShopOrder.belongsTo(Delivery, {
-    foreignKey: 'deliveryId',
+ShopOrder.hasOne(Delivery, {
+    foreignKey: 'orderId',
     as: 'delivery',
 });
-Delivery.hasOne(ShopOrder, {
-    foreignKey: 'deliveryId',
-    as: 'shopOrder',
+Delivery.belongsTo(ShopOrder, {
+    foreignKey: 'orderId',
+    as: 'order',
 });
 
 // PoultryFarm <-> PoultryOrder

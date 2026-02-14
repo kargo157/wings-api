@@ -1,7 +1,8 @@
-const { Delivery, ShopOrder, PoultryOrder, sequelize } = require('../models');
+const { Delivery, ShopOrder, PoultryOrder, Vehicle, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
 const { updatePoultryOrderDeliveredWeight } = require('../utils/poultryCalculations');
+const { updateOrderAmount } = require('../utils/priceCalculations');
 
 
 
@@ -12,16 +13,30 @@ const getAllDeliveries = catchAsync(async (req, res) => {
     const deliveries = await Delivery.findAll({
         include: [{
             model: ShopOrder,
-            as: 'shopOrder',
-            attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'status'],
+            as: 'order',
+            include: [{
+                model: Vehicle,
+                as: 'vehicle',
+                attributes: ['registrationNumber']
+            }],
+            attributes: ['orderId', 'orderCode', 'shopName', 'shopCode'],
         }],
         order: [['createdAt', 'DESC']],
     });
 
+    const transformedDeliveries = deliveries.map(d => {
+        const delivery = d.toJSON();
+        if (delivery.order && delivery.order.vehicle) {
+            delivery.order.assignedVehicleNo = delivery.order.vehicle.registrationNumber;
+            delete delivery.order.vehicle;
+        }
+        return delivery;
+    });
+
     res.status(200).json({
         success: true,
-        count: deliveries.length,
-        data: deliveries,
+        count: transformedDeliveries.length,
+        data: transformedDeliveries,
     });
 });
 
@@ -32,8 +47,13 @@ const getDeliveryById = catchAsync(async (req, res) => {
     const delivery = await Delivery.findByPk(req.params.id, {
         include: [{
             model: ShopOrder,
-            as: 'shopOrder',
-            attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'status', 'orderDate', 'scheduledDeliveryDate'],
+            as: 'order',
+            include: [{
+                model: Vehicle,
+                as: 'vehicle',
+                attributes: ['registrationNumber']
+            }],
+            attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'orderDate', 'scheduledDeliveryDate'],
         }],
     });
 
@@ -41,9 +61,15 @@ const getDeliveryById = catchAsync(async (req, res) => {
         throw new ApiError(404, 'Delivery not found');
     }
 
+    const transformedDelivery = delivery.toJSON();
+    if (transformedDelivery.order && transformedDelivery.order.vehicle) {
+        transformedDelivery.order.assignedVehicleNo = transformedDelivery.order.vehicle.registrationNumber;
+        delete transformedDelivery.order.vehicle;
+    }
+
     res.status(200).json({
         success: true,
-        data: delivery,
+        data: transformedDelivery,
     });
 });
 
@@ -58,37 +84,54 @@ const createDelivery = catchAsync(async (req, res) => {
             ...deliveryData
         } = req.body;
 
-        const delivery = await Delivery.create(deliveryData, { transaction: t });
-
-        if (orderId) {
-            const order = await ShopOrder.findByPk(orderId);
-            if (order) {
-                await order.update({ deliveryId: delivery.id }, { transaction: t });
-            }
+        if (!orderId) {
+            throw new ApiError(400, 'Order ID is required');
         }
+
+        const delivery = await Delivery.create({
+            ...deliveryData,
+            orderId: orderId
+        }, { transaction: t });
 
         await t.commit();
 
         const completeDelivery = await Delivery.findByPk(delivery.id, {
             include: [{
                 model: ShopOrder,
-                as: 'shopOrder',
-                attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'status', 'poultryOrderCode'],
+                as: 'order',
+                include: [{
+                    model: Vehicle,
+                    as: 'vehicle',
+                    attributes: ['registrationNumber']
+                }],
+                attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'poultryOrderCode'],
             }],
         });
 
-        if (completeDelivery.shopOrder && completeDelivery.shopOrder.poultryOrderCode) {
-            updatePoultryOrderDeliveredWeight(completeDelivery.shopOrder.poultryOrderCode).catch(err =>
+        if (completeDelivery.order && completeDelivery.order.poultryOrderCode) {
+            updatePoultryOrderDeliveredWeight(completeDelivery.order.poultryOrderCode).catch(err =>
                 console.error('Failed to update poultry weight:', err)
             );
+            // Also update amount
+            updateOrderAmount(completeDelivery.order.orderId).catch(err =>
+                console.error('Failed to update order amount:', err)
+            );
+        }
+
+        const transformedDelivery = completeDelivery.toJSON();
+        if (transformedDelivery.order && transformedDelivery.order.vehicle) {
+            transformedDelivery.order.assignedVehicleNo = transformedDelivery.order.vehicle.registrationNumber;
+            delete transformedDelivery.order.vehicle;
         }
 
         res.status(201).json({
             success: true,
-            data: completeDelivery,
+            data: transformedDelivery,
         });
     } catch (error) {
-        await t.rollback();
+        if (!t.finished) {
+            await t.rollback();
+        }
         throw error;
     }
 });
@@ -108,20 +151,35 @@ const updateDelivery = catchAsync(async (req, res) => {
     const updatedDelivery = await Delivery.findByPk(req.params.id, {
         include: [{
             model: ShopOrder,
-            as: 'shopOrder',
-            attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'status', 'poultryOrderCode'],
+            as: 'order',
+            include: [{
+                model: Vehicle,
+                as: 'vehicle',
+                attributes: ['registrationNumber']
+            }],
+            attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'poultryOrderCode'],
         }],
     });
 
-    if (updatedDelivery.shopOrder && updatedDelivery.shopOrder.poultryOrderCode) {
-        updatePoultryOrderDeliveredWeight(updatedDelivery.shopOrder.poultryOrderCode).catch(err =>
+    if (updatedDelivery.order && updatedDelivery.order.poultryOrderCode) {
+        updatePoultryOrderDeliveredWeight(updatedDelivery.order.poultryOrderCode).catch(err =>
             console.error('Failed to update poultry weight:', err)
         );
+        // Also update amount
+        updateOrderAmount(updatedDelivery.order.orderId).catch(err =>
+            console.error('Failed to update order amount:', err)
+        );
+    }
+
+    const transformedDelivery = updatedDelivery.toJSON();
+    if (transformedDelivery.order && transformedDelivery.order.vehicle) {
+        transformedDelivery.order.assignedVehicleNo = transformedDelivery.order.vehicle.registrationNumber;
+        delete transformedDelivery.order.vehicle;
     }
 
     res.status(200).json({
         success: true,
-        data: updatedDelivery,
+        data: transformedDelivery,
     });
 });
 
@@ -137,16 +195,9 @@ const deleteDelivery = catchAsync(async (req, res) => {
             throw new ApiError(404, 'Delivery not found');
         }
 
-        const order = await ShopOrder.findOne({ where: { deliveryId: delivery.id } });
+        // Get order details for recalculation before deletion
+        const order = await ShopOrder.findByPk(delivery.orderId);
         const poultryCode = order ? order.poultryOrderCode : null;
-
-        await ShopOrder.update(
-            { deliveryId: null },
-            {
-                where: { deliveryId: delivery.id },
-                transaction: t,
-            },
-        );
 
         await delivery.destroy({ transaction: t });
 
@@ -158,12 +209,21 @@ const deleteDelivery = catchAsync(async (req, res) => {
             );
         }
 
+        // Also update amount if order exists
+        if (order) {
+            updateOrderAmount(order.orderId).catch(err =>
+                console.error('Failed to update order amount:', err)
+            );
+        }
+
         res.status(200).json({
             success: true,
             message: 'Delivery deleted successfully',
         });
     } catch (error) {
-        await t.rollback();
+        if (!t.finished) {
+            await t.rollback();
+        }
         throw error;
     }
 });

@@ -35,7 +35,6 @@ echo -e "\n${GREEN}[1] Creating Order...${NC}"
 CREATE_PAYLOAD="{
   \"shopName\": \"Shop-${TIMESTAMP}\",
   \"shopCode\": \"${SHOP_CODE}\",
-  \"status\": \"Ordered\",
   \"orderDate\": \"$(date -u +"%Y-%m-%dT%H:%M:%SZ")\",
   \"scheduledDeliveryDate\": \"$(date -v+1d -u +"%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || date -u -d "+1 day" +"%Y-%m-%dT%H:%M:%SZ")\", 
   \"orderDetails\": [
@@ -77,7 +76,7 @@ curl -s -X GET "$BASE_URL/orders/$ID" | jq '.'
 # 4. Update Order
 echo -e "\n${GREEN}[4] Updating Order ($ID)...${NC}"
 UPDATE_PAYLOAD='{
-  "status": "Out For Delivery"
+  "scheduledDeliveryDate": "'"$(date -v+2d -u +"%Y-%m-%dT%H:%M:%SZ" 2>/dev/null || date -u -d "+2 day" +"%Y-%m-%dT%H:%M:%SZ")"'"
 }'
 curl -s -X PUT "$BASE_URL/orders/$ID" -H "$HEADER_CONTENT_TYPE" -d "$UPDATE_PAYLOAD" | jq '.'
 

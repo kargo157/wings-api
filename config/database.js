@@ -2,6 +2,7 @@ const { Sequelize } = require('sequelize');
 const fs = require('fs');
 const path = require('path');
 const logger = require('../utils/logger');
+require('dotenv').config();
 
 /**
  * AWS Aurora PostgreSQL Database Configuration
