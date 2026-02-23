@@ -16,6 +16,8 @@ const transformPoultryOrderResponse = (order) => {
         poultryFarmName: plainOrder.poultryFarmName,
         vehicleId: plainOrder.vehicleId,
         registrationNumber: plainOrder.registrationNumber,
+        driverId: plainOrder.driverId,
+        driverName: plainOrder.driverName,
         birds: plainOrder.birds,
         totalWeight: plainOrder.totalWeight,
         deliveredWeight: plainOrder.deliveredWeight,
@@ -27,6 +29,7 @@ const transformPoultryOrderResponse = (order) => {
         billingPrice: plainOrder.billingPrice,
         billingAmount: plainOrder.billingAmount,
         difference: plainOrder.difference,
+        status: plainOrder.status,
         createdAt: plainOrder.createdAt,
         updatedAt: plainOrder.updatedAt,
     };
@@ -64,7 +67,7 @@ const generatePoultryOrderCode = async (poultryFarm, date) => {
  * Create a new poultry order
  */
 const createPoultryOrder = catchAsync(async (req, res) => {
-    const { poultryFarmId, vehicleId, date, ...orderBody } = req.body;
+    const { poultryFarmId, vehicleId, driverId, date, ...orderBody } = req.body;
 
     // Validate required fields
     if (!poultryFarmId) {
@@ -89,6 +92,16 @@ const createPoultryOrder = catchAsync(async (req, res) => {
             }
         }
 
+        // Fetch the driver if driverId is provided
+        let driver = null;
+        if (driverId) {
+            const { User } = require('../models');
+            driver = await User.findByPk(driverId);
+            if (!driver) {
+                throw new ApiError(404, 'Driver not found');
+            }
+        }
+
         // Generate poultryOrderCode
         const orderDate = date || new Date();
         const poultryOrderCode = await generatePoultryOrderCode(poultryFarm, orderDate);
@@ -101,6 +114,8 @@ const createPoultryOrder = catchAsync(async (req, res) => {
                 poultryFarmName: poultryFarm.name,
                 vehicleId: vehicleId || null,
                 registrationNumber: vehicle ? vehicle.registrationNumber : null,
+                driverId: driverId || null,
+                driverName: driver ? `${driver.firstName} ${driver.lastName}` : null,
                 date: orderDate,
                 poultryOrderCode,
             },
@@ -185,6 +200,16 @@ const updatePoultryOrder = catchAsync(async (req, res) => {
                 throw new ApiError(404, 'New vehicle not found');
             }
             req.body.registrationNumber = newVehicle.registrationNumber;
+        }
+
+        // If driverId is being updated, fetch the new driver name
+        if (req.body.driverId && req.body.driverId !== order.driverId) {
+            const { User } = require('../models');
+            const newDriver = await User.findByPk(req.body.driverId);
+            if (!newDriver) {
+                throw new ApiError(404, 'New driver not found');
+            }
+            req.body.driverName = `${newDriver.firstName} ${newDriver.lastName}`;
         }
 
         await order.update(req.body, { transaction: t });

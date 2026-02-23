@@ -1,7 +1,7 @@
 const { ShopOrder, Shop, Vehicle, Delivery, PoultryOrder, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
-const { updatePoultryOrderDeliveredWeight } = require('../utils/poultryCalculations');
+const { updatePoultryOrderDeliveredWeight, updatePoultryOrderStatus } = require('../utils/poultryCalculations');
 const { updateOrderAmount } = require('../utils/priceCalculations');
 
 /**
@@ -20,6 +20,9 @@ const transformOrderResponse = (order) => {
     scheduledDeliveryDate: plainOrder.scheduledDeliveryDate,
     assignedVehicleId: plainOrder.assignedVehicleId,
     assignedVehicleNo: plainOrder.vehicle ? plainOrder.vehicle.registrationNumber : null,
+    driverId: plainOrder.driverId,
+    status: plainOrder.status,
+    deliveredAt: plainOrder.deliveredAt,
     orderDetails: plainOrder.orderDetails || [],
     delivery: plainOrder.delivery || null,
     amount: plainOrder.amount,
@@ -32,7 +35,7 @@ const transformOrderResponse = (order) => {
  * Create a new order with order details and delivery data
  */
 const createOrder = catchAsync(async (req, res) => {
-  const { shopCode, shopName, deliveryData, status, ...orderBody } = req.body;
+  const { shopCode, shopName, deliveryData, ...orderBody } = req.body;
 
   // Validate required fields
   if (!shopCode) {
@@ -56,6 +59,11 @@ const createOrder = catchAsync(async (req, res) => {
     if (poultryOrder.vehicleId) {
       orderBody.assignedVehicleId = poultryOrder.vehicleId;
     }
+    // Auto-assign driver ID from poultry order
+    if (poultryOrder.driverId) {
+      orderBody.driverId = poultryOrder.driverId;
+    }
+
   }
 
   // Resolve Shop ID
@@ -112,7 +120,11 @@ const createOrder = catchAsync(async (req, res) => {
       updatePoultryOrderDeliveredWeight(completeOrder.poultryOrderCode).catch(err =>
         console.error('Failed to update poultry weight:', err)
       );
+      updatePoultryOrderStatus(completeOrder.poultryOrderCode).catch(err =>
+        console.error('Failed to update poultry status:', err)
+      );
     }
+
 
     // Calculate and update amount
     // Reload to check for delivery existence if created
@@ -196,7 +208,7 @@ const updateOrder = catchAsync(async (req, res) => {
 
     const oldPoultryOrderCode = order.poultryOrderCode;
 
-    const { deliveryData, status, ...orderData } = req.body;
+    const { deliveryData, ...orderData } = req.body;
 
     if (orderData.shopCode) {
       const shop = await Shop.findOne({ where: { code: orderData.shopCode } });
@@ -216,6 +228,10 @@ const updateOrder = catchAsync(async (req, res) => {
       if (poultryOrder.vehicleId) {
         orderData.assignedVehicleId = poultryOrder.vehicleId;
       }
+      if (poultryOrder.driverId) {
+        orderData.driverId = poultryOrder.driverId;
+      }
+
     }
 
     await order.update(orderData, { transaction: t });
@@ -248,7 +264,11 @@ const updateOrder = catchAsync(async (req, res) => {
       updatePoultryOrderDeliveredWeight(updatedOrder.poultryOrderCode).catch(err =>
         console.error('Failed to update poultry weight:', err)
       );
+      updatePoultryOrderStatus(updatedOrder.poultryOrderCode).catch(err =>
+        console.error('Failed to update poultry status:', err)
+      );
     }
+
 
     // Calculate and update amount
     // Refresh to check associations
@@ -264,7 +284,11 @@ const updateOrder = catchAsync(async (req, res) => {
       updatePoultryOrderDeliveredWeight(oldPoultryOrderCode).catch(err =>
         console.error('Failed to update OLD poultry weight:', err)
       );
+      updatePoultryOrderStatus(oldPoultryOrderCode).catch(err =>
+        console.error('Failed to update OLD poultry status:', err)
+      );
     }
+
 
     res.status(200).json({
       success: true,
@@ -294,7 +318,11 @@ const deleteOrder = catchAsync(async (req, res) => {
     updatePoultryOrderDeliveredWeight(poultryOrderCode).catch(err =>
       console.error('Failed to update poultry weight:', err)
     );
+    updatePoultryOrderStatus(poultryOrderCode).catch(err =>
+      console.error('Failed to update poultry status:', err)
+    );
   }
+
 
   res.status(200).json({
     success: true,

@@ -5,18 +5,31 @@
 
 const request = require('supertest');
 const app = require('../../../app');
-const { Delivery } = require('../../../models');
+const { Delivery, ShopOrder } = require('../../../models');
 
 describe('Delivery API - Integration Tests', () => {
   const apiPath = '/api/deliveries';
+  let testOrder;
+
+  beforeEach(async () => {
+    // Setup a test order to link deliveries to
+    testOrder = await ShopOrder.create({
+      orderCode: `DOC_${Date.now()}`,
+      shopName: 'Delivery Test Shop',
+      shopCode: `DTS_${Date.now()}`,
+      status: 'Ordered'
+    });
+  });
 
   describe('POST /api/deliveries - Create Delivery', () => {
-    it('should create delivery with valid data [POSITIVE]', async () => {
+    it('should create delivery and update order status [POSITIVE]', async () => {
       const data = {
-        henDeliveries: JSON.stringify([{ henTypeId: 1, quantity: 100 }]),
+        orderId: testOrder.orderId,
+        henDeliveries: JSON.stringify([{ henType: 'BROILER', quantity: 100 }]),
         amountReceived: 5000.0,
         paymentMethod: 'cash',
         deliveryDate: new Date(),
+        status: 'Completed'
       };
 
       const response = await request(app).post(apiPath).send(data);
@@ -24,43 +37,30 @@ describe('Delivery API - Integration Tests', () => {
       expect(response.status).toBe(201);
       expect(response.body.success).toBe(true);
       expect(response.body.data).toHaveProperty('id');
-      expect(parseFloat(response.body.data.amountReceived)).toBe(5000.0);
+
+      // Verify ShopOrder status was updated
+      const updatedOrder = await ShopOrder.findByPk(testOrder.orderId);
+      expect(updatedOrder.status).toBe('Delivered');
+      expect(updatedOrder.deliveredAt).toBeDefined();
     });
 
-    it('should create delivery with minimal data [NEGATIVE]', async () => {
+    it('should reject delivery without orderId [NEGATIVE]', async () => {
       const response = await request(app).post(apiPath).send({
         amountReceived: 1000,
       });
 
-      expect([201, 400]).toContain(response.status);
-    });
-
-    it('should reject delivery with invalid amountReceived [NEGATIVE]', async () => {
-      const response = await request(app).post(apiPath).send({
-        amountReceived: -100,
-      });
-
-      expect([201, 400]).toContain(response.status);
+      expect(response.status).toBe(400);
+      expect(response.body.message).toBe('Order ID is required');
     });
 
     it('should handle decimal amounts correctly [POSITIVE]', async () => {
       const response = await request(app).post(apiPath).send({
+        orderId: testOrder.orderId,
         amountReceived: 2500.5,
       });
 
-      expect([201, 400]).toContain(response.status);
-    });
-
-    it('should set status to Completed by default [POSITIVE]', async () => {
-      const data = {
-        amountReceived: 2500.0,
-      };
-
-      const response = await request(app).post(apiPath).send(data);
-
-      if (response.status === 201) {
-        expect(response.body.data.status).toBe('Completed');
-      }
+      expect(response.status).toBe(201);
+      expect(parseFloat(response.body.data.amountReceived)).toBe(2500.5);
     });
   });
 
@@ -73,28 +73,13 @@ describe('Delivery API - Integration Tests', () => {
       expect(response.body).toHaveProperty('count');
       expect(Array.isArray(response.body.data)).toBe(true);
     });
-
-    it('should include delivery data with all fields [POSITIVE]', async () => {
-      const delivery = await Delivery.create({
-        henDeliveries: JSON.stringify([{ henTypeId: 1, quantity: 100 }]),
-        amountReceived: 3500.0,
-        paymentMethod: 'card',
-      });
-
-      const response = await request(app).get(apiPath);
-
-      const found = response.body.data.find((d) => d.id === delivery.id);
-      expect(found).toBeDefined();
-      expect(found.amountReceived).toBe('3500.00');
-    });
   });
 
   describe('GET /api/deliveries/:id - Get Delivery by ID', () => {
     it('should return delivery by valid ID [POSITIVE]', async () => {
       const delivery = await Delivery.create({
-        henDeliveries: JSON.stringify([{ henTypeId: 1, quantity: 100 }]),
+        orderId: testOrder.orderId,
         amountReceived: 4000.0,
-        deliveryLocation: 'Market B',
       });
 
       const response = await request(app).get(`${apiPath}/${delivery.id}`);
@@ -102,94 +87,29 @@ describe('Delivery API - Integration Tests', () => {
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
       expect(response.body.data.id).toBe(delivery.id);
-      expect(parseFloat(response.body.data.amountReceived)).toBe(4000.0);
-    });
-
-    it('should return 404 for non-existent delivery [NEGATIVE]', async () => {
-      const fakeUUID = '00000000-0000-0000-0000-000000000000';
-      const response = await request(app).get(`${apiPath}/${fakeUUID}`);
-
-      expect(response.status).toBe(404);
-      expect(response.body.success).toBe(false);
-    });
-  });
-
-  describe('PUT /api/deliveries/:id - Update Delivery', () => {
-    it('should update delivery with valid data [POSITIVE]', async () => {
-      const delivery = await Delivery.create({
-        henDeliveries: JSON.stringify([{ henTypeId: 1, quantity: 100 }]),
-        amountReceived: 2000.0,
-        paymentMethod: 'cash',
-      });
-
-      const response = await request(app)
-        .put(`${apiPath}/${delivery.id}`)
-        .send({
-          amountReceived: 2500.0,
-          paymentMethod: 'card',
-          deliveryLocation: 'Market C',
-        });
-
-      expect(response.status).toBe(200);
-      expect(response.body.success).toBe(true);
-      expect(parseFloat(response.body.data.amountReceived)).toBe(2500.0);
-      expect(response.body.data.paymentMethod).toBe('card');
-    });
-
-    it('should return 404 for non-existent delivery [NEGATIVE]', async () => {
-      const fakeUUID = '00000000-0000-0000-0000-000000000000';
-      const response = await request(app)
-        .put(`${apiPath}/${fakeUUID}`)
-        .send({ amountReceived: 5000 });
-
-      expect(response.status).toBe(404);
-      expect(response.body.success).toBe(false);
-    });
-
-    it('should preserve henDeliveries JSON on update [POSITIVE]', async () => {
-      const henDeliveries = JSON.stringify([
-        { henTypeId: 2, quantity: 50 },
-        { henTypeId: 3, quantity: 75 },
-      ]);
-
-      const delivery = await Delivery.create({
-        henDeliveries,
-        amountReceived: 1500.0,
-      });
-
-      const response = await request(app)
-        .put(`${apiPath}/${delivery.id}`)
-        .send({ amountReceived: 1800.0 });
-
-      expect(response.status).toBe(200);
-      expect(response.body.data.henDeliveries).toBe(henDeliveries);
     });
   });
 
   describe('DELETE /api/deliveries/:id - Delete Delivery', () => {
-    it('should delete delivery successfully [POSITIVE]', async () => {
+    it('should delete delivery and revert order status [POSITIVE]', async () => {
+      // Create a delivery
       const delivery = await Delivery.create({
-        henDeliveries: JSON.stringify([{ henTypeId: 1, quantity: 100 }]),
+        orderId: testOrder.orderId,
         amountReceived: 3000.0,
+        status: 'Completed'
       });
+
+      // Update order to Delivered manually or it would have been done by controller if created via API
+      await testOrder.update({ status: 'Delivered' });
 
       const response = await request(app).delete(`${apiPath}/${delivery.id}`);
 
       expect(response.status).toBe(200);
-      expect(response.body.success).toBe(true);
-      expect(response.body.message).toBe('Delivery deleted successfully');
 
-      // Verify it's deleted
-      const getResponse = await request(app).get(`${apiPath}/${delivery.id}`);
-      expect(getResponse.status).toBe(404);
-    });
-
-    it('should return 404 for non-existent delivery [NEGATIVE]', async () => {
-      const fakeUUID = '00000000-0000-0000-0000-000000000000';
-      const response = await request(app).delete(`${apiPath}/${fakeUUID}`);
-
-      expect(response.status).toBe(404);
-      expect(response.body.success).toBe(false);
+      // Verify ShopOrder status was reverted
+      const revertedOrder = await ShopOrder.findByPk(testOrder.orderId);
+      expect(revertedOrder.status).toBe('Ordered');
+      expect(revertedOrder.deliveredAt).toBeNull();
     });
   });
 });

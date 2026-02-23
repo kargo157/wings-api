@@ -5,14 +5,15 @@
 
 const request = require('supertest');
 const app = require('../../../app');
-const { Delivery, Vehicle, User } = require('../../../models');
+const { Delivery, Vehicle, User, ShopOrder } = require('../../../models');
 
 describe('Delivery Controller - Unit Tests', () => {
   const apiPath = '/api/deliveries';
   let testVehicle;
   let testUser;
+  let testOrder;
 
-  beforeAll(async () => {
+  beforeEach(async () => {
     testVehicle = await Vehicle.create({
       registrationNumber: `VH_${Date.now()}`,
       vehicleType: 'truck',
@@ -29,6 +30,12 @@ describe('Delivery Controller - Unit Tests', () => {
       password: 'password123',
       role: 'driver',
     });
+
+    testOrder = await ShopOrder.create({
+      orderCode: `ORDER_${Date.now()}`,
+      shopName: 'Test Shop',
+      shopCode: 'SHOP001',
+    });
   });
 
   describe('Delivery CRUD Operations [POSITIVE Cases]', () => {
@@ -36,6 +43,7 @@ describe('Delivery Controller - Unit Tests', () => {
       const data = {
         vehicleId: testVehicle.id,
         driverId: testUser.id,
+        orderId: testOrder.orderId,
         amountReceived: 5000.0,
         paymentMethod: 'cash',
       };
@@ -50,6 +58,7 @@ describe('Delivery Controller - Unit Tests', () => {
       const delivery = await Delivery.create({
         vehicleId: testVehicle.id,
         driverId: testUser.id,
+        orderId: testOrder.orderId,
         amountReceived: 3000,
       });
 
@@ -64,6 +73,7 @@ describe('Delivery Controller - Unit Tests', () => {
       const delivery = await Delivery.create({
         vehicleId: testVehicle.id,
         driverId: testUser.id,
+        orderId: testOrder.orderId,
         amountReceived: 2500,
       });
 
@@ -79,6 +89,7 @@ describe('Delivery Controller - Unit Tests', () => {
       const delivery = await Delivery.create({
         vehicleId: testVehicle.id,
         driverId: testUser.id,
+        orderId: testOrder.orderId,
         amountReceived: 1500,
       });
 
@@ -92,6 +103,7 @@ describe('Delivery Controller - Unit Tests', () => {
   describe('Delivery CRUD Operations [NEGATIVE Cases]', () => {
     it('should handle delivery creation with minimal data', async () => {
       const response = await request(app).post(apiPath).send({
+        orderId: testOrder.orderId,
         amountReceived: 1000,
       });
 
@@ -100,6 +112,7 @@ describe('Delivery Controller - Unit Tests', () => {
 
     it('should handle delivery creation with paymentMethod', async () => {
       const response = await request(app).post(apiPath).send({
+        orderId: testOrder.orderId,
         amountReceived: 1000,
         paymentMethod: 'cash',
       });

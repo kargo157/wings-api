@@ -5,6 +5,7 @@
 
 const request = require('supertest');
 const app = require('../../../app');
+const { Vehicle } = require('../../../models');
 
 describe('ShopOrder API - Integration Tests', () => {
   const apiPath = '/api/orders';
@@ -170,7 +171,6 @@ describe('ShopOrder API - Integration Tests', () => {
       const orderId = createResponse.body.data.orderID;
       const response = await request(app).put(`${apiPath}/${orderId}`).send({
         status: 'Out For Delivery',
-        assignedVehicleId: 1,
       });
 
       // API may return 200 or 500 depending on error handling

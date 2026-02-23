@@ -9,6 +9,7 @@ const { PoultryOrder, PoultryFarm, Vehicle } = require('../../../models');
 
 let testPoultryFarm;
 let testVehicle;
+let testDriver;
 
 describe('PoultryOrder API - Integration Tests', () => {
     const apiPath = '/api/poultry-orders';
@@ -25,6 +26,17 @@ describe('PoultryOrder API - Integration Tests', () => {
             vehicleType: 'truck',
             model: 'Test Model',
         });
+
+        const { User } = require('../../../models');
+        testDriver = await User.create({
+            username: `driver_${Date.now()}`,
+            firstName: 'Test',
+            lastName: 'Driver',
+            email: `driver_${Date.now()}@example.com`,
+            phone: '9876543210',
+            role: 'driver'
+        });
+
     });
 
     describe('POST /api/poultry-orders - Create PoultryOrder', () => {
@@ -49,7 +61,26 @@ describe('PoultryOrder API - Integration Tests', () => {
             expect(response.body.data).toHaveProperty('id');
             expect(response.body.data.poultryOrderCode).toBeDefined();
             expect(response.body.data.birds).toBe(data.birds);
+            expect(response.body.data.status).toBe('Loaded');
         });
+
+        it('should create poultry order with driver info [POSITIVE]', async () => {
+            const data = {
+                poultryFarmId: testPoultryFarm.id,
+                birds: 100,
+                totalWeight: 200,
+                tentativePrice: 100,
+                billingPrice: 110,
+                driverId: testDriver.id
+            };
+
+            const response = await request(app).post(apiPath).send(data);
+
+            expect(response.status).toBe(201);
+            expect(response.body.data.driverId).toBe(testDriver.id);
+            expect(response.body.data.driverName).toContain('Driver');
+        });
+
 
         it('should create order with calculated virtual fields [POSITIVE]', async () => {
             const data = {

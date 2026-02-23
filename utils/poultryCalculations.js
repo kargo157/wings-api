@@ -67,6 +67,40 @@ const updatePoultryOrderDeliveredWeight = async (poultryOrderCode) => {
     }
 };
 
-module.exports = {
-    updatePoultryOrderDeliveredWeight
+/**
+ * Helper to update PoultryOrder status based on ShopOrders progress
+ */
+const updatePoultryOrderStatus = async (poultryOrderCode) => {
+    if (!poultryOrderCode) return;
+
+    try {
+        const orders = await ShopOrder.findAll({
+            where: { poultryOrderCode }
+        });
+
+        if (orders.length === 0) return;
+
+        const deliveredCount = orders.filter(o => o.status === 'Delivered').length;
+        const totalCount = orders.length;
+
+        let status = 'In Transit';
+        if (deliveredCount === totalCount) {
+            status = 'Completed';
+        } else if (deliveredCount === 0) {
+            status = 'Loaded';
+        }
+
+        await PoultryOrder.update(
+            { status },
+            { where: { poultryOrderCode } }
+        );
+    } catch (error) {
+        console.error('Error updating poultry order status:', error);
+    }
 };
+
+module.exports = {
+    updatePoultryOrderDeliveredWeight,
+    updatePoultryOrderStatus
+};
+
