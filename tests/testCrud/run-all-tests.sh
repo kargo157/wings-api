@@ -8,6 +8,13 @@ NC='\033[0m'
 
 # Directory where scripts are located
 SCRIPT_DIR="$(dirname "$0")"
+ABS_SCRIPT_DIR="$(cd "$SCRIPT_DIR" && pwd)"
+
+# Set up jq shim
+mkdir -p "$ABS_SCRIPT_DIR/bin"
+cp "$ABS_SCRIPT_DIR/jq-shim.sh" "$ABS_SCRIPT_DIR/bin/jq"
+chmod +x "$ABS_SCRIPT_DIR/bin/jq"
+export PATH="$ABS_SCRIPT_DIR/bin:$PATH"
 
 # Array of scripts to run in order
 SCRIPTS=(
@@ -19,6 +26,7 @@ SCRIPTS=(
   "test-orders-crud.sh"
   "test-deliveries-crud.sh"
   "test-poultry-orders-crud.sh"
+  "test-delivery-routes-crud.sh"
 )
 
 echo -e "${BLUE}=========================================${NC}"

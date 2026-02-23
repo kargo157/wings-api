@@ -4,7 +4,7 @@
  */
 
 // Load test environment variables BEFORE importing database config
-require('dotenv').config({ path: '.env.test' });
+require('dotenv').config({ path: '.env.test', override: true });
 
 // Set test environment
 process.env.NODE_ENV = 'test';
@@ -15,13 +15,14 @@ beforeAll(async () => {
   try {
     // Ensure database connection
     await sequelize.authenticate();
-    // Sync database for tests (without alter to avoid constraint issues)
-    await sequelize.sync({ force: false, alter: false });
+    // Sync database for tests with alter: true to ensure columns exist
+    await sequelize.sync({ force: false, alter: true });
   } catch (error) {
     console.error('Database setup error:', error.message);
     throw error;
   }
 });
+
 
 afterAll(async () => {
   try {
@@ -64,6 +65,7 @@ afterEach(() => {
   console.error = originalError;
   console.warn = originalWarn;
 });
+
 
 // Increase timeout for database operations
 jest.setTimeout(30000);

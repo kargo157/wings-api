@@ -47,6 +47,21 @@ module.exports = {
                 type: Sequelize.STRING(50),
                 allowNull: true
             },
+            driverId: {
+                type: Sequelize.INTEGER,
+                allowNull: true,
+                references: {
+                    model: 'users',
+                    key: 'id'
+                },
+                onUpdate: 'CASCADE',
+                onDelete: 'SET NULL'
+            },
+            driverName: {
+                type: Sequelize.STRING(100),
+                allowNull: true
+            },
+
             birds: {
                 type: Sequelize.INTEGER,
                 allowNull: false
@@ -67,6 +82,12 @@ module.exports = {
                 type: Sequelize.DECIMAL(10, 2),
                 allowNull: false
             },
+            status: {
+                type: Sequelize.STRING(50),
+                allowNull: false,
+                defaultValue: 'Loaded'
+            },
+
             createdAt: {
                 type: Sequelize.DATE,
                 allowNull: false,

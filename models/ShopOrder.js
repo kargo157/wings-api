@@ -30,6 +30,7 @@ const ShopOrder = sequelize.define('ShopOrder', {
         type: DataTypes.STRING,
         allowNull: false,
         defaultValue: 'Ordered',
+        set: setEnumCaseInsensitive('status'),
     },
     orderDate: {
         type: DataTypes.DATE,
@@ -44,6 +45,15 @@ const ShopOrder = sequelize.define('ShopOrder', {
         type: DataTypes.INTEGER,
         allowNull: true,
     },
+    driverId: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+    },
+    deliveredAt: {
+        type: DataTypes.DATE,
+        allowNull: true,
+    },
+
     shopId: {
         type: DataTypes.INTEGER,
         allowNull: true,

@@ -50,6 +50,21 @@ module.exports = {
                 onUpdate: 'CASCADE',
                 onDelete: 'SET NULL'
             },
+            driverId: {
+                type: Sequelize.INTEGER,
+                allowNull: true,
+                references: {
+                    model: 'users',
+                    key: 'id'
+                },
+                onUpdate: 'CASCADE',
+                onDelete: 'SET NULL'
+            },
+            deliveredAt: {
+                type: Sequelize.DATE,
+                allowNull: true
+            },
+
             shopId: {
                 type: Sequelize.INTEGER,
                 allowNull: true,

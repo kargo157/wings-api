@@ -1,7 +1,8 @@
 const { Delivery, ShopOrder, PoultryOrder, Vehicle, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
-const { updatePoultryOrderDeliveredWeight } = require('../utils/poultryCalculations');
+const { updatePoultryOrderDeliveredWeight, updatePoultryOrderStatus } = require('../utils/poultryCalculations');
+
 const { updateOrderAmount } = require('../utils/priceCalculations');
 
 
@@ -93,6 +94,15 @@ const createDelivery = catchAsync(async (req, res) => {
             orderId: orderId
         }, { transaction: t });
 
+        // Update ShopOrder status and deliveredAt
+        await ShopOrder.update({
+            status: 'Delivered',
+            deliveredAt: delivery.deliveryDate || new Date()
+        }, {
+            where: { orderId: orderId },
+            transaction: t
+        });
+
         await t.commit();
 
         const completeDelivery = await Delivery.findByPk(delivery.id, {
@@ -112,11 +122,15 @@ const createDelivery = catchAsync(async (req, res) => {
             updatePoultryOrderDeliveredWeight(completeDelivery.order.poultryOrderCode).catch(err =>
                 console.error('Failed to update poultry weight:', err)
             );
+            updatePoultryOrderStatus(completeDelivery.order.poultryOrderCode).catch(err =>
+                console.error('Failed to update poultry status:', err)
+            );
             // Also update amount
             updateOrderAmount(completeDelivery.order.orderId).catch(err =>
                 console.error('Failed to update order amount:', err)
             );
         }
+
 
         const transformedDelivery = completeDelivery.toJSON();
         if (transformedDelivery.order && transformedDelivery.order.vehicle) {
@@ -146,7 +160,38 @@ const updateDelivery = catchAsync(async (req, res) => {
         throw new ApiError(404, 'Delivery not found');
     }
 
-    await delivery.update(req.body);
+    // Extract only the fields that belong to the Delivery model
+    // (strip orderId so it cannot be accidentally changed)
+    const {
+        orderId: _ignoredOrderId,
+        henDeliveries,
+        amountReceived,
+        paymentMethod,
+        deliveryDate,
+        status,
+    } = req.body;
+
+    await delivery.update({
+        ...(henDeliveries !== undefined && { henDeliveries }),
+        ...(amountReceived !== undefined && { amountReceived }),
+        ...(paymentMethod !== undefined && { paymentMethod }),
+        ...(deliveryDate !== undefined && { deliveryDate }),
+        ...(status !== undefined && { status }),
+    });
+
+    // Always sync ShopOrder status to reflect the delivery status
+    const shopOrderStatus =
+        status === 'Delivered' ? 'Delivered' :
+            status === 'Out For Delivery' ? 'Out For Delivery' :
+                status === 'Cancelled' ? 'Ordered' :
+                    'Ordered'; // fallback for 'Ordered' or unknown values
+
+    await ShopOrder.update({
+        status: shopOrderStatus,
+        deliveredAt: status === 'Delivered' ? (deliveryDate || new Date()) : null,
+    }, {
+        where: { orderId: delivery.orderId },
+    });
 
     const updatedDelivery = await Delivery.findByPk(req.params.id, {
         include: [{
@@ -162,10 +207,13 @@ const updateDelivery = catchAsync(async (req, res) => {
     });
 
     if (updatedDelivery.order && updatedDelivery.order.poultryOrderCode) {
-        updatePoultryOrderDeliveredWeight(updatedDelivery.order.poultryOrderCode).catch(err =>
+        const poultryCode = updatedDelivery.order.poultryOrderCode;
+        updatePoultryOrderDeliveredWeight(poultryCode).catch(err =>
             console.error('Failed to update poultry weight:', err)
         );
-        // Also update amount
+        updatePoultryOrderStatus(poultryCode).catch(err =>
+            console.error('Failed to update poultry status:', err)
+        );
         updateOrderAmount(updatedDelivery.order.orderId).catch(err =>
             console.error('Failed to update order amount:', err)
         );
@@ -183,6 +231,7 @@ const updateDelivery = catchAsync(async (req, res) => {
     });
 });
 
+
 /**
  * Delete delivery
  */
@@ -199,15 +248,28 @@ const deleteDelivery = catchAsync(async (req, res) => {
         const order = await ShopOrder.findByPk(delivery.orderId);
         const poultryCode = order ? order.poultryOrderCode : null;
 
+        if (order) {
+            await order.update({
+                status: order.poultryOrderCode ? 'Out For Delivery' : 'Ordered',
+                deliveredAt: null
+            }, { transaction: t });
+        }
+
+
         await delivery.destroy({ transaction: t });
 
         await t.commit();
+
 
         if (poultryCode) {
             updatePoultryOrderDeliveredWeight(poultryCode).catch(err =>
                 console.error('Failed to update poultry weight:', err)
             );
+            updatePoultryOrderStatus(poultryCode).catch(err =>
+                console.error('Failed to update poultry status:', err)
+            );
         }
+
 
         // Also update amount if order exists
         if (order) {

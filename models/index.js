@@ -63,6 +63,26 @@ PoultryOrder.belongsTo(Vehicle, {
     as: 'vehicle',
 });
 
+// Driver associations
+User.hasMany(PoultryOrder, {
+    foreignKey: 'driverId',
+    as: 'poultryOrders',
+});
+PoultryOrder.belongsTo(User, {
+    foreignKey: 'driverId',
+    as: 'driver',
+});
+
+User.hasMany(ShopOrder, {
+    foreignKey: 'driverId',
+    as: 'shopOrders',
+});
+ShopOrder.belongsTo(User, {
+    foreignKey: 'driverId',
+    as: 'driver',
+});
+
+
 // Export all models and sequelize instance
 module.exports = {
     sequelize,

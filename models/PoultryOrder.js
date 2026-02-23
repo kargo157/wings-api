@@ -44,6 +44,19 @@ const PoultryOrder = sequelize.define('PoultryOrder', {
     type: DataTypes.STRING,
     allowNull: true,
   },
+  driverId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: 'users',
+      key: 'id',
+    },
+  },
+  driverName: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+
   birds: {
     type: DataTypes.INTEGER,
     allowNull: false,
@@ -146,7 +159,13 @@ const PoultryOrder = sequelize.define('PoultryOrder', {
       return null;
     },
   },
+  status: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    defaultValue: 'Loaded',
+  },
 }, {
+
   tableName: 'poultry_orders',
   timestamps: true,
 });

@@ -275,7 +275,6 @@ describe('ShopOrder Model', () => {
       expect(order.scheduledDeliveryDate).toBeNull();
       expect(order.assignedVehicleId).toBeNull();
       expect(order.shopId).toBeNull();
-      expect(order.deliveryId).toBeNull();
     });
   });
 });

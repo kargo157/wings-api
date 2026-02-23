@@ -7,21 +7,21 @@ module.exports = {
             {
                 code: 'BROILER',
                 name: 'Broiler Chicken',
-                description: 'Standard meat poultry',
+                description: 'Meat-type poultry bred for fast growth',
                 createdAt: now,
                 updatedAt: now
             },
             {
                 code: 'LAYER',
                 name: 'Layer Chicken',
-                description: 'Egg laying poultry',
+                description: 'Egg-laying poultry breed',
                 createdAt: now,
                 updatedAt: now
             },
             {
                 code: 'COUNTRY',
                 name: 'Country Chicken',
-                description: 'Indigenous breed',
+                description: 'Free-range indigenous breed',
                 createdAt: now,
                 updatedAt: now
             }

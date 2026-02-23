@@ -18,6 +18,8 @@ const shopRoutes = require('./routes/shopRoutes');
 const orderRoutes = require('./routes/orderRoutes');
 const deliveryRoutes = require('./routes/deliveryRoutes');
 const poultryOrderRoutes = require('./routes/poultryOrderRoutes');
+const deliveryRouteRoutes = require('./routes/deliveryRouteRoutes');
+
 
 const app = express();
 
@@ -52,6 +54,8 @@ app.use('/api/shops', shopRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/deliveries', deliveryRoutes);
 app.use('/api/poultry-orders', poultryOrderRoutes);
+app.use('/api/delivery-routes', deliveryRouteRoutes);
+
 
 // send back a 404 error for any unknown api request
 app.use((req, res, next) => {
