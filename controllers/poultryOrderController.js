@@ -218,6 +218,17 @@ const updatePoultryOrder = catchAsync(async (req, res) => {
 
         const updatedOrder = await PoultryOrder.findByPk(req.params.id);
 
+        // If billingPrice or tentativePrice changes, re-calculate amounts for related orders
+        if (req.body.billingPrice !== undefined || req.body.tentativePrice !== undefined) {
+            const { ShopOrder } = require('../models');
+            const { updateOrderAmount } = require('../utils/priceCalculations');
+
+            const orders = await ShopOrder.findAll({ where: { poultryOrderCode: updatedOrder.poultryOrderCode } });
+            for (const o of orders) {
+                await updateOrderAmount(o.orderId).catch(err => console.error('Error auto-syncing amount for poultry order:', err));
+            }
+        }
+
         res.status(200).json({
             success: true,
             data: transformPoultryOrderResponse(updatedOrder),

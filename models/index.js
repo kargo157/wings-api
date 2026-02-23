@@ -9,6 +9,7 @@ const Shop = require('./Shop');
 const ShopOrder = require('./ShopOrder');
 const Delivery = require('./Delivery');
 const PoultryOrder = require('./PoultryOrder');
+const Collection = require('./Collection');
 
 // Define associations
 
@@ -82,6 +83,47 @@ ShopOrder.belongsTo(User, {
     as: 'driver',
 });
 
+// Collection associations
+// A shop order can have many collection records (partial payments supported)
+ShopOrder.hasMany(Collection, {
+    foreignKey: 'orderId',
+    as: 'collections',
+});
+Collection.belongsTo(ShopOrder, {
+    foreignKey: 'orderId',
+    as: 'order',
+});
+
+// Collection -> Shop (direct reference for shop-level reports)
+Shop.hasMany(Collection, {
+    foreignKey: 'shopId',
+    as: 'collections',
+});
+Collection.belongsTo(Shop, {
+    foreignKey: 'shopId',
+    as: 'shop',
+});
+
+// Collection -> User (collection agent who collected)
+User.hasMany(Collection, {
+    foreignKey: 'collectedById',
+    as: 'collections',
+});
+Collection.belongsTo(User, {
+    foreignKey: 'collectedById',
+    as: 'collectedBy',
+});
+
+// Collection -> Vehicle (when collected from a vehicle driver)
+Vehicle.hasMany(Collection, {
+    foreignKey: 'vehicleId',
+    as: 'collections',
+});
+Collection.belongsTo(Vehicle, {
+    foreignKey: 'vehicleId',
+    as: 'vehicle',
+});
+
 
 // Export all models and sequelize instance
 module.exports = {
@@ -94,4 +136,5 @@ module.exports = {
     ShopOrder,
     Delivery,
     PoultryOrder,
+    Collection,
 };
