@@ -53,6 +53,17 @@ const updateShop = catchAsync(async (req, res) => {
 
     await shop.update(req.body);
 
+    // If discountPrice changes, re-calculate amounts for related orders
+    if (req.body.discountPrice !== undefined) {
+        const { ShopOrder } = require('../models');
+        const { updateOrderAmount } = require('../utils/priceCalculations');
+
+        const orders = await ShopOrder.findAll({ where: { shopId: shop.id } });
+        for (const order of orders) {
+            await updateOrderAmount(order.orderId).catch(err => console.error('Error auto-syncing amount for shop:', err));
+        }
+    }
+
     res.status(200).json({
         success: true,
         data: shop,
