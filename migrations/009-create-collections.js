@@ -7,7 +7,6 @@
  * made by collection agents from shops or vehicle drivers.
  *
  * Relationships:
- *   - orderId      → shop_orders.orderId  (which order this payment is for)
  *   - shopId       → shops.id             (the shop the order belongs to)
  *   - collectedById→ users.id             (the collection agent who collected)
  *   - vehicleId    → vehicles.id          (if collected from a vehicle driver)
@@ -29,27 +28,15 @@ module.exports = {
 
             // --- Core References ---
 
-            orderId: {
-                type: Sequelize.UUID,
-                allowNull: false,
-                references: {
-                    model: 'shop_orders',
-                    key: 'orderId',
-                },
-                onUpdate: 'CASCADE',
-                onDelete: 'CASCADE',
-                comment: 'The shop order this collection belongs to',
-            },
-
             shopId: {
                 type: Sequelize.INTEGER,
-                allowNull: true,
+                allowNull: false,
                 references: {
                     model: 'shops',
                     key: 'id',
                 },
                 onUpdate: 'CASCADE',
-                onDelete: 'SET NULL',
+                onDelete: 'CASCADE',
                 comment: 'The shop the payment was collected from',
             },
 
@@ -151,7 +138,6 @@ module.exports = {
         });
 
         // Indexes for fast lookups
-        await queryInterface.addIndex('collections', ['orderId']);
         await queryInterface.addIndex('collections', ['shopId']);
         await queryInterface.addIndex('collections', ['collectedById']);
         await queryInterface.addIndex('collections', ['vehicleId']);
@@ -161,8 +147,6 @@ module.exports = {
 
         // Composite index — most common query: all collections for a shop
         await queryInterface.addIndex('collections', ['shopId', 'status']);
-        // Composite index — all collections for an order
-        await queryInterface.addIndex('collections', ['orderId', 'status']);
     },
 
     async down(queryInterface, Sequelize) {

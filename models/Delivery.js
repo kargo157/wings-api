@@ -17,15 +17,6 @@ const Delivery = sequelize.define('Delivery', {
         allowNull: true,
         defaultValue: [],
     },
-    amountReceived: {
-        type: DataTypes.DECIMAL(10, 2),
-        allowNull: true,
-        defaultValue: 0.00,
-    },
-    paymentMethod: {
-        type: DataTypes.STRING,
-        allowNull: true,
-    },
     deliveryDate: {
         type: DataTypes.DATE,
         allowNull: true,

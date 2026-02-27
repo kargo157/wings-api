@@ -8,16 +8,10 @@ const Collection = sequelize.define('Collection', {
         primaryKey: true,
     },
 
-    // FK: which shop order this collection is for
-    orderId: {
-        type: DataTypes.UUID,
-        allowNull: false,
-    },
-
     // FK: which shop (denormalised for direct shop queries)
     shopId: {
         type: DataTypes.INTEGER,
-        allowNull: true,
+        allowNull: false,
     },
 
     // FK: the collection agent (user) who collected the payment
