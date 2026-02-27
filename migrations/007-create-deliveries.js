@@ -24,15 +24,6 @@ module.exports = {
                 allowNull: true,
                 defaultValue: '[]'
             },
-            amountReceived: {
-                type: Sequelize.DECIMAL(10, 2),
-                allowNull: true,
-                defaultValue: 0.00
-            },
-            paymentMethod: {
-                type: Sequelize.STRING(50),
-                allowNull: true
-            },
             deliveryDate: {
                 type: Sequelize.DATE,
                 allowNull: true,

@@ -165,16 +165,12 @@ const updateDelivery = catchAsync(async (req, res) => {
     const {
         orderId: _ignoredOrderId,
         henDeliveries,
-        amountReceived,
-        paymentMethod,
         deliveryDate,
         status,
     } = req.body;
 
     await delivery.update({
         ...(henDeliveries !== undefined && { henDeliveries }),
-        ...(amountReceived !== undefined && { amountReceived }),
-        ...(paymentMethod !== undefined && { paymentMethod }),
         ...(deliveryDate !== undefined && { deliveryDate }),
         ...(status !== undefined && { status }),
     });

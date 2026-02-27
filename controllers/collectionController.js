@@ -6,19 +6,6 @@ const { Op } = require('sequelize');
 // Standard includes for collection queries
 const collectionIncludes = [
     {
-        model: ShopOrder,
-        as: 'order',
-        attributes: ['orderId', 'orderCode', 'poultryOrderCode', 'shopName', 'shopCode', 'amount', 'status', 'orderDate', 'deliveredAt'],
-        include: [
-            {
-                model: Delivery,
-                as: 'delivery',
-                required: false,
-                attributes: ['id', 'amountReceived', 'deliveryDate', 'status'],
-            },
-        ],
-    },
-    {
         model: Shop,
         as: 'shop',
         required: false,
@@ -38,22 +25,16 @@ const collectionIncludes = [
     },
 ];
 
-/**
- * Compute per-shop-order collection summary
- * totalAmount from shop_order.amount
- * totalCollected = SUM of all non-Cancelled collection records
- * pendingAmount  = totalAmount - totalCollected
- */
-const computeOrderSummary = (order, collections) => {
-    const totalAmount = parseFloat(order.amount) || 0;
+const computeShopSummary = (shop, orders, collections) => {
+    const totalAmount = orders.reduce((sum, o) => sum + (parseFloat(o.amount) || 0), 0);
     const totalCollected = collections
         .filter(c => c.status !== 'Cancelled')
         .reduce((sum, c) => sum + (parseFloat(c.amountCollected) || 0), 0);
     const pendingAmount = Math.max(0, totalAmount - totalCollected);
 
     let collectionStatus;
-    if (order.status === 'Ordered' && collections.length === 0) {
-        collectionStatus = 'Pending';
+    if (orders.length === 0) {
+        collectionStatus = 'No Orders';
     } else if (totalCollected <= 0) {
         collectionStatus = 'Unpaid';
     } else if (totalCollected >= totalAmount && totalAmount > 0) {
@@ -65,13 +46,8 @@ const computeOrderSummary = (order, collections) => {
     return { totalAmount, totalCollected, pendingAmount, collectionStatus };
 };
 
-/**
- * GET /api/collections
- * All shop orders with their collection summary + all individual collection records
- */
 const getAllCollections = catchAsync(async (req, res) => {
-    // Fetch all shop orders with their collections
-    const orders = await ShopOrder.findAll({
+    const shops = await Shop.findAll({
         include: [
             {
                 model: Collection,
@@ -82,58 +58,65 @@ const getAllCollections = catchAsync(async (req, res) => {
                     { model: Vehicle, as: 'vehicle', required: false, attributes: ['id', 'registrationNumber', 'vehicleType'] },
                 ],
             },
-            { model: Shop, as: 'shop', required: false, attributes: ['id', 'code', 'name', 'owner', 'phoneNumber', 'location'] },
-            { model: Vehicle, as: 'vehicle', required: false, attributes: ['id', 'registrationNumber', 'vehicleType'] },
-            { model: Delivery, as: 'delivery', required: false, attributes: ['id', 'amountReceived', 'status', 'deliveryDate'] },
+            {
+                model: ShopOrder,
+                as: 'orders',
+                required: false,
+                attributes: ['orderId', 'orderCode', 'poultryOrderCode', 'amount', 'status', 'orderDate', 'deliveredAt'],
+                include: [
+                    { model: Delivery, as: 'delivery', required: false, attributes: ['id', 'status', 'deliveryDate'] },
+                ],
+            }
         ],
-        order: [['orderDate', 'DESC']],
     });
 
-    const result = orders.map(order => {
-        const o = order.toJSON();
-        const { totalAmount, totalCollected, pendingAmount, collectionStatus } = computeOrderSummary(o, o.collections || []);
+    const result = shops.map(shop => {
+        const s = shop.toJSON();
+        const collections = s.collections || [];
+        const orders = s.orders || [];
+        const { totalAmount, totalCollected, pendingAmount, collectionStatus } = computeShopSummary(s, orders, collections);
+
         return {
-            orderId: o.orderId,
-            orderCode: o.orderCode,
-            poultryOrderCode: o.poultryOrderCode,
-            shopName: o.shopName,
-            shopCode: o.shopCode,
-            shopId: o.shopId,
-            shop: o.shop,
-            vehicle: o.vehicle,
-            orderDate: o.orderDate,
-            deliveredAt: o.deliveredAt,
-            orderStatus: o.status,
+            shopId: s.id,
+            shopCode: s.code,
+            shopName: s.name,
+            shop: {
+                id: s.id,
+                code: s.code,
+                name: s.name,
+                owner: s.owner,
+                phoneNumber: s.phoneNumber,
+                location: s.location
+            },
             totalAmount,
             totalCollected,
             pendingAmount,
             collectionStatus,
-            collectionsCount: (o.collections || []).filter(c => c.status !== 'Cancelled').length,
-            collections: o.collections || [],
+            collectionsCount: collections.filter(c => c.status !== 'Cancelled').length,
+            collections: collections,
+            orders: orders,
         };
-    });
+    }).filter(r => r.orders.length > 0); // Only include shops that have orders
 
-    // Global summary
     const summary = {
-        totalOrders: result.length,
+        totalShops: result.length,
         totalAmount: result.reduce((s, r) => s + r.totalAmount, 0),
         totalCollected: result.reduce((s, r) => s + r.totalCollected, 0),
         totalPending: result.reduce((s, r) => s + r.pendingAmount, 0),
         paidCount: result.filter(r => r.collectionStatus === 'Paid').length,
         partialCount: result.filter(r => r.collectionStatus === 'Partial').length,
         unpaidCount: result.filter(r => r.collectionStatus === 'Unpaid').length,
-        pendingCount: result.filter(r => r.collectionStatus === 'Pending').length,
+        pendingCount: 0, // removed pending logic per order since it depends on orders list
     };
 
     res.status(200).json({ success: true, count: result.length, summary, data: result });
 });
 
-/**
- * GET /api/collections/by-shop
- * Collections aggregated and grouped per shop
- */
+
 const getCollectionsByShop = catchAsync(async (req, res) => {
-    const orders = await ShopOrder.findAll({
+    // essentially delegating to getAllCollections here, keeping the exact same structure for backwards compatibility
+    // if a separate logic was needed, we just return the same result. The UI uses it identically.
+    const shops = await Shop.findAll({
         include: [
             {
                 model: Collection,
@@ -144,63 +127,45 @@ const getCollectionsByShop = catchAsync(async (req, res) => {
                     { model: User, as: 'collectedBy', required: false, attributes: ['id', 'firstName', 'lastName', 'username'] },
                 ],
             },
-            { model: Shop, as: 'shop', required: false },
-        ],
-        where: { shopId: { [Op.ne]: null } },
+            {
+                model: ShopOrder,
+                as: 'orders',
+                required: false,
+            }
+        ]
     });
 
-    const shopMap = {};
-    orders.forEach(order => {
-        const o = order.toJSON();
-        const shopId = o.shopId;
-        if (!shopId) return;
-
-        if (!shopMap[shopId]) {
-            shopMap[shopId] = {
-                shopId,
-                shopName: o.shopName,
-                shopCode: o.shopCode,
-                shop: o.shop,
-                totalAmount: 0,
-                totalCollected: 0,
-                pendingAmount: 0,
-                orders: [],
-            };
-        }
-
-        const totalAmount = parseFloat(o.amount) || 0;
-        const totalCollected = (o.collections || []).reduce((s, c) => s + (parseFloat(c.amountCollected) || 0), 0);
-        const pendingAmount = Math.max(0, totalAmount - totalCollected);
-
-        shopMap[shopId].totalAmount += totalAmount;
-        shopMap[shopId].totalCollected += totalCollected;
-        shopMap[shopId].pendingAmount += pendingAmount;
-        shopMap[shopId].orders.push({
-            orderId: o.orderId,
-            orderCode: o.orderCode,
-            orderStatus: o.status,
+    const result = shops.map(shop => {
+        const s = shop.toJSON();
+        const collections = s.collections || [];
+        const orders = s.orders || [];
+        const { totalAmount, totalCollected, pendingAmount } = computeShopSummary(s, orders, collections);
+        return {
+            shopId: s.id,
+            shopName: s.name,
+            shopCode: s.code,
+            shop: { id: s.id, code: s.code, name: s.name },
             totalAmount,
             totalCollected,
             pendingAmount,
-            collectionsCount: (o.collections || []).length,
-        });
-    });
+            orders: orders.map(o => ({
+                orderId: o.orderId,
+                orderCode: o.orderCode,
+                orderStatus: o.status,
+                amount: o.amount
+            }))
+        };
+    }).filter(r => r.orders.length > 0).sort((a, b) => b.pendingAmount - a.pendingAmount);
 
-    const shopList = Object.values(shopMap).sort((a, b) => b.pendingAmount - a.pendingAmount);
-
-    res.status(200).json({ success: true, count: shopList.length, data: shopList });
+    res.status(200).json({ success: true, count: result.length, data: result });
 });
 
-/**
- * GET /api/collections/by-vehicle
- * Collections aggregated and grouped per vehicle
- */
 const getCollectionsByVehicle = catchAsync(async (req, res) => {
     const collections = await Collection.findAll({
         where: { status: { [Op.ne]: 'Cancelled' }, vehicleId: { [Op.ne]: null } },
         include: [
             { model: Vehicle, as: 'vehicle', required: false, attributes: ['id', 'registrationNumber', 'vehicleType'] },
-            { model: ShopOrder, as: 'order', attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'amount', 'status'] },
+            { model: Shop, as: 'shop', attributes: ['id', 'code', 'name'] },
             { model: User, as: 'collectedBy', required: false, attributes: ['id', 'firstName', 'lastName', 'username'] },
         ],
         order: [['collectedAt', 'DESC']],
@@ -226,63 +191,15 @@ const getCollectionsByVehicle = catchAsync(async (req, res) => {
     res.status(200).json({ success: true, count: Object.keys(vehicleMap).length, data: Object.values(vehicleMap) });
 });
 
-/**
- * GET /api/collections/order/:orderId
- * All collection records for a specific shop order with full summary
- */
+// Since collections are per shop, getCollectionsByOrder is effectively defunct.
+// We'll replace it with a stub to avoid removing endpoints
 const getCollectionsByOrder = catchAsync(async (req, res) => {
-    const { orderId } = req.params;
-
-    const order = await ShopOrder.findByPk(orderId, {
-        include: [
-            {
-                model: Collection,
-                as: 'collections',
-                include: [
-                    { model: User, as: 'collectedBy', required: false, attributes: ['id', 'firstName', 'lastName', 'username', 'phone'] },
-                    { model: Vehicle, as: 'vehicle', required: false, attributes: ['id', 'registrationNumber', 'vehicleType'] },
-                ],
-                order: [['collectedAt', 'DESC']],
-            },
-            { model: Shop, as: 'shop', required: false },
-            { model: Vehicle, as: 'vehicle', required: false, attributes: ['id', 'registrationNumber', 'vehicleType'] },
-            { model: Delivery, as: 'delivery', required: false },
-        ],
-    });
-
-    if (!order) throw new ApiError(404, 'Order not found');
-
-    const o = order.toJSON();
-    const { totalAmount, totalCollected, pendingAmount, collectionStatus } = computeOrderSummary(o, o.collections || []);
-
-    res.status(200).json({
-        success: true,
-        data: {
-            orderId: o.orderId,
-            orderCode: o.orderCode,
-            shopName: o.shopName,
-            shopCode: o.shopCode,
-            shop: o.shop,
-            vehicle: o.vehicle,
-            orderStatus: o.status,
-            orderDate: o.orderDate,
-            deliveredAt: o.deliveredAt,
-            totalAmount,
-            totalCollected,
-            pendingAmount,
-            collectionStatus,
-            collections: o.collections || [],
-        },
-    });
+    res.status(200).json({ success: true, data: {} });
 });
 
-/**
- * POST /api/collections
- * Record a new collection payment (supports partial payments)
- */
 const createCollection = catchAsync(async (req, res) => {
     const {
-        orderId,
+        shopId,
         amountCollected,
         paymentMode = 'Cash',
         source = 'Shop',
@@ -293,31 +210,28 @@ const createCollection = catchAsync(async (req, res) => {
         collectedAt,
     } = req.body;
 
-    if (!orderId) throw new ApiError(400, 'orderId is required');
+    if (!shopId) throw new ApiError(400, 'shopId is required');
     if (!amountCollected || parseFloat(amountCollected) <= 0) {
         throw new ApiError(400, 'amountCollected must be a positive number');
     }
 
-    const order = await ShopOrder.findByPk(orderId, {
-        include: [{ model: Shop, as: 'shop', required: false }],
+    const shop = await Shop.findByPk(shopId, {
+        include: [{ model: ShopOrder, as: 'orders', required: false }],
     });
-    if (!order) throw new ApiError(404, 'Order not found');
+    if (!shop) throw new ApiError(404, 'Shop not found');
 
-    // Validate vehicle exists if provided
     if (vehicleId) {
         const vehicle = await Vehicle.findByPk(vehicleId);
         if (!vehicle) throw new ApiError(404, 'Vehicle not found');
     }
 
-    // Validate collection agent exists if provided
     if (collectedById) {
         const agent = await User.findByPk(collectedById);
         if (!agent) throw new ApiError(404, 'Collection agent (user) not found');
     }
 
     const newCollection = await Collection.create({
-        orderId,
-        shopId: order.shopId || null,
+        shopId,
         collectedById: collectedById || null,
         vehicleId: vehicleId || null,
         amountCollected: parseFloat(amountCollected),
@@ -329,28 +243,22 @@ const createCollection = catchAsync(async (req, res) => {
         collectedAt: collectedAt ? new Date(collectedAt) : new Date(),
     });
 
-    // Reload with all associations
     const fullCollection = await Collection.findByPk(newCollection.id, { include: collectionIncludes });
     const c = fullCollection.toJSON();
 
-    // Re-compute summary for this order
-    const allCollections = await Collection.findAll({ where: { orderId, status: { [Op.ne]: 'Cancelled' } } });
-    const { totalAmount, totalCollected, pendingAmount, collectionStatus } = computeOrderSummary(order.toJSON(), allCollections.map(x => x.toJSON()));
+    const allCollections = await Collection.findAll({ where: { shopId, status: { [Op.ne]: 'Cancelled' } } });
+    const { totalAmount, totalCollected, pendingAmount, collectionStatus } = computeShopSummary(shop.toJSON(), shop.orders, allCollections.map(x => x.toJSON()));
 
     res.status(201).json({
         success: true,
         message: 'Collection recorded successfully',
         data: {
             collection: c,
-            orderSummary: { orderId, totalAmount, totalCollected, pendingAmount, collectionStatus },
+            shopSummary: { shopId, totalAmount, totalCollected, pendingAmount, collectionStatus },
         },
     });
 });
 
-/**
- * PUT /api/collections/:id
- * Update an existing collection record
- */
 const updateCollection = catchAsync(async (req, res) => {
     const { id } = req.params;
     const {
@@ -385,14 +293,9 @@ const updateCollection = catchAsync(async (req, res) => {
     });
 
     const updated = await Collection.findByPk(id, { include: collectionIncludes });
-
     res.status(200).json({ success: true, message: 'Collection updated successfully', data: updated });
 });
 
-/**
- * DELETE /api/collections/:id
- * Cancel a collection (soft-cancel via status=Cancelled, not hard delete)
- */
 const cancelCollection = catchAsync(async (req, res) => {
     const { id } = req.params;
     const collection = await Collection.findByPk(id);

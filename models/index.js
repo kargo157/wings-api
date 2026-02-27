@@ -83,17 +83,6 @@ ShopOrder.belongsTo(User, {
     as: 'driver',
 });
 
-// Collection associations
-// A shop order can have many collection records (partial payments supported)
-ShopOrder.hasMany(Collection, {
-    foreignKey: 'orderId',
-    as: 'collections',
-});
-Collection.belongsTo(ShopOrder, {
-    foreignKey: 'orderId',
-    as: 'order',
-});
-
 // Collection -> Shop (direct reference for shop-level reports)
 Shop.hasMany(Collection, {
     foreignKey: 'shopId',
