@@ -14,6 +14,12 @@ const Collection = sequelize.define('Collection', {
         allowNull: false,
     },
 
+    // FK: the specific shop order this collection is for (optional - set when recording from delivery page)
+    orderId: {
+        type: DataTypes.UUID,
+        allowNull: true,
+    },
+
     // FK: the collection agent (user) who collected the payment
     collectedById: {
         type: DataTypes.INTEGER,
@@ -22,6 +28,12 @@ const Collection = sequelize.define('Collection', {
 
     // FK: vehicle whose driver made the payment (null when source = 'Shop')
     vehicleId: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+    },
+
+    // FK: the specific driver who made the payment (when source = 'Vehicle')
+    driverId: {
         type: DataTypes.INTEGER,
         allowNull: true,
     },

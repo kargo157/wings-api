@@ -23,6 +23,12 @@ const collectionIncludes = [
         required: false,
         attributes: ['id', 'registrationNumber', 'vehicleType'],
     },
+    {
+        model: User,
+        as: 'driver',
+        required: false,
+        attributes: ['id', 'firstName', 'lastName', 'username'],
+    },
 ];
 
 const computeShopSummary = (shop, orders, collections) => {
@@ -53,16 +59,13 @@ const getAllCollections = catchAsync(async (req, res) => {
                 model: Collection,
                 as: 'collections',
                 required: false,
-                include: [
-                    { model: User, as: 'collectedBy', required: false, attributes: ['id', 'firstName', 'lastName', 'username'] },
-                    { model: Vehicle, as: 'vehicle', required: false, attributes: ['id', 'registrationNumber', 'vehicleType'] },
-                ],
+                include: collectionIncludes,
             },
             {
                 model: ShopOrder,
                 as: 'orders',
                 required: false,
-                attributes: ['orderId', 'orderCode', 'poultryOrderCode', 'amount', 'status', 'orderDate', 'deliveredAt'],
+                attributes: ['orderId', 'orderCode', 'poultryOrderCode', 'amount', 'status', 'orderDate', 'deliveredAt', 'assignedVehicleId', 'driverId'],
                 include: [
                     { model: Delivery, as: 'delivery', required: false, attributes: ['id', 'status', 'deliveryDate'] },
                 ],
@@ -200,11 +203,13 @@ const getCollectionsByOrder = catchAsync(async (req, res) => {
 const createCollection = catchAsync(async (req, res) => {
     const {
         shopId,
+        orderId,
         amountCollected,
         paymentMode = 'Cash',
         source = 'Shop',
         collectedById,
         vehicleId,
+        driverId,
         notes,
         referenceNumber,
         collectedAt,
@@ -230,10 +235,23 @@ const createCollection = catchAsync(async (req, res) => {
         if (!agent) throw new ApiError(404, 'Collection agent (user) not found');
     }
 
+    if (driverId) {
+        const driver = await User.findByPk(driverId);
+        if (!driver) throw new ApiError(404, 'Driver not found');
+    }
+
+    let activeCollectedById = collectedById;
+    if (!activeCollectedById) {
+        const firstAgent = await User.findOne({ where: { role: { [Op.in]: ['admin', 'manager'] } } });
+        activeCollectedById = firstAgent ? firstAgent.id : null;
+    }
+
     const newCollection = await Collection.create({
         shopId,
-        collectedById: collectedById || null,
+        orderId: orderId || null,
+        collectedById: activeCollectedById,
         vehicleId: vehicleId || null,
+        driverId: driverId || null,
         amountCollected: parseFloat(amountCollected),
         paymentMode,
         source,
