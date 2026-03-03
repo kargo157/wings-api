@@ -73,6 +73,12 @@ const createPoultryOrder = catchAsync(async (req, res) => {
     if (!poultryFarmId) {
         throw new ApiError(400, 'poultryFarmId is required');
     }
+    if (!vehicleId) {
+        throw new ApiError(400, 'vehicleId is required');
+    }
+    if (!driverId) {
+        throw new ApiError(400, 'driverId is required');
+    }
 
     const t = await sequelize.transaction();
 
