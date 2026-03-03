@@ -2,6 +2,7 @@ const { Delivery, ShopOrder, PoultryOrder, Vehicle, sequelize } = require('../mo
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
 const { updatePoultryOrderDeliveredWeight, updatePoultryOrderStatus } = require('../utils/poultryCalculations');
+const { Op } = require('sequelize');
 
 const { updateOrderAmount } = require('../utils/priceCalculations');
 
@@ -286,7 +287,105 @@ const deleteDelivery = catchAsync(async (req, res) => {
     }
 });
 
+
+/**
+ * Get delivery summary grouped by date and vehicle
+ */
+const getDeliverySummary = catchAsync(async (req, res) => {
+    // We fetch all ShopOrders that have an assigned vehicle
+    const shopOrders = await ShopOrder.findAll({
+        where: {
+            assignedVehicleId: { [Op.not]: null }
+        },
+        include: [{
+            model: Vehicle,
+            as: 'vehicle',
+            attributes: ['id', 'registrationNumber', 'vehicleType']
+        }, {
+            model: Delivery,
+            as: 'delivery',
+            attributes: ['id', 'deliveryDate', 'henDeliveries']
+        }],
+        order: [['scheduledDeliveryDate', 'ASC']]
+    });
+
+    const groupedByDate = {};
+
+    shopOrders.forEach(order => {
+        if (!order.scheduledDeliveryDate) return;
+
+        // Use YYYY-MM-DD format for grouping, safely avoiding TZ shifts
+        const d = new Date(order.scheduledDeliveryDate);
+        const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+        if (!groupedByDate[dateKey]) {
+            groupedByDate[dateKey] = {
+                date: dateKey,
+                vehicles: {}
+            };
+        }
+
+        const vId = order.assignedVehicleId;
+        if (!groupedByDate[dateKey].vehicles[vId]) {
+            groupedByDate[dateKey].vehicles[vId] = {
+                vehicleId: vId,
+                registrationNumber: order.vehicle ? order.vehicle.registrationNumber : 'Unknown',
+                vehicleType: order.vehicle ? order.vehicle.vehicleType : 'Unknown',
+                totalAssigned: 0,
+                totalDelivered: 0,
+                totalBirds: 0,
+                totalWeight: 0,
+                orders: []
+            };
+        }
+
+        const vGroup = groupedByDate[dateKey].vehicles[vId];
+        vGroup.totalAssigned += 1;
+
+        const isDelivered = order.status === 'Delivered';
+        if (isDelivered) {
+            vGroup.totalDelivered += 1;
+
+            // Sum up birds and weight from henDeliveries
+            const hens = order.delivery?.henDeliveries || [];
+            hens.forEach(h => {
+                vGroup.totalBirds += (h.quantity || 0);
+                vGroup.totalWeight += (h.totalWeightKg || 0);
+            });
+        }
+
+        vGroup.orders.push({
+            orderId: order.orderId,
+            orderCode: order.orderCode,
+            shopName: order.shopName,
+            status: order.status,
+            deliveredAt: order.deliveredAt,
+            amount: order.amount,
+            orderDetails: order.orderDetails || [],
+            deliveryDetails: order.delivery || null
+        });
+    });
+
+    // Convert map to array and calculate percentages
+    const result = Object.values(groupedByDate).map(dateGroup => ({
+        date: dateGroup.date,
+        vehicles: Object.values(dateGroup.vehicles).map(v => ({
+            ...v,
+            progress: v.totalAssigned > 0 ? Math.round((v.totalDelivered / v.totalAssigned) * 100) : 0
+        }))
+    }));
+
+    // Sort by date descending
+    result.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+    res.status(200).json({
+        success: true,
+        data: result
+    });
+});
+
 module.exports = {
+    getDeliverySummary,
     getAllDeliveries,
     getDeliveryById,
     createDelivery,

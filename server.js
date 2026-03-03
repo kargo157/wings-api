@@ -20,6 +20,7 @@ const startServer = async () => {
             logger.info(`✓ Environment: ${process.env.NODE_ENV || 'development'}`);
         });
     } catch (error) {
+        console.error('✗ Critical server error:', error);
         logger.error('✗ Unable to start server:', error);
         process.exit(1);
     }
