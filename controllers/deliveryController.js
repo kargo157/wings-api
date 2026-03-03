@@ -314,8 +314,9 @@ const getDeliverySummary = catchAsync(async (req, res) => {
     shopOrders.forEach(order => {
         if (!order.scheduledDeliveryDate) return;
 
-        // Use YYYY-MM-DD format for grouping
-        const dateKey = order.scheduledDeliveryDate.toISOString().split('T')[0];
+        // Use YYYY-MM-DD format for grouping, safely avoiding TZ shifts
+        const d = new Date(order.scheduledDeliveryDate);
+        const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
         if (!groupedByDate[dateKey]) {
             groupedByDate[dateKey] = {
