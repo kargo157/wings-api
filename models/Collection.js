@@ -81,7 +81,7 @@ const Collection = sequelize.define('Collection', {
     },
 
     // Cheque no, UPI TXN ID, bank reference, etc.
-    referenceNumber: {
+    billNumber: {
         type: DataTypes.STRING(100),
         allowNull: true,
     },

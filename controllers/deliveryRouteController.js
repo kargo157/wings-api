@@ -286,11 +286,6 @@ const updateDeliveryRoute = catchAsync(async (req, res) => {
                     throw new ApiError(400, 'Some order IDs are invalid');
                 }
 
-                const alreadyAssigned = newOrders.filter(o => o.poultryOrderCode && o.poultryOrderCode !== poultryOrder.poultryOrderCode);
-                if (alreadyAssigned.length > 0) {
-                    throw new ApiError(400, `Some orders are already assigned to other routes: ${alreadyAssigned.map(o => o.orderCode).join(', ')}`);
-                }
-
                 await ShopOrder.update(
                     {
                         poultryOrderCode: poultryOrder.poultryOrderCode,

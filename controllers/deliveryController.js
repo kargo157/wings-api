@@ -333,12 +333,23 @@ const getDeliverySummary = catchAsync(async (req, res) => {
 
     const groupedByDate = {};
 
+    // Build a map of poultry order dates for anchoring shop orders to their routes
+    const poultryOrdersForDates = await PoultryOrder.findAll({
+        attributes: ['poultryOrderCode', 'date'],
+        raw: true
+    });
+    const poDateMap = {};
+    poultryOrdersForDates.forEach(po => {
+        if (po.date) {
+            poDateMap[po.poultryOrderCode] = new Date(po.date).toISOString().slice(0, 10);
+        }
+    });
+
     shopOrders.forEach(order => {
         if (!order.scheduledDeliveryDate) return;
 
-        // Use YYYY-MM-DD format for grouping, safely avoiding TZ shifts
-        const d = new Date(order.scheduledDeliveryDate);
-        const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        // Anchor to PoultryOrder date if exists, otherwise fallback to shop order's scheduled date
+        const dateKey = poDateMap[order.poultryOrderCode] || new Date(order.scheduledDeliveryDate).toISOString().slice(0, 10);
 
         if (!groupedByDate[dateKey]) {
             groupedByDate[dateKey] = {
@@ -348,8 +359,11 @@ const getDeliverySummary = catchAsync(async (req, res) => {
         }
 
         const vId = order.assignedVehicleId;
-        if (!groupedByDate[dateKey].vehicles[vId]) {
-            groupedByDate[dateKey].vehicles[vId] = {
+        const poCode = order.poultryOrderCode || 'direct';
+        const tripKey = `${vId}_${poCode}`;
+
+        if (!groupedByDate[dateKey].vehicles[tripKey]) {
+            groupedByDate[dateKey].vehicles[tripKey] = {
                 vehicleId: vId,
                 registrationNumber: order.vehicle ? order.vehicle.registrationNumber : 'Unknown',
                 vehicleType: order.vehicle ? order.vehicle.vehicleType : 'Unknown',
@@ -360,12 +374,21 @@ const getDeliverySummary = catchAsync(async (req, res) => {
                 totalDelivered: 0,
                 totalBirds: 0,
                 totalWeight: 0,
+                plannedBirds: 0,
+                plannedWeight: 0,
                 orders: []
             };
         }
 
-        const vGroup = groupedByDate[dateKey].vehicles[vId];
+        const vGroup = groupedByDate[dateKey].vehicles[tripKey];
         vGroup.totalAssigned += 1;
+
+        // Sum up planned birds and weight from orderDetails
+        const orderDetails = order.orderDetails || [];
+        orderDetails.forEach(item => {
+            vGroup.plannedBirds += (item.birdCount || 0);
+            vGroup.plannedWeight += (parseFloat(item.weightKg) || 0);
+        });
 
         const isDelivered = order.status === 'Delivered';
         if (isDelivered) {
@@ -375,7 +398,7 @@ const getDeliverySummary = catchAsync(async (req, res) => {
             const hens = order.delivery?.henDeliveries || [];
             hens.forEach(h => {
                 vGroup.totalBirds += (h.quantity || 0);
-                vGroup.totalWeight += (h.totalWeightKg || 0);
+                vGroup.totalWeight += (parseFloat(h.totalWeightKg) || 0);
             });
         }
 
