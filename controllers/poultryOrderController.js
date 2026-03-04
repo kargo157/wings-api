@@ -1,4 +1,4 @@
-const { PoultryOrder, PoultryFarm, Vehicle, sequelize } = require('../models');
+const { PoultryOrder, PoultryFarm, Vehicle, DeliveryExpense, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
 
@@ -30,8 +30,12 @@ const transformPoultryOrderResponse = (order) => {
         billingAmount: plainOrder.billingAmount,
         difference: plainOrder.difference,
         status: plainOrder.status,
+        totalExpense: plainOrder.expense ? plainOrder.expense.totalExpense : 0,
+        netMargin: (plainOrder.difference || 0) - (plainOrder.expense ? plainOrder.expense.totalExpense : 0),
+        expense: plainOrder.expense,
         createdAt: plainOrder.createdAt,
         updatedAt: plainOrder.updatedAt,
+
     };
 };
 
@@ -147,8 +151,13 @@ const createPoultryOrder = catchAsync(async (req, res) => {
  */
 const getAllPoultryOrders = catchAsync(async (req, res) => {
     const orders = await PoultryOrder.findAll({
+        include: [{
+            model: DeliveryExpense,
+            as: 'expense',
+        }],
         order: [['date', 'DESC']],
     });
+
 
     const transformedOrders = orders.map((order) =>
         transformPoultryOrderResponse(order)
