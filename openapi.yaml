@@ -2382,6 +2382,15 @@ components:
           type: integer
           nullable: true
           description: Vehicle ID (required when source=Vehicle)
+        orderId:
+          type: string
+          format: uuid
+          nullable: true
+          description: "Specific shop order ID (optional)"
+        driverId:
+          type: integer
+          nullable: true
+          description: "Driver ID (required when source=Vehicle)"
         collectedAt:
           type: string
           format: date-time

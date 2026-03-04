@@ -242,21 +242,25 @@ const createCollection = catchAsync(async (req, res) => {
     }
 
     let activeCollectedById = collectedById;
+    // Driver collections (Vehicle source) must start as 'Collected' for verification workflow
+    let activeStatus = (source === 'Vehicle') ? 'Collected' : 'Verified';
+
     if (!activeCollectedById) {
         const firstAgent = await User.findOne({ where: { role: { [Op.in]: ['admin', 'manager'] } } });
         activeCollectedById = firstAgent ? firstAgent.id : null;
     }
 
+    const isDirect = source === 'Shop';
     const newCollection = await Collection.create({
         shopId,
         orderId: orderId || null,
         collectedById: activeCollectedById,
-        vehicleId: vehicleId || null,
-        driverId: driverId || null,
+        vehicleId: isDirect ? null : (vehicleId || null),
+        driverId: isDirect ? null : (driverId || null),
         amountCollected: parseFloat(amountCollected),
         paymentMode,
         source,
-        status: 'Collected',
+        status: activeStatus,
         notes: notes || null,
         billNumber: billNumber || null,
         collectedAt: collectedAt ? new Date(collectedAt) : new Date(),
@@ -299,13 +303,16 @@ const updateCollection = catchAsync(async (req, res) => {
         throw new ApiError(400, 'A verified collection can only be cancelled, not edited');
     }
 
+    const isDirect = (source !== undefined ? source : collection.source) === 'Shop';
+
     await collection.update({
         ...(amountCollected !== undefined && { amountCollected: parseFloat(amountCollected) }),
         ...(paymentMode !== undefined && { paymentMode }),
         ...(source !== undefined && { source }),
         ...(status !== undefined && { status }),
         ...(collectedById !== undefined && { collectedById }),
-        ...(vehicleId !== undefined && { vehicleId }),
+        vehicleId: isDirect ? null : (vehicleId !== undefined ? vehicleId : collection.vehicleId),
+        driverId: isDirect ? null : (driverId !== undefined ? driverId : collection.driverId),
         ...(notes !== undefined && { notes }),
         ...(billNumber !== undefined && { billNumber }),
         ...(collectedAt !== undefined && { collectedAt: new Date(collectedAt) }),

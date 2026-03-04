@@ -108,10 +108,22 @@ const createDelivery = catchAsync(async (req, res) => {
             throw new ApiError(400, 'Order ID is required');
         }
 
-        const delivery = await Delivery.create({
-            ...deliveryData,
-            orderId: orderId
-        }, { transaction: t });
+        // Check if a delivery already exists for this order
+        let delivery = await Delivery.findOne({ where: { orderId: orderId }, transaction: t });
+
+        if (delivery) {
+            // Update existing if found (idempotent create)
+            await delivery.update({
+                ...deliveryData,
+                orderId: orderId
+            }, { transaction: t });
+        } else {
+            // Create new
+            delivery = await Delivery.create({
+                ...deliveryData,
+                orderId: orderId
+            }, { transaction: t });
+        }
 
         // Update ShopOrder status and deliveredAt
         await ShopOrder.update({
@@ -376,11 +388,17 @@ const getDeliverySummary = catchAsync(async (req, res) => {
                 totalWeight: 0,
                 plannedBirds: 0,
                 plannedWeight: 0,
-                orders: []
+                orders: [],
+                _processedOrderIds: new Set() // Internal use only to prevent duplication
             };
         }
 
         const vGroup = groupedByDate[dateKey].vehicles[tripKey];
+
+        // NEW: Skip if we already processed this order in this specific trip group
+        if (vGroup._processedOrderIds.has(order.orderId)) return;
+        vGroup._processedOrderIds.add(order.orderId);
+
         vGroup.totalAssigned += 1;
 
         // Sum up planned birds and weight from orderDetails
@@ -516,6 +534,9 @@ const getDeliverySummary = catchAsync(async (req, res) => {
             const tripDriver = v.poultryOrderCode ? poultryOrderDriverMap[v.poultryOrderCode] : null;
             const finalDriverName = v.driverName || tripDriver?.name || null;
             const finalDriverId = v.driverId || tripDriver?.id || null;
+
+            // Cleanup internal tracker
+            delete v._processedOrderIds;
 
             return {
                 ...v,
