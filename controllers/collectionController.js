@@ -212,7 +212,7 @@ const createCollection = catchAsync(async (req, res) => {
         vehicleId,
         driverId,
         notes,
-        referenceNumber,
+        billNumber,
         collectedAt,
     } = req.body;
 
@@ -258,7 +258,7 @@ const createCollection = catchAsync(async (req, res) => {
         source,
         status: 'Collected',
         notes: notes || null,
-        referenceNumber: referenceNumber || null,
+        billNumber: billNumber || null,
         collectedAt: collectedAt ? new Date(collectedAt) : new Date(),
     });
 
@@ -288,7 +288,7 @@ const updateCollection = catchAsync(async (req, res) => {
         collectedById,
         vehicleId,
         notes,
-        referenceNumber,
+        billNumber,
         collectedAt,
     } = req.body;
 
@@ -307,7 +307,7 @@ const updateCollection = catchAsync(async (req, res) => {
         ...(collectedById !== undefined && { collectedById }),
         ...(vehicleId !== undefined && { vehicleId }),
         ...(notes !== undefined && { notes }),
-        ...(referenceNumber !== undefined && { referenceNumber }),
+        ...(billNumber !== undefined && { billNumber }),
         ...(collectedAt !== undefined && { collectedAt: new Date(collectedAt) }),
     });
 
