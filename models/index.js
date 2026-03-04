@@ -10,6 +10,7 @@ const ShopOrder = require('./ShopOrder');
 const Delivery = require('./Delivery');
 const PoultryOrder = require('./PoultryOrder');
 const Collection = require('./Collection');
+const DeliveryExpense = require('./DeliveryExpense');
 
 // Define associations
 
@@ -33,6 +34,7 @@ ShopOrder.belongsTo(Vehicle, {
     foreignKey: 'assignedVehicleId',
     as: 'vehicle',
 });
+
 
 // ShopOrder <-> Delivery
 ShopOrder.hasOne(Delivery, {
@@ -113,6 +115,52 @@ Collection.belongsTo(Vehicle, {
     as: 'vehicle',
 });
 
+// Collection -> User (the driver who made the payment)
+Collection.belongsTo(User, {
+    foreignKey: 'driverId',
+    as: 'driver',
+});
+
+// ShopOrder <-> Collection (optional: set when collected during delivery)
+ShopOrder.hasMany(Collection, {
+    foreignKey: 'orderId',
+    as: 'collectionRecords',
+});
+Collection.belongsTo(ShopOrder, {
+    foreignKey: 'orderId',
+    as: 'order',
+});
+
+
+// PoultryOrder <-> DeliveryExpense (one-to-one via unique FK)
+PoultryOrder.hasOne(DeliveryExpense, {
+    foreignKey: 'poultryOrderId',
+    as: 'expense',
+});
+DeliveryExpense.belongsTo(PoultryOrder, {
+    foreignKey: 'poultryOrderId',
+    as: 'poultryOrder',
+});
+
+// Vehicle <-> DeliveryExpense
+Vehicle.hasMany(DeliveryExpense, {
+    foreignKey: 'vehicleId',
+    as: 'deliveryExpenses',
+});
+DeliveryExpense.belongsTo(Vehicle, {
+    foreignKey: 'vehicleId',
+    as: 'vehicle',
+});
+
+// User (driver) <-> DeliveryExpense
+User.hasMany(DeliveryExpense, {
+    foreignKey: 'driverId',
+    as: 'deliveryExpenses',
+});
+DeliveryExpense.belongsTo(User, {
+    foreignKey: 'driverId',
+    as: 'driver',
+});
 
 // Export all models and sequelize instance
 module.exports = {
@@ -126,4 +174,5 @@ module.exports = {
     Delivery,
     PoultryOrder,
     Collection,
+    DeliveryExpense,
 };

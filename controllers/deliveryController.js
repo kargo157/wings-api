@@ -1,4 +1,4 @@
-const { Delivery, ShopOrder, PoultryOrder, Vehicle, sequelize } = require('../models');
+const { Delivery, ShopOrder, PoultryOrder, Vehicle, User, DeliveryExpense, Collection, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
 const { updatePoultryOrderDeliveredWeight, updatePoultryOrderStatus } = require('../utils/poultryCalculations');
@@ -6,8 +6,26 @@ const { Op } = require('sequelize');
 
 const { updateOrderAmount } = require('../utils/priceCalculations');
 
-
-
+const collectionIncludes = [
+    {
+        model: User,
+        as: 'collectedBy',
+        required: false,
+        attributes: ['id', 'firstName', 'lastName', 'username'],
+    },
+    {
+        model: Vehicle,
+        as: 'vehicle',
+        required: false,
+        attributes: ['id', 'registrationNumber'],
+    },
+    {
+        model: User,
+        as: 'driver',
+        required: false,
+        attributes: ['id', 'firstName', 'lastName'],
+    },
+];
 /**
  * Get all deliveries
  */
@@ -90,10 +108,22 @@ const createDelivery = catchAsync(async (req, res) => {
             throw new ApiError(400, 'Order ID is required');
         }
 
-        const delivery = await Delivery.create({
-            ...deliveryData,
-            orderId: orderId
-        }, { transaction: t });
+        // Check if a delivery already exists for this order
+        let delivery = await Delivery.findOne({ where: { orderId: orderId }, transaction: t });
+
+        if (delivery) {
+            // Update existing if found (idempotent create)
+            await delivery.update({
+                ...deliveryData,
+                orderId: orderId
+            }, { transaction: t });
+        } else {
+            // Create new
+            delivery = await Delivery.create({
+                ...deliveryData,
+                orderId: orderId
+            }, { transaction: t });
+        }
 
         // Update ShopOrder status and deliveredAt
         await ShopOrder.update({
@@ -305,18 +335,33 @@ const getDeliverySummary = catchAsync(async (req, res) => {
             model: Delivery,
             as: 'delivery',
             attributes: ['id', 'deliveryDate', 'henDeliveries']
+        }, {
+            model: User,
+            as: 'driver',
+            attributes: ['id', 'firstName', 'lastName']
         }],
         order: [['scheduledDeliveryDate', 'ASC']]
     });
 
     const groupedByDate = {};
 
+    // Build a map of poultry order dates for anchoring shop orders to their routes
+    const poultryOrdersForDates = await PoultryOrder.findAll({
+        attributes: ['poultryOrderCode', 'date'],
+        raw: true
+    });
+    const poDateMap = {};
+    poultryOrdersForDates.forEach(po => {
+        if (po.date) {
+            poDateMap[po.poultryOrderCode] = new Date(po.date).toISOString().slice(0, 10);
+        }
+    });
+
     shopOrders.forEach(order => {
         if (!order.scheduledDeliveryDate) return;
 
-        // Use YYYY-MM-DD format for grouping, safely avoiding TZ shifts
-        const d = new Date(order.scheduledDeliveryDate);
-        const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        // Anchor to PoultryOrder date if exists, otherwise fallback to shop order's scheduled date
+        const dateKey = poDateMap[order.poultryOrderCode] || new Date(order.scheduledDeliveryDate).toISOString().slice(0, 10);
 
         if (!groupedByDate[dateKey]) {
             groupedByDate[dateKey] = {
@@ -326,21 +371,42 @@ const getDeliverySummary = catchAsync(async (req, res) => {
         }
 
         const vId = order.assignedVehicleId;
-        if (!groupedByDate[dateKey].vehicles[vId]) {
-            groupedByDate[dateKey].vehicles[vId] = {
+        const poCode = order.poultryOrderCode || 'direct';
+        const tripKey = `${vId}_${poCode}`;
+
+        if (!groupedByDate[dateKey].vehicles[tripKey]) {
+            groupedByDate[dateKey].vehicles[tripKey] = {
                 vehicleId: vId,
                 registrationNumber: order.vehicle ? order.vehicle.registrationNumber : 'Unknown',
                 vehicleType: order.vehicle ? order.vehicle.vehicleType : 'Unknown',
+                poultryOrderCode: order.poultryOrderCode || null,
+                driverName: order.driver ? `${order.driver.firstName} ${order.driver.lastName}` : (order.driverName || null),
+                driverId: order.driverId || null,
                 totalAssigned: 0,
                 totalDelivered: 0,
                 totalBirds: 0,
                 totalWeight: 0,
-                orders: []
+                plannedBirds: 0,
+                plannedWeight: 0,
+                orders: [],
+                _processedOrderIds: new Set() // Internal use only to prevent duplication
             };
         }
 
-        const vGroup = groupedByDate[dateKey].vehicles[vId];
+        const vGroup = groupedByDate[dateKey].vehicles[tripKey];
+
+        // NEW: Skip if we already processed this order in this specific trip group
+        if (vGroup._processedOrderIds.has(order.orderId)) return;
+        vGroup._processedOrderIds.add(order.orderId);
+
         vGroup.totalAssigned += 1;
+
+        // Sum up planned birds and weight from orderDetails
+        const orderDetails = order.orderDetails || [];
+        orderDetails.forEach(item => {
+            vGroup.plannedBirds += (item.birdCount || 0);
+            vGroup.plannedWeight += (parseFloat(item.weightKg) || 0);
+        });
 
         const isDelivered = order.status === 'Delivered';
         if (isDelivered) {
@@ -350,7 +416,7 @@ const getDeliverySummary = catchAsync(async (req, res) => {
             const hens = order.delivery?.henDeliveries || [];
             hens.forEach(h => {
                 vGroup.totalBirds += (h.quantity || 0);
-                vGroup.totalWeight += (h.totalWeightKg || 0);
+                vGroup.totalWeight += (parseFloat(h.totalWeightKg) || 0);
             });
         }
 
@@ -358,6 +424,7 @@ const getDeliverySummary = catchAsync(async (req, res) => {
             orderId: order.orderId,
             orderCode: order.orderCode,
             shopName: order.shopName,
+            shopId: order.shopId || null,
             status: order.status,
             deliveredAt: order.deliveredAt,
             amount: order.amount,
@@ -366,13 +433,123 @@ const getDeliverySummary = catchAsync(async (req, res) => {
         });
     });
 
-    // Convert map to array and calculate percentages
+    // Attach existing expense for each vehicle group (by poultryOrderCode)
+    const allPoultryOrderCodes = new Set();
+    Object.values(groupedByDate).forEach(dg => {
+        Object.values(dg.vehicles).forEach(v => {
+            if (v.poultryOrderCode) allPoultryOrderCodes.add(v.poultryOrderCode);
+        });
+    });
+
+    const expenses = await DeliveryExpense.findAll({
+        where: allPoultryOrderCodes.size > 0
+            ? { poultryOrderCode: [...allPoultryOrderCodes] }
+            : { id: null },
+    });
+    const expenseMap = {};
+    expenses.forEach(e => { expenseMap[e.poultryOrderCode] = e.toJSON(); });
+
+    // Also fetch poultryOrderId for each code
+    const poultryOrders = await PoultryOrder.findAll({
+        where: allPoultryOrderCodes.size > 0
+            ? { poultryOrderCode: [...allPoultryOrderCodes] }
+            : { id: null },
+        attributes: ['id', 'poultryOrderCode', 'driverId', 'driverName'],
+    });
+    const poultryOrderIdMap = {};
+    const poultryOrderDriverMap = {};
+    poultryOrders.forEach(po => {
+        poultryOrderIdMap[po.poultryOrderCode] = po.id;
+        poultryOrderDriverMap[po.poultryOrderCode] = {
+            id: po.driverId,
+            name: po.driverName
+        };
+    });
+
+    // Fetch collection totals per order for each vehicle (to compute driver settlement)
+    // Collect all orderIds across all vehicle groups
+    const allOrderIds = new Set();
+    Object.values(groupedByDate).forEach(dg => {
+        Object.values(dg.vehicles).forEach(v => {
+            v.orders.forEach(o => { if (o.orderId) allOrderIds.add(o.orderId); });
+        });
+    });
+
+    // Sum amountCollected grouped by orderId
+    const collectionOrderTotals = {};
+    if (allOrderIds.size > 0) {
+        const collections = await Collection.findAll({
+            attributes: [
+                'orderId',
+                [sequelize.fn('SUM', sequelize.col('amountCollected')), 'totalCollected']
+            ],
+            where: { orderId: [...allOrderIds], status: { [Op.ne]: 'Cancelled' } },
+            group: ['orderId'],
+            raw: true,
+        });
+        collections.forEach(c => {
+            collectionOrderTotals[c.orderId] = parseFloat(c.totalCollected || 0);
+        });
+    }
+
+    // Fetch actual collection records to allow editing from the UI
+    const collectionRecordsMap = {};
+    if (allOrderIds.size > 0) {
+        const collections = await Collection.findAll({
+            where: { orderId: [...allOrderIds], status: { [Op.ne]: 'Cancelled' } },
+            include: collectionIncludes,
+            order: [['collectedAt', 'DESC']],
+        });
+        collections.forEach(c => {
+            if (!collectionRecordsMap[c.orderId]) {
+                collectionRecordsMap[c.orderId] = c.toJSON();
+            }
+        });
+    }
+
+    // Build totalCollectedFromShops for each vehicle group based on associated orderIds
+    Object.values(groupedByDate).forEach(dg => {
+        Object.values(dg.vehicles).forEach(v => {
+            v.totalCollectedFromShops = v.orders.reduce(
+                (sum, o) => sum + (collectionOrderTotals[o.orderId] || 0), 0
+            );
+            // Attach individual collection data to each order
+            v.orders = v.orders.map(o => ({
+                ...o,
+                totalCollected: collectionOrderTotals[o.orderId] || 0,
+                collectionRecord: collectionRecordsMap[o.orderId] || null
+            }));
+        });
+    });
+
+    // Convert map to array and calculate percentages + net handover
     const result = Object.values(groupedByDate).map(dateGroup => ({
         date: dateGroup.date,
-        vehicles: Object.values(dateGroup.vehicles).map(v => ({
-            ...v,
-            progress: v.totalAssigned > 0 ? Math.round((v.totalDelivered / v.totalAssigned) * 100) : 0
-        }))
+        vehicles: Object.values(dateGroup.vehicles).map(v => {
+            const expense = v.poultryOrderCode ? (expenseMap[v.poultryOrderCode] || null) : null;
+            const totalExpenses = expense ? parseFloat(expense.totalExpense || 0) : 0;
+            const totalCollected = v.totalCollectedFromShops || 0;
+
+            // Get driver from trip if missing from v group
+            const tripDriver = v.poultryOrderCode ? poultryOrderDriverMap[v.poultryOrderCode] : null;
+            const finalDriverName = v.driverName || tripDriver?.name || null;
+            const finalDriverId = v.driverId || tripDriver?.id || null;
+
+            // Cleanup internal tracker
+            delete v._processedOrderIds;
+
+            return {
+                ...v,
+                driverName: finalDriverName,
+                driverId: finalDriverId,
+                poultryOrderId: v.poultryOrderCode ? (poultryOrderIdMap[v.poultryOrderCode] || null) : null,
+                expense,
+                totalCollectedFromShops: totalCollected,
+                totalExpenses,
+                netHandover: Math.max(0, totalCollected - totalExpenses),
+                progress: v.totalAssigned > 0 ? Math.round((v.totalDelivered / v.totalAssigned) * 100) : 0
+            };
+        })
     }));
 
     // Sort by date descending

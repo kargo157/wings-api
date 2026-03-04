@@ -23,6 +23,12 @@ const collectionIncludes = [
         required: false,
         attributes: ['id', 'registrationNumber', 'vehicleType'],
     },
+    {
+        model: User,
+        as: 'driver',
+        required: false,
+        attributes: ['id', 'firstName', 'lastName', 'username'],
+    },
 ];
 
 const computeShopSummary = (shop, orders, collections) => {
@@ -53,18 +59,17 @@ const getAllCollections = catchAsync(async (req, res) => {
                 model: Collection,
                 as: 'collections',
                 required: false,
-                include: [
-                    { model: User, as: 'collectedBy', required: false, attributes: ['id', 'firstName', 'lastName', 'username'] },
-                    { model: Vehicle, as: 'vehicle', required: false, attributes: ['id', 'registrationNumber', 'vehicleType'] },
-                ],
+                include: collectionIncludes,
             },
             {
                 model: ShopOrder,
                 as: 'orders',
                 required: false,
-                attributes: ['orderId', 'orderCode', 'poultryOrderCode', 'amount', 'status', 'orderDate', 'deliveredAt'],
+                attributes: ['orderId', 'orderCode', 'poultryOrderCode', 'amount', 'status', 'orderDate', 'deliveredAt', 'assignedVehicleId', 'driverId'],
                 include: [
                     { model: Delivery, as: 'delivery', required: false, attributes: ['id', 'status', 'deliveryDate'] },
+                    { model: Vehicle, as: 'vehicle', required: false, attributes: ['id', 'registrationNumber', 'vehicleType'] },
+                    { model: User, as: 'driver', required: false, attributes: ['id', 'firstName', 'lastName'] },
                 ],
             }
         ],
@@ -200,13 +205,15 @@ const getCollectionsByOrder = catchAsync(async (req, res) => {
 const createCollection = catchAsync(async (req, res) => {
     const {
         shopId,
+        orderId,
         amountCollected,
         paymentMode = 'Cash',
         source = 'Shop',
         collectedById,
         vehicleId,
+        driverId,
         notes,
-        referenceNumber,
+        billNumber,
         collectedAt,
     } = req.body;
 
@@ -230,16 +237,33 @@ const createCollection = catchAsync(async (req, res) => {
         if (!agent) throw new ApiError(404, 'Collection agent (user) not found');
     }
 
+    if (driverId) {
+        const driver = await User.findByPk(driverId);
+        if (!driver) throw new ApiError(404, 'Driver not found');
+    }
+
+    let activeCollectedById = collectedById;
+    // Driver collections (Vehicle source) must start as 'Collected' for verification workflow
+    let activeStatus = (source === 'Vehicle') ? 'Collected' : 'Verified';
+
+    if (!activeCollectedById) {
+        const firstAgent = await User.findOne({ where: { role: { [Op.in]: ['admin', 'manager'] } } });
+        activeCollectedById = firstAgent ? firstAgent.id : null;
+    }
+
+    const isDirect = source === 'Shop';
     const newCollection = await Collection.create({
         shopId,
-        collectedById: collectedById || null,
-        vehicleId: vehicleId || null,
+        orderId: orderId || null,
+        collectedById: activeCollectedById,
+        vehicleId: isDirect ? null : (vehicleId || null),
+        driverId: isDirect ? null : (driverId || null),
         amountCollected: parseFloat(amountCollected),
         paymentMode,
         source,
-        status: 'Collected',
+        status: activeStatus,
         notes: notes || null,
-        referenceNumber: referenceNumber || null,
+        billNumber: billNumber || null,
         collectedAt: collectedAt ? new Date(collectedAt) : new Date(),
     });
 
@@ -268,8 +292,9 @@ const updateCollection = catchAsync(async (req, res) => {
         status,
         collectedById,
         vehicleId,
+        driverId,
         notes,
-        referenceNumber,
+        billNumber,
         collectedAt,
     } = req.body;
 
@@ -280,15 +305,18 @@ const updateCollection = catchAsync(async (req, res) => {
         throw new ApiError(400, 'A verified collection can only be cancelled, not edited');
     }
 
+    const isDirect = (source !== undefined ? source : collection.source) === 'Shop';
+
     await collection.update({
         ...(amountCollected !== undefined && { amountCollected: parseFloat(amountCollected) }),
         ...(paymentMode !== undefined && { paymentMode }),
         ...(source !== undefined && { source }),
         ...(status !== undefined && { status }),
         ...(collectedById !== undefined && { collectedById }),
-        ...(vehicleId !== undefined && { vehicleId }),
+        vehicleId: isDirect ? null : (vehicleId !== undefined ? vehicleId : collection.vehicleId),
+        driverId: isDirect ? null : (driverId !== undefined ? driverId : collection.driverId),
         ...(notes !== undefined && { notes }),
-        ...(referenceNumber !== undefined && { referenceNumber }),
+        ...(billNumber !== undefined && { billNumber }),
         ...(collectedAt !== undefined && { collectedAt: new Date(collectedAt) }),
     });
 

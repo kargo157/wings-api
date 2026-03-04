@@ -3,17 +3,8 @@
 /**
  * Migration: 009-create-collections
  *
- * Creates a dedicated `collections` table to track all payment collections
- * made by collection agents from shops or vehicle drivers.
- *
- * Relationships:
- *   - shopId       → shops.id             (the shop the order belongs to)
- *   - collectedById→ users.id             (the collection agent who collected)
- *   - vehicleId    → vehicles.id          (if collected from a vehicle driver)
- *
- * A single shop_order can have multiple collection records (partial payments).
- * The `source` field indicates whether the payment was collected from the
- * Shop directly or from the Vehicle driver.
+ * Creates the `collections` table with all columns inline — including
+ * orderId, driverId, and billNumber (previously added via migrations 011, 012, 013).
  */
 
 module.exports = {
@@ -31,13 +22,19 @@ module.exports = {
             shopId: {
                 type: Sequelize.INTEGER,
                 allowNull: false,
-                references: {
-                    model: 'shops',
-                    key: 'id',
-                },
+                references: { model: 'shops', key: 'id' },
                 onUpdate: 'CASCADE',
                 onDelete: 'CASCADE',
                 comment: 'The shop the payment was collected from',
+            },
+
+            orderId: {
+                type: Sequelize.UUID,
+                allowNull: true,
+                references: { model: 'shop_orders', key: 'orderId' },
+                onUpdate: 'CASCADE',
+                onDelete: 'SET NULL',
+                comment: 'The specific shop order this collection is for',
             },
 
             // --- Collection Agent ---
@@ -45,13 +42,21 @@ module.exports = {
             collectedById: {
                 type: Sequelize.INTEGER,
                 allowNull: true,
-                references: {
-                    model: 'users',
-                    key: 'id',
-                },
+                references: { model: 'users', key: 'id' },
                 onUpdate: 'CASCADE',
                 onDelete: 'SET NULL',
                 comment: 'User (collection agent) who collected this payment',
+            },
+
+            // --- Driver who handed over money ---
+
+            driverId: {
+                type: Sequelize.INTEGER,
+                allowNull: true,
+                references: { model: 'users', key: 'id' },
+                onUpdate: 'CASCADE',
+                onDelete: 'SET NULL',
+                comment: 'Driver who handed over the collected amount',
             },
 
             // --- Vehicle Reference (when collected from driver) ---
@@ -59,10 +64,7 @@ module.exports = {
             vehicleId: {
                 type: Sequelize.INTEGER,
                 allowNull: true,
-                references: {
-                    model: 'vehicles',
-                    key: 'id',
-                },
+                references: { model: 'vehicles', key: 'id' },
                 onUpdate: 'CASCADE',
                 onDelete: 'SET NULL',
                 comment: 'Vehicle whose driver handed over the collection',
@@ -117,10 +119,10 @@ module.exports = {
                 comment: 'Any remarks about this collection',
             },
 
-            referenceNumber: {
+            billNumber: {
                 type: Sequelize.STRING(100),
                 allowNull: true,
-                comment: 'Cheque number, UPI transaction ID, bank ref, etc.',
+                comment: 'Bill/receipt number, cheque number, UPI transaction ID, bank ref, etc.',
             },
 
             // --- Audit Timestamps ---
@@ -139,7 +141,9 @@ module.exports = {
 
         // Indexes for fast lookups
         await queryInterface.addIndex('collections', ['shopId']);
+        await queryInterface.addIndex('collections', ['orderId']);
         await queryInterface.addIndex('collections', ['collectedById']);
+        await queryInterface.addIndex('collections', ['driverId']);
         await queryInterface.addIndex('collections', ['vehicleId']);
         await queryInterface.addIndex('collections', ['status']);
         await queryInterface.addIndex('collections', ['source']);
