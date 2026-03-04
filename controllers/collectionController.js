@@ -68,6 +68,7 @@ const getAllCollections = catchAsync(async (req, res) => {
                 attributes: ['orderId', 'orderCode', 'poultryOrderCode', 'amount', 'status', 'orderDate', 'deliveredAt', 'assignedVehicleId', 'driverId'],
                 include: [
                     { model: Delivery, as: 'delivery', required: false, attributes: ['id', 'status', 'deliveryDate'] },
+                    { model: Vehicle, as: 'vehicle', required: false, attributes: ['id', 'registrationNumber', 'vehicleType'] },
                 ],
             }
         ],
