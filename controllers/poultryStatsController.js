@@ -28,9 +28,23 @@ const getPoultryStats = catchAsync(async (req, res) => {
         ]
     });
 
+    const { ShopOrder } = require('../models');
+
+    // Fetch total realized shop sales (accounting for discounts)
+    const shopSales = await ShopOrder.findAll({
+        attributes: [
+            [sequelize.fn('SUM', sequelize.col('amount')), 'totalActualSales']
+        ],
+        raw: true
+    });
+    const totalActualSales = parseFloat(shopSales[0]?.totalActualSales) || 0;
+
     const totalExpenseAmount = parseFloat(expenseStats[0].get('totalExpenseAmount')) || 0;
     const averageBirdWeight = totalBirds > 0 ? Number((totalWeight / totalBirds).toFixed(2)) : 0;
-    const differenceAmount = Number((totalBillingAmount - totalTentativeAmount - totalExpenseAmount).toFixed(2));
+
+    // Revenue is actual sales if available, fallback to theoretical billing amount if none exist
+    const finalRevenue = totalActualSales > 0 ? totalActualSales : totalBillingAmount;
+    const differenceAmount = Number((finalRevenue - totalTentativeAmount - totalExpenseAmount).toFixed(2));
 
     res.status(200).json({
         success: true,
@@ -41,7 +55,7 @@ const getPoultryStats = catchAsync(async (req, res) => {
             totalDeliveredWeight,
             averageBirdWeight,
             totalTentativeAmount,
-            totalBillingAmount,
+            totalBillingAmount: finalRevenue,
             totalExpenseAmount,
             differenceAmount
         }
