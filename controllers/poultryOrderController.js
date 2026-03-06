@@ -158,10 +158,31 @@ const getAllPoultryOrders = catchAsync(async (req, res) => {
         order: [['date', 'DESC']],
     });
 
+    const { ShopOrder } = require('../models');
 
-    const transformedOrders = orders.map((order) =>
-        transformPoultryOrderResponse(order)
-    );
+    const shopOrders = await ShopOrder.findAll({
+        attributes: ['poultryOrderCode', [sequelize.fn('SUM', sequelize.col('amount')), 'totalSales']],
+        group: ['poultryOrderCode'],
+        raw: true
+    });
+
+    const salesMap = {};
+    shopOrders.forEach(so => {
+        salesMap[so.poultryOrderCode] = parseFloat(so.totalSales) || 0;
+    });
+
+    const transformedOrders = orders.map((order) => {
+        const transformed = transformPoultryOrderResponse(order);
+        const actualSales = salesMap[order.poultryOrderCode] || 0;
+
+        if (actualSales > 0) {
+            transformed.billingAmount = actualSales.toFixed(2);
+            transformed.difference = Number((actualSales - parseFloat(transformed.tentativeAmount)).toFixed(2));
+            transformed.netMargin = Number((transformed.difference - parseFloat(transformed.totalExpense)).toFixed(2));
+        }
+
+        return transformed;
+    });
 
     res.status(200).json({
         success: true,
@@ -174,15 +195,36 @@ const getAllPoultryOrders = catchAsync(async (req, res) => {
  * Get poultry order by ID with related data
  */
 const getPoultryOrderById = catchAsync(async (req, res) => {
-    const order = await PoultryOrder.findByPk(req.params.id);
+    const order = await PoultryOrder.findByPk(req.params.id, {
+        include: [{
+            model: DeliveryExpense,
+            as: 'expense',
+        }]
+    });
 
     if (!order) {
         throw new ApiError(404, 'Poultry order not found');
     }
 
+    const { ShopOrder } = require('../models');
+    const shopSales = await ShopOrder.findAll({
+        where: { poultryOrderCode: order.poultryOrderCode },
+        attributes: [[sequelize.fn('SUM', sequelize.col('amount')), 'totalSales']],
+        raw: true
+    });
+
+    const actualSales = parseFloat(shopSales[0]?.totalSales) || 0;
+    const transformed = transformPoultryOrderResponse(order);
+
+    if (actualSales > 0) {
+        transformed.billingAmount = actualSales.toFixed(2);
+        transformed.difference = Number((actualSales - parseFloat(transformed.tentativeAmount)).toFixed(2));
+        transformed.netMargin = Number((transformed.difference - parseFloat(transformed.totalExpense)).toFixed(2));
+    }
+
     res.status(200).json({
         success: true,
-        data: transformPoultryOrderResponse(order),
+        data: transformed,
     });
 });
 
