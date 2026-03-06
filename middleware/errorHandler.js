@@ -44,19 +44,7 @@ const errorHandler = (err, req, res, next) => {
         });
     }
 
-    // Handle Specific Sequelize Errors
-    if (err instanceof ValidationError || err.name === 'SequelizeValidationError') {
-        return res.status(400).json({
-            success: false,
-            error: 'Validation Error',
-            message: 'One or more fields failed validation',
-            details: err.errors.map((e) => ({
-                field: e.path,
-                message: e.message,
-            })),
-        });
-    }
-
+    // Handle Specific Sequelize Errors - Specific types first
     if (err instanceof UniqueConstraintError || err.name === 'SequelizeUniqueConstraintError') {
         return res.status(409).json({
             success: false,
@@ -65,6 +53,18 @@ const errorHandler = (err, req, res, next) => {
             details: err.errors.map((e) => ({
                 field: e.path,
                 message: `${e.path} already exists`,
+            })),
+        });
+    }
+
+    if (err instanceof ValidationError || err.name === 'SequelizeValidationError') {
+        return res.status(400).json({
+            success: false,
+            error: 'Validation Error',
+            message: 'One or more fields failed validation',
+            details: err.errors.map((e) => ({
+                field: e.path,
+                message: e.message,
             })),
         });
     }
