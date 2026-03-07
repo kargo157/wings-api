@@ -15,6 +15,14 @@ describe('Delivery Routes API - Integration Tests', () => {
 
     beforeEach(async () => {
         try {
+            // Setup a test vehicle
+            const { Vehicle } = require('../../../models');
+            const testVehicle = await Vehicle.create({
+                registrationNumber: `TN-${Date.now().toString().slice(-4)}`,
+                vehicleType: 'truck',
+                model: 'Route Test Truck'
+            });
+
             // Setup a test farm
             testFarm = await PoultryFarm.create({
                 code: `TF-${Date.now()}`,
@@ -27,6 +35,7 @@ describe('Delivery Routes API - Integration Tests', () => {
                 poultryOrderCode: `PR-${Date.now()}`,
                 poultryFarmId: testFarm.id,
                 poultryFarmName: testFarm.name,
+                vehicleId: testVehicle.id,
                 totalWeight: 2000,
                 birds: 800,
                 tentativePrice: 100,
@@ -78,7 +87,7 @@ describe('Delivery Routes API - Integration Tests', () => {
     describe('POST /api/delivery-routes/assign - Routing assignment', () => {
         it('should assign shop orders to a poultry order route [POSITIVE]', async () => {
             const response = await request(app)
-                .post(`${apiPath}/assign`)
+                .post(`${apiPath}`)
                 .send({
                     poultryOrderCode: testPoultryOrder.poultryOrderCode,
                     orderIds: [testShopOrder.orderId]
@@ -95,7 +104,7 @@ describe('Delivery Routes API - Integration Tests', () => {
 
         it('should fail if poultry order code is missing [NEGATIVE]', async () => {
             const response = await request(app)
-                .post(`${apiPath}/assign`)
+                .post(`${apiPath}`)
                 .send({
                     orderIds: [testShopOrder.orderId]
                 });

@@ -41,11 +41,8 @@ describe('Delivery Controller - Unit Tests', () => {
   describe('Delivery CRUD Operations [POSITIVE Cases]', () => {
     it('should handle delivery creation successfully', async () => {
       const data = {
-        vehicleId: testVehicle.id,
-        driverId: testUser.id,
         orderId: testOrder.orderId,
-        amountReceived: 5000.0,
-        paymentMethod: 'cash',
+        status: 'Completed',
       };
 
       const response = await request(app).post(apiPath).send(data);
@@ -56,10 +53,7 @@ describe('Delivery Controller - Unit Tests', () => {
 
     it('should retrieve delivery successfully', async () => {
       const delivery = await Delivery.create({
-        vehicleId: testVehicle.id,
-        driverId: testUser.id,
         orderId: testOrder.orderId,
-        amountReceived: 3000,
       });
 
       const response = await request(app).get(`${apiPath}/${delivery.id}`);
@@ -71,15 +65,13 @@ describe('Delivery Controller - Unit Tests', () => {
 
     it('should update delivery successfully', async () => {
       const delivery = await Delivery.create({
-        vehicleId: testVehicle.id,
-        driverId: testUser.id,
         orderId: testOrder.orderId,
-        amountReceived: 2500,
+        status: 'Pending',
       });
 
       const response = await request(app)
         .put(`${apiPath}/${delivery.id}`)
-        .send({ amountReceived: 3500.0 });
+        .send({ status: 'Delivered' });
 
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
@@ -87,10 +79,7 @@ describe('Delivery Controller - Unit Tests', () => {
 
     it('should delete delivery successfully', async () => {
       const delivery = await Delivery.create({
-        vehicleId: testVehicle.id,
-        driverId: testUser.id,
         orderId: testOrder.orderId,
-        amountReceived: 1500,
       });
 
       const response = await request(app).delete(`${apiPath}/${delivery.id}`);
@@ -101,23 +90,12 @@ describe('Delivery Controller - Unit Tests', () => {
   });
 
   describe('Delivery CRUD Operations [NEGATIVE Cases]', () => {
-    it('should handle delivery creation with minimal data', async () => {
+    it('should reject delivery creation without orderId', async () => {
       const response = await request(app).post(apiPath).send({
-        orderId: testOrder.orderId,
-        amountReceived: 1000,
+        status: 'Completed',
       });
 
-      expect([201, 400]).toContain(response.status);
-    });
-
-    it('should handle delivery creation with paymentMethod', async () => {
-      const response = await request(app).post(apiPath).send({
-        orderId: testOrder.orderId,
-        amountReceived: 1000,
-        paymentMethod: 'cash',
-      });
-
-      expect([201, 400]).toContain(response.status);
+      expect(response.status).toBe(400);
     });
 
     it('should return 404 for non-existent delivery', async () => {
@@ -132,7 +110,7 @@ describe('Delivery Controller - Unit Tests', () => {
     it('should return 404 when updating non-existent delivery', async () => {
       const response = await request(app)
         .put(`${apiPath}/00000000-0000-0000-0000-000000000000`)
-        .send({ amountReceived: 5000 });
+        .send({ status: 'Delivered' });
 
       expect(response.status).toBe(404);
       expect(response.body.success).toBe(false);

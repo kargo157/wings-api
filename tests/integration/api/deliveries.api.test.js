@@ -53,14 +53,14 @@ describe('Delivery API - Integration Tests', () => {
       expect(response.body.message).toBe('Order ID is required');
     });
 
-    it('should handle decimal amounts correctly [POSITIVE]', async () => {
+    it('should handle delivery creation correctly [POSITIVE]', async () => {
       const response = await request(app).post(apiPath).send({
         orderId: testOrder.orderId,
-        amountReceived: 2500.5,
+        status: 'Completed',
       });
 
       expect(response.status).toBe(201);
-      expect(parseFloat(response.body.data.amountReceived)).toBe(2500.5);
+      expect(response.body.success).toBe(true);
     });
   });
 

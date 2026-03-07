@@ -29,11 +29,6 @@ describe('Delivery Model - Unit Tests', () => {
       expect(field.defaultValue).toEqual([]);
     });
 
-    it('amountReceived should have default 0.00', () => {
-      const field = Delivery.rawAttributes.amountReceived;
-      expect(field.defaultValue).toBe(0.0);
-    });
-
     it('status should have default Completed', () => {
       const field = Delivery.rawAttributes.status;
       expect(field.defaultValue).toBe('Completed');
@@ -44,15 +39,12 @@ describe('Delivery Model - Unit Tests', () => {
     it('should create delivery with valid data', async () => {
       const data = {
         henDeliveries: [{ type: 'A', quantity: 100 }],
-        amountReceived: 500.0,
-        paymentMethod: 'Cash',
         status: 'Completed',
       };
 
       const delivery = await Delivery.create(data);
 
       expect(delivery).toHaveProperty('id');
-      expect(parseFloat(delivery.amountReceived)).toBe(500.0);
       expect(delivery.status).toBe('Completed');
     });
   });
@@ -62,32 +54,21 @@ describe('Delivery Model - Unit Tests', () => {
       const delivery = await Delivery.create({});
 
       expect(delivery).toHaveProperty('id');
-      expect(parseFloat(delivery.amountReceived)).toBe(0.0);
       expect(delivery.henDeliveries).toEqual([]);
       expect(delivery.status).toBe('Completed');
-    });
-
-    it('should reject invalid amountReceived format', async () => {
-      await expect(
-        Delivery.create({
-          amountReceived: 'invalid',
-        })
-      ).rejects.toThrow();
     });
   });
 
   describe('Read Operations - Positive Case', () => {
     it('should find delivery by primary key', async () => {
       const created = await Delivery.create({
-        amountReceived: 250.5,
-        paymentMethod: 'Check',
+        status: 'Completed',
       });
 
       const found = await Delivery.findByPk(created.id);
 
       expect(found).toBeDefined();
       expect(found.id).toBe(created.id);
-      expect(parseFloat(found.amountReceived)).toBe(250.5);
     });
   });
 
@@ -103,58 +84,26 @@ describe('Delivery Model - Unit Tests', () => {
   describe('Update Operation - Positive Case', () => {
     it('should update delivery fields', async () => {
       const delivery = await Delivery.create({
-        amountReceived: 100.0,
-        paymentMethod: 'Cash',
         status: 'Pending',
       });
 
       await delivery.update({
-        amountReceived: 150.0,
         status: 'Completed',
       });
 
-      expect(delivery.amountReceived).toBe(150.0);
       expect(delivery.status).toBe('Completed');
-    });
-  });
-
-  describe('Update Operation - Negative Case', () => {
-    it('should reject update with invalid amount', async () => {
-      const delivery = await Delivery.create({
-        amountReceived: 100.0,
-      });
-
-      await expect(
-        delivery.update({ amountReceived: 'not a number' })
-      ).rejects.toThrow();
     });
   });
 
   describe('Delete Operation - Positive Case', () => {
     it('should delete delivery successfully', async () => {
-      const delivery = await Delivery.create({
-        amountReceived: 300.0,
-      });
+      const delivery = await Delivery.create({});
 
       const id = delivery.id;
       await delivery.destroy();
 
       const deleted = await Delivery.findByPk(id);
       expect(deleted).toBeNull();
-    });
-  });
-
-  describe('Delete Operation - Negative Case', () => {
-    it('should not find delivery after deletion', async () => {
-      const delivery = await Delivery.create({
-        amountReceived: 200.0,
-        paymentMethod: 'Card',
-      });
-
-      await delivery.destroy();
-
-      const found = await Delivery.findByPk(delivery.id);
-      expect(found).toBeNull();
     });
   });
 
@@ -167,7 +116,6 @@ describe('Delivery Model - Unit Tests', () => {
 
       const delivery = await Delivery.create({
         henDeliveries: henData,
-        amountReceived: 500.0,
       });
 
       const retrieved = await Delivery.findByPk(delivery.id);

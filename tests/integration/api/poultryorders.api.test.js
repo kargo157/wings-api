@@ -47,6 +47,7 @@ describe('PoultryOrder API - Integration Tests', () => {
                 poultryFarmName: 'Green Valley Farm',
                 vehicleId: testVehicle.id,
                 registrationNumber: 'TN01AB1234',
+                driverId: testDriver.id,
                 birds: 1500,
                 totalWeight: 3750.00,
                 deliveredWeight: 3700.00,
@@ -71,6 +72,7 @@ describe('PoultryOrder API - Integration Tests', () => {
                 totalWeight: 200,
                 tentativePrice: 100,
                 billingPrice: 110,
+                vehicleId: testVehicle.id,
                 driverId: testDriver.id
             };
 
@@ -87,6 +89,8 @@ describe('PoultryOrder API - Integration Tests', () => {
                 poultryOrderCode: `PO_${Date.now()}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Test Farm',
+                vehicleId: testVehicle.id,
+                driverId: testDriver.id,
                 birds: 1000,
                 totalWeight: 2500.00,
                 deliveredWeight: 2400.00,

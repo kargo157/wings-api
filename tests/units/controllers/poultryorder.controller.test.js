@@ -9,6 +9,7 @@ const { PoultryOrder, PoultryFarm, Vehicle } = require('../../../models');
 
 let testPoultryFarm;
 let testVehicle;
+let testDriver;
 
 describe('PoultryOrder Controller - Unit Tests', () => {
     const apiPath = '/api/poultry-orders';
@@ -25,6 +26,16 @@ describe('PoultryOrder Controller - Unit Tests', () => {
             vehicleType: 'truck',
             model: 'Test Model',
         });
+
+        const { User } = require('../../../models');
+        testDriver = await User.create({
+            username: `driver_${Date.now()}`,
+            firstName: 'Test',
+            lastName: 'Driver',
+            email: `driver_${Date.now()}@example.com`,
+            phone: '9876543210',
+            role: 'driver'
+        });
     });
 
     describe('PoultryOrder CRUD Operations [POSITIVE Cases]', () => {
@@ -34,6 +45,7 @@ describe('PoultryOrder Controller - Unit Tests', () => {
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Green Valley Farm',
                 vehicleId: testVehicle.id,
+                driverId: testDriver.id,
                 registrationNumber: 'TN01AB1234',
                 birds: 1500,
                 totalWeight: 3750.00,
