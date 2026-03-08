@@ -16,23 +16,23 @@ describe('PoultryOrder Controller - Unit Tests', () => {
 
     beforeEach(async () => {
         testPoultryFarm = await PoultryFarm.create({
-            code: `FARM_${Date.now()}`,
+            code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
             name: 'Test Poultry Farm',
             location: 'Test Location',
         });
 
         testVehicle = await Vehicle.create({
-            registrationNumber: `TN01AB${Date.now().toString().slice(-4)}`,
+            registrationNumber: `TN01AB${Date.now() + Math.random().toString(36).substring(2, 7).toString().slice(-4)}`,
             vehicleType: 'truck',
             model: 'Test Model',
         });
 
         const { User } = require('../../../models');
         testDriver = await User.create({
-            username: `driver_${Date.now()}`,
+            username: `driver_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
             firstName: 'Test',
             lastName: 'Driver',
-            email: `driver_${Date.now()}@example.com`,
+            email: `driver_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
             phone: '9876543210',
             role: 'driver'
         });
@@ -41,7 +41,7 @@ describe('PoultryOrder Controller - Unit Tests', () => {
     describe('PoultryOrder CRUD Operations [POSITIVE Cases]', () => {
         it('should handle poultry order creation successfully', async () => {
             const data = {
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Green Valley Farm',
                 vehicleId: testVehicle.id,
@@ -62,7 +62,7 @@ describe('PoultryOrder Controller - Unit Tests', () => {
 
         it('should retrieve poultry order successfully', async () => {
             const order = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Test Farm',
                 birds: 1000,
@@ -80,7 +80,7 @@ describe('PoultryOrder Controller - Unit Tests', () => {
 
         it('should update poultry order successfully', async () => {
             const order = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Original Farm',
                 birds: 1000,
@@ -104,7 +104,7 @@ describe('PoultryOrder Controller - Unit Tests', () => {
 
         it('should delete poultry order successfully', async () => {
             const order = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Delete Me Farm',
                 birds: 1000,
@@ -131,7 +131,7 @@ describe('PoultryOrder Controller - Unit Tests', () => {
             const response = await request(app)
                 .post(apiPath)
                 .send({
-                    poultryOrderCode: `PO_${Date.now()}`,
+                    poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                     poultryFarmName: 'Test Farm',
                     birds: 1000,
                     totalWeight: 2500.00,
@@ -147,7 +147,7 @@ describe('PoultryOrder Controller - Unit Tests', () => {
             const response = await request(app)
                 .post(apiPath)
                 .send({
-                    poultryOrderCode: `PO_${Date.now()}`,
+                    poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                     poultryFarmId: testPoultryFarm.id,
                     poultryFarmName: 'Test Farm',
                     totalWeight: 2500.00,
@@ -163,7 +163,7 @@ describe('PoultryOrder Controller - Unit Tests', () => {
             const response = await request(app)
                 .post(apiPath)
                 .send({
-                    poultryOrderCode: `PO_${Date.now()}`,
+                    poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                     poultryFarmId: testPoultryFarm.id,
                     poultryFarmName: 'Test Farm',
                     birds: 0,

@@ -49,7 +49,7 @@ describe('Vehicle Model - Unit Tests', () => {
   describe('Create Operation - Positive Case', () => {
     it('should create vehicle with all required fields', async () => {
       const vehicleData = {
-        registrationNumber: `REG_${Date.now()}`,
+        registrationNumber: `REG_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         vehicleType: 'truck',
         make: 'Mahindra',
         model: 'Bolero',
@@ -79,7 +79,7 @@ describe('Vehicle Model - Unit Tests', () => {
     });
 
     it('should reject duplicate registrationNumber', async () => {
-      const regNumber = `REG_${Date.now()}`;
+      const regNumber = `REG_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
       await Vehicle.create({
         registrationNumber: regNumber,
         vehicleType: 'van',
@@ -100,7 +100,7 @@ describe('Vehicle Model - Unit Tests', () => {
     it('should reject invalid vehicleType', async () => {
       await expect(
         Vehicle.create({
-          registrationNumber: `REG_${Date.now()}`,
+          registrationNumber: `REG_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           vehicleType: 'boat',
           henCapacity: 500,
           status: 'Active',
@@ -111,7 +111,7 @@ describe('Vehicle Model - Unit Tests', () => {
     it('should reject negative henCapacity', async () => {
       await expect(
         Vehicle.create({
-          registrationNumber: `REG_${Date.now()}`,
+          registrationNumber: `REG_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           vehicleType: 'pickup',
           henCapacity: -10,
           status: 'Active',
@@ -123,7 +123,7 @@ describe('Vehicle Model - Unit Tests', () => {
   describe('Read Operations - Positive Case', () => {
     it('should find vehicle by primary key', async () => {
       const created = await Vehicle.create({
-        registrationNumber: `REG_${Date.now()}`,
+        registrationNumber: `REG_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         vehicleType: 'pickup',
         henCapacity: 200,
         status: 'Active',
@@ -147,7 +147,7 @@ describe('Vehicle Model - Unit Tests', () => {
   describe('Update Operation - Positive Case', () => {
     it('should update vehicle fields', async () => {
       const vehicle = await Vehicle.create({
-        registrationNumber: `REG_${Date.now()}`,
+        registrationNumber: `REG_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         vehicleType: 'pickup',
         henCapacity: 200,
         status: 'Active',
@@ -166,7 +166,7 @@ describe('Vehicle Model - Unit Tests', () => {
   describe('Update Operation - Negative Case', () => {
     it('should reject update with invalid vehicleType', async () => {
       const vehicle = await Vehicle.create({
-        registrationNumber: `REG_${Date.now()}`,
+        registrationNumber: `REG_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         vehicleType: 'pickup',
         henCapacity: 200,
         status: 'Active',
@@ -181,7 +181,7 @@ describe('Vehicle Model - Unit Tests', () => {
   describe('Delete Operation - Positive Case', () => {
     it('should delete vehicle successfully', async () => {
       const vehicle = await Vehicle.create({
-        registrationNumber: `REG_${Date.now()}`,
+        registrationNumber: `REG_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         vehicleType: 'pickup',
         henCapacity: 200,
         status: 'Active',

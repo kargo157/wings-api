@@ -14,6 +14,7 @@ module.exports = {
   ],
   coveragePathIgnorePatterns: ["/node_modules/", "/migrations/", "/seeders/"],
   testMatch: ["**/__tests__/**/*.test.js", "**/tests/**/*.test.js"],
+  globalSetup: "<rootDir>/tests/globalSetup.js",
   setupFilesAfterEnv: ["<rootDir>/tests/setup.js"],
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",

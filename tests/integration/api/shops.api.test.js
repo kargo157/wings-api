@@ -13,7 +13,7 @@ describe('Shop API - Integration Tests', () => {
   describe('POST /api/shops - Create Shop', () => {
     it('should create shop with valid data [POSITIVE]', async () => {
       const data = {
-        code: `SHOP_${Date.now()}`,
+        code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Main Market',
         owner: 'John Doe',
         phoneNumber: '9876543210',
@@ -44,7 +44,7 @@ describe('Shop API - Integration Tests', () => {
       const response = await request(app)
         .post(apiPath)
         .send({
-          code: `SHOP_${Date.now()}`,
+          code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         });
 
       expect(response.status).toBe(400);
@@ -52,7 +52,7 @@ describe('Shop API - Integration Tests', () => {
     });
 
     it('should reject duplicate code [NEGATIVE]', async () => {
-      const code = `SHOP_${Date.now()}`;
+      const code = `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
 
       await request(app).post(apiPath).send({
         code,
@@ -71,7 +71,7 @@ describe('Shop API - Integration Tests', () => {
   describe('GET /api/shops - Get All Shops', () => {
     it('should return all shops [POSITIVE]', async () => {
       await Shop.create({
-        code: `SHOP_${Date.now()}_1`,
+        code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}_1`,
         name: 'Shop One',
       });
 
@@ -85,7 +85,7 @@ describe('Shop API - Integration Tests', () => {
 
     it('should include default status Active [POSITIVE]', async () => {
       const created = await Shop.create({
-        code: `SHOP_${Date.now()}_full`,
+        code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}_full`,
         name: 'Retail Shop',
         location: 'City Center',
       });
@@ -101,7 +101,7 @@ describe('Shop API - Integration Tests', () => {
   describe('GET /api/shops/:id - Get Shop by ID', () => {
     it('should return shop by valid ID [POSITIVE]', async () => {
       const created = await Shop.create({
-        code: `SHOP_${Date.now()}_get`,
+        code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}_get`,
         name: 'Get Shop',
         location: 'Test Location',
       });
@@ -125,7 +125,7 @@ describe('Shop API - Integration Tests', () => {
   describe('PUT /api/shops/:id - Update Shop', () => {
     it('should update shop with valid data [POSITIVE]', async () => {
       const shop = await Shop.create({
-        code: `SHOP_${Date.now()}_upd`,
+        code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}_upd`,
         name: 'Original Name',
         status: 'Active',
         discountPrice: 5.0,
@@ -153,8 +153,8 @@ describe('Shop API - Integration Tests', () => {
     });
 
     it('should reject duplicate code on update [NEGATIVE]', async () => {
-      const code1 = `SHOP_${Date.now()}`;
-      const code2 = `SHOP_${Date.now() + 1}`;
+      const code1 = `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
+      const code2 = `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7) + 1}`;
 
       const shop1 = await Shop.create({
         code: code1,
@@ -177,7 +177,7 @@ describe('Shop API - Integration Tests', () => {
   describe('DELETE /api/shops/:id - Delete Shop', () => {
     it('should delete shop successfully [POSITIVE]', async () => {
       const shop = await Shop.create({
-        code: `SHOP_${Date.now()}_del`,
+        code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}_del`,
         name: 'Delete Me Shop',
       });
 

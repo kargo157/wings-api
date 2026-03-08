@@ -38,7 +38,7 @@ describe('HenType Model - Unit Tests', () => {
   describe('Create Operation - Positive Case', () => {
     it('should create hen type with required fields', async () => {
       const data = {
-        code: `HT_${Date.now()}`,
+        code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Rhode Island Red',
         description: 'A dual-purpose chicken breed',
       };
@@ -64,13 +64,13 @@ describe('HenType Model - Unit Tests', () => {
     it('should reject hen type without name', async () => {
       await expect(
         HenType.create({
-          code: `HT_${Date.now()}`,
+          code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         })
       ).rejects.toThrow();
     });
 
     it('should reject duplicate code', async () => {
-      const code = `HT_${Date.now()}`;
+      const code = `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
       await HenType.create({
         code,
         name: 'Breed 1',
@@ -97,7 +97,7 @@ describe('HenType Model - Unit Tests', () => {
   describe('Read Operations - Positive Case', () => {
     it('should find hen type by primary key', async () => {
       const created = await HenType.create({
-        code: `HT_${Date.now()}`,
+        code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Wyandotte',
       });
 
@@ -119,7 +119,7 @@ describe('HenType Model - Unit Tests', () => {
   describe('Update Operation - Positive Case', () => {
     it('should update hen type fields', async () => {
       const henType = await HenType.create({
-        code: `HT_${Date.now()}`,
+        code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Sussex',
         description: 'Old description',
       });
@@ -136,8 +136,8 @@ describe('HenType Model - Unit Tests', () => {
 
   describe('Update Operation - Negative Case', () => {
     it('should reject update with duplicate code', async () => {
-      const code1 = `HT_${Date.now()}`;
-      const code2 = `HT_${Date.now() + 1}`;
+      const code1 = `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
+      const code2 = `HT_${Date.now() + Math.random().toString(36).substring(2, 7) + 1}`;
 
       const henType1 = await HenType.create({
         code: code1,
@@ -156,7 +156,7 @@ describe('HenType Model - Unit Tests', () => {
   describe('Delete Operation - Positive Case', () => {
     it('should delete hen type successfully', async () => {
       const henType = await HenType.create({
-        code: `HT_${Date.now()}`,
+        code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Australorp',
       });
 
@@ -171,7 +171,7 @@ describe('HenType Model - Unit Tests', () => {
   describe('Delete Operation - Negative Case', () => {
     it('should not throw when finding already deleted item', async () => {
       const henType = await HenType.create({
-        code: `HT_${Date.now()}`,
+        code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Cochin',
       });
 

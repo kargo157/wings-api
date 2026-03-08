@@ -13,7 +13,7 @@ describe('HenType Controller - Unit Tests', () => {
   describe('HenType CRUD Operations [POSITIVE Cases]', () => {
     it('should handle hen type creation successfully', async () => {
       const data = {
-        code: `HT_${Date.now()}`,
+        code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Broiler',
         description: 'Broiler chicken for meat',
       };
@@ -26,7 +26,7 @@ describe('HenType Controller - Unit Tests', () => {
 
     it('should retrieve hen type successfully', async () => {
       const henType = await HenType.create({
-        code: `HT_${Date.now()}`,
+        code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Layer',
       });
 
@@ -39,7 +39,7 @@ describe('HenType Controller - Unit Tests', () => {
 
     it('should update hen type successfully', async () => {
       const henType = await HenType.create({
-        code: `HT_${Date.now()}`,
+        code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Original',
       });
 
@@ -53,7 +53,7 @@ describe('HenType Controller - Unit Tests', () => {
 
     it('should delete hen type successfully', async () => {
       const henType = await HenType.create({
-        code: `HT_${Date.now()}`,
+        code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Delete Me',
       });
 
@@ -75,7 +75,7 @@ describe('HenType Controller - Unit Tests', () => {
     it('should reject hen type with missing name', async () => {
       const response = await request(app)
         .post(apiPath)
-        .send({ code: `HT_${Date.now()}` });
+        .send({ code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}` });
 
       expect(response.status).toBe(400);
       expect(response.body.success).toBe(false);

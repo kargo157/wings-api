@@ -12,13 +12,13 @@ describe('PoultryOrder Model - Unit Tests', () => {
     // Create test parent records before each test
     beforeEach(async () => {
         testPoultryFarm = await PoultryFarm.create({
-            code: `FARM_${Date.now()}`,
+            code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
             name: 'Test Poultry Farm',
             location: 'Test Location',
         });
 
         testVehicle = await Vehicle.create({
-            registrationNumber: `TN01AB${Date.now().toString().slice(-4)}`,
+            registrationNumber: `TN01AB${Date.now() + Math.random().toString(36).substring(2, 7).toString().slice(-4)}`,
             vehicleType: 'truck',
             model: 'Test Model',
         });
@@ -133,7 +133,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
     describe('Create Operation - Positive Case', () => {
         it('should create poultry order with required fields', async () => {
             const data = {
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Test Farm',
                 birds: 1000,
@@ -152,7 +152,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
 
         it('should create poultry order with optional vehicleId', async () => {
             const data = {
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Test Farm',
                 vehicleId: testVehicle.id,
@@ -187,7 +187,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
         it('should reject order without poultryFarmId', async () => {
             await expect(
                 PoultryOrder.create({
-                    poultryOrderCode: `PO_${Date.now()}`,
+                    poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                     poultryFarmName: 'Test Farm',
                     birds: 1000,
                     totalWeight: 2500.00,
@@ -200,7 +200,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
         it('should reject order without birds', async () => {
             await expect(
                 PoultryOrder.create({
-                    poultryOrderCode: `PO_${Date.now()}`,
+                    poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                     poultryFarmId: testPoultryFarm.id,
                     poultryFarmName: 'Test Farm',
                     totalWeight: 2500.00,
@@ -213,7 +213,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
         it('should reject order with birds less than 1', async () => {
             await expect(
                 PoultryOrder.create({
-                    poultryOrderCode: `PO_${Date.now()}`,
+                    poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                     poultryFarmId: testPoultryFarm.id,
                     poultryFarmName: 'Test Farm',
                     birds: 0,
@@ -227,7 +227,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
         it('should reject order without totalWeight', async () => {
             await expect(
                 PoultryOrder.create({
-                    poultryOrderCode: `PO_${Date.now()}`,
+                    poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                     poultryFarmId: testPoultryFarm.id,
                     poultryFarmName: 'Test Farm',
                     birds: 1000,
@@ -238,7 +238,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
         });
 
         it('should reject duplicate poultryOrderCode', async () => {
-            const code = `PO_${Date.now()}`;
+            const code = `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
             await PoultryOrder.create({
                 poultryOrderCode: code,
                 poultryFarmId: testPoultryFarm.id,
@@ -280,7 +280,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
     describe('Virtual Field Calculations', () => {
         it('should calculate averageBirdWeight correctly', async () => {
             const order = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Test Farm',
                 birds: 1000,
@@ -294,7 +294,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
 
         it('should calculate tentativeAmount correctly', async () => {
             const order = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Test Farm',
                 birds: 1000,
@@ -308,7 +308,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
 
         it('should calculate billingAmount correctly', async () => {
             const order = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Test Farm',
                 birds: 1000,
@@ -322,7 +322,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
 
         it('should calculate difference correctly', async () => {
             const order = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Test Farm',
                 birds: 1000,
@@ -336,7 +336,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
 
         it('should calculate sinkagePercent correctly', async () => {
             const order = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Test Farm',
                 birds: 1000,
@@ -351,7 +351,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
 
         it('should calculate sinkageAmount correctly', async () => {
             const order = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Test Farm',
                 birds: 1000,
@@ -368,7 +368,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
 
         it('should return null for averageBirdWeight when birds is 0', async () => {
             const order = PoultryOrder.build({
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Test Farm',
                 birds: 0,
@@ -382,7 +382,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
 
         it('should return null for sinkagePercent when deliveredWeight is missing', async () => {
             const order = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Test Farm',
                 birds: 1000,
@@ -398,7 +398,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
     describe('Read Operations - Positive Case', () => {
         it('should find poultry order by primary key', async () => {
             const created = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Test Farm',
                 birds: 1000,
@@ -425,7 +425,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
     describe('Update Operation - Positive Case', () => {
         it('should update poultry order fields', async () => {
             const order = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Original Farm',
                 birds: 1000,
@@ -450,8 +450,8 @@ describe('PoultryOrder Model - Unit Tests', () => {
 
     describe('Update Operation - Negative Case', () => {
         it('should reject update with duplicate poultryOrderCode', async () => {
-            const code1 = `PO_${Date.now()}`;
-            const code2 = `PO_${Date.now() + 1}`;
+            const code1 = `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
+            const code2 = `PO_${Date.now() + Math.random().toString(36).substring(2, 7) + 1}`;
 
             const order1 = await PoultryOrder.create({
                 poultryOrderCode: code1,
@@ -480,7 +480,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
     describe('Delete Operation - Positive Case', () => {
         it('should delete poultry order successfully', async () => {
             const order = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Delete Me Farm',
                 birds: 1000,
@@ -500,7 +500,7 @@ describe('PoultryOrder Model - Unit Tests', () => {
     describe('Delete Operation - Negative Case', () => {
         it('should not find order after deletion', async () => {
             const order = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Temporary Farm',
                 birds: 1000,

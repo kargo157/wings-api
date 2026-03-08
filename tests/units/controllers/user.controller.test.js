@@ -9,7 +9,7 @@ const { User } = require("../../../models");
 const {
   createTestUser,
   createTestUsers,
-  validUserData,
+  getValidUserData,
 } = require("../../testUtils");
 
 describe("User Controller - Unit Tests", () => {
@@ -83,7 +83,7 @@ describe("User Controller - Unit Tests", () => {
     });
 
     it("should enforce unique username", async () => {
-      const username = `unique_${Date.now()}`;
+      const username = `unique_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
       await createTestUser({ username });
 
       try {
@@ -95,7 +95,7 @@ describe("User Controller - Unit Tests", () => {
     });
 
     it("should enforce unique email", async () => {
-      const email = `unique_${Date.now()}@example.com`;
+      const email = `unique_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`;
       await createTestUser({ email });
 
       try {
@@ -119,10 +119,10 @@ describe("User Controller - Unit Tests", () => {
 
     it("should set default role to 'user'", async () => {
       const user = await User.create({
-        username: `user_${Date.now()}`,
+        username: `user_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         firstName: "John",
         lastName: "Doe",
-        email: `test_${Date.now()}@example.com`,
+        email: `test_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
         phone: "9876543210",
       });
 
@@ -131,10 +131,10 @@ describe("User Controller - Unit Tests", () => {
 
     it("should set default status to 'Active'", async () => {
       const user = await User.create({
-        username: `user_${Date.now()}`,
+        username: `user_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         firstName: "John",
         lastName: "Doe",
-        email: `test_${Date.now()}@example.com`,
+        email: `test_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
         phone: "9876543210",
       });
 

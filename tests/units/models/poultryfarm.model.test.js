@@ -29,7 +29,7 @@ describe('PoultryFarm Model', () => {
     });
 
     it('should enforce unique code constraint [POSITIVE]', async () => {
-      const code = `FARM_${Date.now()}`;
+      const code = `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
       await PoultryFarm.create({
         code,
         name: 'Farm One',
@@ -49,7 +49,7 @@ describe('PoultryFarm Model', () => {
     it('should require name field [POSITIVE]', async () => {
       try {
         await PoultryFarm.create({
-          code: `FARM_${Date.now()}`,
+          code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         });
         expect(true).toBe(false);
       } catch (error) {
@@ -59,7 +59,7 @@ describe('PoultryFarm Model', () => {
 
     it('should allow null for optional fields [POSITIVE]', async () => {
       const farm = await PoultryFarm.create({
-        code: `FARM_${Date.now()}`,
+        code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Farm Without Details',
       });
 
@@ -71,7 +71,7 @@ describe('PoultryFarm Model', () => {
 
     it('should set default status to Active [POSITIVE]', async () => {
       const farm = await PoultryFarm.create({
-        code: `FARM_${Date.now()}`,
+        code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'New Farm',
       });
 
@@ -80,7 +80,7 @@ describe('PoultryFarm Model', () => {
 
     it('should handle status case-insensitively [POSITIVE]', async () => {
       const farm = await PoultryFarm.create({
-        code: `FARM_${Date.now()}`,
+        code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Case Farm',
         status: 'inactive',
       });
@@ -91,7 +91,7 @@ describe('PoultryFarm Model', () => {
     it('should reject invalid status value [NEGATIVE]', async () => {
       try {
         await PoultryFarm.create({
-          code: `FARM_${Date.now()}`,
+          code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           name: 'Farm',
           status: 'Invalid',
         });
@@ -105,7 +105,7 @@ describe('PoultryFarm Model', () => {
   describe('CRUD Operations', () => {
     it('should create farm with all fields [POSITIVE]', async () => {
       const farmData = {
-        code: `FARM_${Date.now()}_create`,
+        code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}_create`,
         name: 'Complete Farm',
         location: 'Rural Area',
         owner: 'Farm Owner',
@@ -129,7 +129,7 @@ describe('PoultryFarm Model', () => {
 
     it('should retrieve farm by ID [POSITIVE]', async () => {
       const farm = await PoultryFarm.create({
-        code: `FARM_${Date.now()}_retrieve`,
+        code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}_retrieve`,
         name: 'Retrieve Farm',
         location: 'Test Location',
       });
@@ -142,7 +142,7 @@ describe('PoultryFarm Model', () => {
     });
 
     it('should retrieve farm by code [POSITIVE]', async () => {
-      const code = `FARM_${Date.now()}_find`;
+      const code = `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}_find`;
       const farm = await PoultryFarm.create({
         code,
         name: 'Find Farm',
@@ -157,7 +157,7 @@ describe('PoultryFarm Model', () => {
 
     it('should update farm successfully [POSITIVE]', async () => {
       const farm = await PoultryFarm.create({
-        code: `FARM_${Date.now()}_update`,
+        code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}_update`,
         name: 'Original Name',
         location: 'Original Location',
         status: 'Active',
@@ -175,14 +175,14 @@ describe('PoultryFarm Model', () => {
     });
 
     it('should not allow updating code [NEGATIVE]', async () => {
-      const originalCode = `FARM_${Date.now()}_code`;
+      const originalCode = `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}_code`;
       const farm = await PoultryFarm.create({
         code: originalCode,
         name: 'Code Farm',
       });
 
       // Attempting to update should either fail or be prevented
-      const newCode = `FARM_${Date.now()}_newcode`;
+      const newCode = `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}_newcode`;
       await farm.update({ code: newCode });
 
       const updated = await PoultryFarm.findByPk(farm.id);
@@ -192,7 +192,7 @@ describe('PoultryFarm Model', () => {
 
     it('should soft delete farm [POSITIVE]', async () => {
       const farm = await PoultryFarm.create({
-        code: `FARM_${Date.now()}_delete`,
+        code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}_delete`,
         name: 'Delete Farm',
       });
 

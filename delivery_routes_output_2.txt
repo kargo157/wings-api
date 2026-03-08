@@ -1,0 +1,37 @@
+FAIL tests/integration/api/deliveryRoutes.api.test.js (6.264 s)
+  Delivery Routes API - Integration Tests
+    GET /api/delivery-routes - List all routes
+      √ should return all delivery routes grouped by poultry order [POSITIVE] (313 ms)
+    GET /api/delivery-routes/available-orders - Available Shops
+      √ should return shop orders not assigned to any route [POSITIVE] (51 ms)
+    POST /api/delivery-routes/assign - Routing assignment
+      × should assign shop orders to a poultry order route [POSITIVE] (66 ms)
+      √ should fail if poultry order code is missing [NEGATIVE] (33 ms)
+    GET /api/delivery-routes/:id - Route manifest
+      √ should return full route details with assigned orders [POSITIVE] (41 ms)
+      √ should return 404 for missing route [NEGATIVE] (42 ms)
+    DELETE /api/delivery-routes/order/:orderId - Unassign order
+      √ should remove a shop order from a route [POSITIVE] (36 ms)
+
+  ● Delivery Routes API - Integration Tests › POST /api/delivery-routes/assign - Routing assignment › should assign shop orders to a poultry order route [POSITIVE]
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 200
+    Received: 400
+
+    [0m [90m 85 |[39m                 })[33m;[39m
+     [90m 86 |[39m
+    [31m[1m>[22m[39m[90m 87 |[39m             expect(response[33m.[39mstatus)[33m.[39mtoBe([35m200[39m)[33m;[39m
+     [90m    |[39m                                     [31m[1m^[22m[39m
+     [90m 88 |[39m             expect(response[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+     [90m 89 |[39m
+     [90m 90 |[39m             [90m// Verify ShopOrder was updated[39m[0m
+
+      at Object.toBe (tests/integration/api/deliveryRoutes.api.test.js:87:37)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 6 passed, 7 total
+Snapshots:   0 total
+Time:        6.386 s
+Ran all test suites matching tests/integration/api/deliveryRoutes.api.test.js.

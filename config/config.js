@@ -1,4 +1,6 @@
-require('dotenv').config();
+const path = require('path');
+const envPath = process.env.NODE_ENV === 'test' ? '.env.test' : '.env';
+require('dotenv').config({ path: path.resolve(process.cwd(), envPath) });
 
 module.exports = {
     development: {

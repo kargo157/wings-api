@@ -13,7 +13,7 @@ describe('ShopOrder Controller - Unit Tests', () => {
   describe('ShopOrder CRUD Operations [POSITIVE Cases]', () => {
     it('should handle order creation successfully', async () => {
       const data = {
-        orderCode: `ORDER_${Date.now()}`,
+        orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         shopName: 'Main Market',
         shopCode: 'SHOP_MAIN',
         status: 'Ordered',
@@ -30,9 +30,9 @@ describe('ShopOrder Controller - Unit Tests', () => {
       const createResponse = await request(app)
         .post(apiPath)
         .send({
-          orderCode: `ORD_GET_${Date.now()}`,
+          orderCode: `ORD_GET_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           shopName: 'Get Shop',
-          shopCode: `SHOP_GET_${Date.now()}`,
+          shopCode: `SHOP_GET_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         });
 
       const orderId = createResponse.body.data.orderID;
@@ -48,9 +48,9 @@ describe('ShopOrder Controller - Unit Tests', () => {
       const createResponse = await request(app)
         .post(apiPath)
         .send({
-          orderCode: `ORD_UPD_${Date.now()}`,
+          orderCode: `ORD_UPD_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           shopName: 'Update Shop',
-          shopCode: `SHOP_UPD_${Date.now()}`,
+          shopCode: `SHOP_UPD_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         });
 
       const orderId = createResponse.body.data.orderID;
@@ -65,7 +65,7 @@ describe('ShopOrder Controller - Unit Tests', () => {
 
     it('should delete order successfully', async () => {
       const order = await ShopOrder.create({
-        orderCode: `ORDER_${Date.now()}`,
+        orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         shopName: 'Delete Shop',
         shopCode: 'SHOP_DEL',
       });
@@ -91,8 +91,8 @@ describe('ShopOrder Controller - Unit Tests', () => {
       const response = await request(app)
         .post(apiPath)
         .send({
-          orderCode: `ORDER_${Date.now()}`,
-          shopCode: `SHOP_${Date.now()}`,
+          orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
+          shopCode: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         });
 
       expect(response.status).toBe(400);
@@ -103,7 +103,7 @@ describe('ShopOrder Controller - Unit Tests', () => {
       const response = await request(app)
         .post(apiPath)
         .send({
-          orderCode: `ORDER_${Date.now()}`,
+          orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           shopName: 'Shop',
         });
 

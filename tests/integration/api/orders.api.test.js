@@ -14,7 +14,7 @@ describe('ShopOrder API - Integration Tests', () => {
     it('should create order with valid data [POSITIVE]', async () => {
       const data = {
         shopName: 'Main Market',
-        shopCode: `SHOP_${Date.now()}`,
+        shopCode: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         status: 'Ordered',
         orderDetails: JSON.stringify([{ henTypeId: 1, quantity: 100 }]),
       };
@@ -29,7 +29,7 @@ describe('ShopOrder API - Integration Tests', () => {
     });
 
     it('should generate orderCode from shopCode [POSITIVE]', async () => {
-      const shopCode = `SHOP_AUTO_${Date.now()}`;
+      const shopCode = `SHOP_AUTO_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
       const response = await request(app).post(apiPath).send({
         shopName: 'Shop Name',
         shopCode,
@@ -47,7 +47,7 @@ describe('ShopOrder API - Integration Tests', () => {
       const response = await request(app)
         .post(apiPath)
         .send({
-          shopCode: `SHOP_${Date.now()}`,
+          shopCode: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         });
 
       expect(response.status).toBe(400);
@@ -64,7 +64,7 @@ describe('ShopOrder API - Integration Tests', () => {
     });
 
     it('should generate sequential orderCodes for same shopCode [POSITIVE]', async () => {
-      const shopCode = `SHOP_SEQ_${Date.now()}`;
+      const shopCode = `SHOP_SEQ_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
 
       const response1 = await request(app).post(apiPath).send({
         shopName: 'Shop 1',
@@ -87,7 +87,7 @@ describe('ShopOrder API - Integration Tests', () => {
     it('should set status to Ordered by default [POSITIVE]', async () => {
       const data = {
         shopName: 'Default Shop',
-        shopCode: `SHOP_DEFAULT_${Date.now()}`,
+        shopCode: `SHOP_DEFAULT_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
       };
 
       const response = await request(app).post(apiPath).send(data);
@@ -113,7 +113,7 @@ describe('ShopOrder API - Integration Tests', () => {
         .post(apiPath)
         .send({
           shopName: 'Complete Shop',
-          shopCode: `SHOP_COMPLETE_${Date.now()}`,
+          shopCode: `SHOP_COMPLETE_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         });
 
       const response = await request(app).get(apiPath);
@@ -134,7 +134,7 @@ describe('ShopOrder API - Integration Tests', () => {
         .post(apiPath)
         .send({
           shopName: 'Get Shop',
-          shopCode: `SHOP_GET_${Date.now()}`,
+          shopCode: `SHOP_GET_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         });
 
       const orderId = createResponse.body.data.orderID;
@@ -164,7 +164,7 @@ describe('ShopOrder API - Integration Tests', () => {
         .post(apiPath)
         .send({
           shopName: 'Update Shop',
-          shopCode: `SHOP_UPD_${Date.now()}`,
+          shopCode: `SHOP_UPD_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           status: 'Ordered',
         });
 
@@ -196,7 +196,7 @@ describe('ShopOrder API - Integration Tests', () => {
         .post(apiPath)
         .send({
           shopName: 'Transit Shop',
-          shopCode: `SHOP_TRANS_${Date.now()}`,
+          shopCode: `SHOP_TRANS_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           status: 'Ordered',
         });
 
@@ -230,7 +230,7 @@ describe('ShopOrder API - Integration Tests', () => {
         .post(apiPath)
         .send({
           shopName: 'Delete Shop',
-          shopCode: `SHOP_DEL_${Date.now()}`,
+          shopCode: `SHOP_DEL_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         });
 
       const orderId = createResponse.body.data.orderID;

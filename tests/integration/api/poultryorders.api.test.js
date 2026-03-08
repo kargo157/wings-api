@@ -16,23 +16,23 @@ describe('PoultryOrder API - Integration Tests', () => {
 
     beforeEach(async () => {
         testPoultryFarm = await PoultryFarm.create({
-            code: `FARM_${Date.now()}`,
+            code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
             name: 'Test Poultry Farm',
             location: 'Test Location',
         });
 
         testVehicle = await Vehicle.create({
-            registrationNumber: `TN01AB${Date.now().toString().slice(-4)}`,
+            registrationNumber: `TN01AB${Date.now() + Math.random().toString(36).substring(2, 7).toString().slice(-4)}`,
             vehicleType: 'truck',
             model: 'Test Model',
         });
 
         const { User } = require('../../../models');
         testDriver = await User.create({
-            username: `driver_${Date.now()}`,
+            username: `driver_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
             firstName: 'Test',
             lastName: 'Driver',
-            email: `driver_${Date.now()}@example.com`,
+            email: `driver_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
             phone: '9876543210',
             role: 'driver'
         });
@@ -42,7 +42,7 @@ describe('PoultryOrder API - Integration Tests', () => {
     describe('POST /api/poultry-orders - Create PoultryOrder', () => {
         it('should create poultry order with valid data [POSITIVE]', async () => {
             const data = {
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Green Valley Farm',
                 vehicleId: testVehicle.id,
@@ -86,7 +86,7 @@ describe('PoultryOrder API - Integration Tests', () => {
 
         it('should create order with calculated virtual fields [POSITIVE]', async () => {
             const data = {
-                poultryOrderCode: `PO_${Date.now()}`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Test Farm',
                 vehicleId: testVehicle.id,
@@ -118,7 +118,7 @@ describe('PoultryOrder API - Integration Tests', () => {
             const response = await request(app)
                 .post(apiPath)
                 .send({
-                    poultryOrderCode: `PO_${Date.now()}`,
+                    poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                     poultryFarmName: 'Test Farm',
                     birds: 1000,
                     totalWeight: 2500.00,
@@ -134,7 +134,7 @@ describe('PoultryOrder API - Integration Tests', () => {
             const response = await request(app)
                 .post(apiPath)
                 .send({
-                    poultryOrderCode: `PO_${Date.now()}`,
+                    poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                     poultryFarmId: testPoultryFarm.id,
                     poultryFarmName: 'Test Farm',
                     totalWeight: 2500.00,
@@ -150,7 +150,7 @@ describe('PoultryOrder API - Integration Tests', () => {
             const response = await request(app)
                 .post(apiPath)
                 .send({
-                    poultryOrderCode: `PO_${Date.now()}`,
+                    poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                     poultryFarmId: testPoultryFarm.id,
                     poultryFarmName: 'Test Farm',
                     birds: 0,
@@ -173,7 +173,7 @@ describe('PoultryOrder API - Integration Tests', () => {
     describe('GET /api/poultry-orders - Get All PoultryOrders', () => {
         it('should return all poultry orders [POSITIVE]', async () => {
             await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}_1`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}_1`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Farm One',
                 birds: 1000,
@@ -192,7 +192,7 @@ describe('PoultryOrder API - Integration Tests', () => {
 
         it('should include calculated fields in listing [POSITIVE]', async () => {
             const created = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}_full`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}_full`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Complete Farm',
                 birds: 1000,
@@ -215,7 +215,7 @@ describe('PoultryOrder API - Integration Tests', () => {
     describe('GET /api/poultry-orders/:id - Get PoultryOrder by ID', () => {
         it('should return poultry order by valid ID [POSITIVE]', async () => {
             const created = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}_get`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}_get`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Get Farm',
                 birds: 1000,
@@ -234,7 +234,7 @@ describe('PoultryOrder API - Integration Tests', () => {
 
         it('should include all virtual fields in detail view [POSITIVE]', async () => {
             const created = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}_detail`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}_detail`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Detail Farm',
                 birds: 1000,
@@ -265,7 +265,7 @@ describe('PoultryOrder API - Integration Tests', () => {
     describe('PUT /api/poultry-orders/:id - Update PoultryOrder', () => {
         it('should update poultry order with valid data [POSITIVE]', async () => {
             const order = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}_upd`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}_upd`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Original Farm',
                 birds: 1000,
@@ -289,7 +289,7 @@ describe('PoultryOrder API - Integration Tests', () => {
 
         it('should recalculate virtual fields after update [POSITIVE]', async () => {
             const order = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}_calc`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}_calc`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Calc Farm',
                 birds: 1000,
@@ -319,8 +319,8 @@ describe('PoultryOrder API - Integration Tests', () => {
         });
 
         it('should reject duplicate poultryOrderCode on update [NEGATIVE]', async () => {
-            const code1 = `PO_${Date.now()}`;
-            const code2 = `PO_${Date.now() + 1}`;
+            const code1 = `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
+            const code2 = `PO_${Date.now() + Math.random().toString(36).substring(2, 7) + 1}`;
 
             const order1 = await PoultryOrder.create({
                 poultryOrderCode: code1,
@@ -353,7 +353,7 @@ describe('PoultryOrder API - Integration Tests', () => {
     describe('DELETE /api/poultry-orders/:id - Delete PoultryOrder', () => {
         it('should delete poultry order successfully [POSITIVE]', async () => {
             const order = await PoultryOrder.create({
-                poultryOrderCode: `PO_${Date.now()}_del`,
+                poultryOrderCode: `PO_${Date.now() + Math.random().toString(36).substring(2, 7)}_del`,
                 poultryFarmId: testPoultryFarm.id,
                 poultryFarmName: 'Delete Me Farm',
                 birds: 1000,

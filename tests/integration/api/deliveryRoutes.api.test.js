@@ -18,21 +18,21 @@ describe('Delivery Routes API - Integration Tests', () => {
             // Setup a test vehicle
             const { Vehicle } = require('../../../models');
             const testVehicle = await Vehicle.create({
-                registrationNumber: `TN-${Date.now().toString().slice(-4)}`,
+                registrationNumber: `TN-${Date.now() + Math.random().toString(36).substring(2, 7).toString().slice(-4)}`,
                 vehicleType: 'truck',
                 model: 'Route Test Truck'
             });
 
             // Setup a test farm
             testFarm = await PoultryFarm.create({
-                code: `TF-${Date.now()}`,
+                code: `TF-${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 name: 'Test Farm Route',
                 status: 'Active'
             });
 
             // Setup a test poultry order
             testPoultryOrder = await PoultryOrder.create({
-                poultryOrderCode: `PR-${Date.now()}`,
+                poultryOrderCode: `PR-${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 poultryFarmId: testFarm.id,
                 poultryFarmName: testFarm.name,
                 vehicleId: testVehicle.id,
@@ -45,9 +45,9 @@ describe('Delivery Routes API - Integration Tests', () => {
 
             // Setup a test shop order (Available)
             testShopOrder = await ShopOrder.create({
-                orderCode: `OC-${Date.now()}`,
+                orderCode: `OC-${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 shopName: 'Test Shop Route',
-                shopCode: `TSR-${Date.now()}`,
+                shopCode: `TSR-${Date.now() + Math.random().toString(36).substring(2, 7)}`,
                 orderDate: new Date(),
                 status: 'Ordered'
             });

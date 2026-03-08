@@ -15,24 +15,24 @@ describe('Delivery Controller - Unit Tests', () => {
 
   beforeEach(async () => {
     testVehicle = await Vehicle.create({
-      registrationNumber: `VH_${Date.now()}`,
+      registrationNumber: `VH_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
       vehicleType: 'truck',
       henCapacity: 1000,
       status: 'Active',
     });
 
     testUser = await User.create({
-      username: `driver_${Date.now()}`,
+      username: `driver_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
       firstName: 'Test',
       lastName: 'Driver',
-      email: `test_${Date.now()}@test.com`,
+      email: `test_${Date.now() + Math.random().toString(36).substring(2, 7)}@test.com`,
       phone: '9876543210',
       password: 'password123',
       role: 'driver',
     });
 
     testOrder = await ShopOrder.create({
-      orderCode: `ORDER_${Date.now()}`,
+      orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
       shopName: 'Test Shop',
       shopCode: 'SHOP001',
     });

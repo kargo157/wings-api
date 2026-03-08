@@ -81,13 +81,13 @@ describe("User Model - Unit Tests", () => {
 
   describe("Model Constraints", () => {
     it("should enforce username uniqueness", async () => {
-      const username = `unique_${Date.now()}`;
+      const username = `unique_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
 
       await User.create({
         username,
         firstName: "John",
         lastName: "Doe",
-        email: `john_${Date.now()}@example.com`,
+        email: `john_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
         phone: "9876543210",
       });
 
@@ -96,17 +96,17 @@ describe("User Model - Unit Tests", () => {
           username,
           firstName: "Jane",
           lastName: "Smith",
-          email: `jane_${Date.now()}@example.com`,
+          email: `jane_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
           phone: "1234567890",
         }),
       ).rejects.toThrow();
     });
 
     it("should enforce email uniqueness", async () => {
-      const email = `unique_${Date.now()}@example.com`;
+      const email = `unique_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`;
 
       await User.create({
-        username: `user1_${Date.now()}`,
+        username: `user1_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         firstName: "John",
         lastName: "Doe",
         email,
@@ -115,7 +115,7 @@ describe("User Model - Unit Tests", () => {
 
       await expect(
         User.create({
-          username: `user2_${Date.now()}`,
+          username: `user2_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           firstName: "Jane",
           lastName: "Smith",
           email,
@@ -128,10 +128,10 @@ describe("User Model - Unit Tests", () => {
   describe("Create Operation", () => {
     it("should create user with all fields", async () => {
       const userData = {
-        username: `testuser_${Date.now()}`,
+        username: `testuser_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         firstName: "John",
         lastName: "Doe",
-        email: `john_${Date.now()}@example.com`,
+        email: `john_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
         phone: "9876543210",
         role: "admin",
         status: "Active",
@@ -151,10 +151,10 @@ describe("User Model - Unit Tests", () => {
 
     it("should use default values for role and status", async () => {
       const user = await User.create({
-        username: `testuser_${Date.now()}`,
+        username: `testuser_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         firstName: "John",
         lastName: "Doe",
-        email: `john_${Date.now()}@example.com`,
+        email: `john_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
         phone: "9876543210",
       });
 
@@ -165,10 +165,10 @@ describe("User Model - Unit Tests", () => {
     it("should reject user without phone", async () => {
       await expect(
         User.create({
-          username: `testuser_${Date.now()}`,
+          username: `testuser_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           firstName: "John",
           lastName: "Doe",
-          email: `john_${Date.now()}@example.com`,
+          email: `john_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
         }),
       ).rejects.toThrow();
     });
@@ -177,10 +177,10 @@ describe("User Model - Unit Tests", () => {
   describe("Read Operations", () => {
     it("should find user by primary key", async () => {
       const created = await User.create({
-        username: `testuser_${Date.now()}`,
+        username: `testuser_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         firstName: "John",
         lastName: "Doe",
-        email: `john_${Date.now()}@example.com`,
+        email: `john_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
         phone: "9876543210",
       });
 
@@ -197,10 +197,10 @@ describe("User Model - Unit Tests", () => {
 
     it("should find all non-deleted users", async () => {
       await User.create({
-        username: `user1_${Date.now()}`,
+        username: `user1_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         firstName: "John",
         lastName: "Doe",
-        email: `john_${Date.now()}@example.com`,
+        email: `john_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
         phone: "9876543210",
       });
 
@@ -212,10 +212,10 @@ describe("User Model - Unit Tests", () => {
   describe("Update Operation", () => {
     it("should update user fields", async () => {
       const user = await User.create({
-        username: `testuser_${Date.now()}`,
+        username: `testuser_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         firstName: "John",
         lastName: "Doe",
-        email: `john_${Date.now()}@example.com`,
+        email: `john_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
         phone: "9876543210",
       });
 
@@ -232,10 +232,10 @@ describe("User Model - Unit Tests", () => {
   describe("Delete Operation (Soft Delete)", () => {
     it("should soft delete user", async () => {
       const user = await User.create({
-        username: `testuser_${Date.now()}`,
+        username: `testuser_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         firstName: "John",
         lastName: "Doe",
-        email: `john_${Date.now()}@example.com`,
+        email: `john_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
         phone: "9876543210",
       });
 
@@ -254,10 +254,10 @@ describe("User Model - Unit Tests", () => {
 
     it("should exclude soft-deleted users from findAll by default", async () => {
       const user = await User.create({
-        username: `testuser_${Date.now()}`,
+        username: `testuser_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         firstName: "John",
         lastName: "Doe",
-        email: `john_${Date.now()}@example.com`,
+        email: `john_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
         phone: "9876543210",
       });
 
@@ -270,10 +270,10 @@ describe("User Model - Unit Tests", () => {
 
     it("should include soft-deleted users with paranoid: false", async () => {
       const user = await User.create({
-        username: `testuser_${Date.now()}`,
+        username: `testuser_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         firstName: "John",
         lastName: "Doe",
-        email: `john_${Date.now()}@example.com`,
+        email: `john_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
         phone: "9876543210",
       });
 
@@ -288,10 +288,10 @@ describe("User Model - Unit Tests", () => {
   describe("Timestamps", () => {
     it("should have createdAt and updatedAt timestamps", async () => {
       const user = await User.create({
-        username: `testuser_${Date.now()}`,
+        username: `testuser_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         firstName: "John",
         lastName: "Doe",
-        email: `john_${Date.now()}@example.com`,
+        email: `john_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
         phone: "9876543210",
       });
 
@@ -303,10 +303,10 @@ describe("User Model - Unit Tests", () => {
 
     it("should set deletedAt timestamp on soft delete", async () => {
       const user = await User.create({
-        username: `testuser_${Date.now()}`,
+        username: `testuser_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         firstName: "John",
         lastName: "Doe",
-        email: `john_${Date.now()}@example.com`,
+        email: `john_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
         phone: "9876543210",
       });
 
@@ -329,7 +329,7 @@ describe("User Model - Unit Tests", () => {
         User.create({
           firstName: "John",
           lastName: "Doe",
-          email: `john_${Date.now()}@example.com`,
+          email: `john_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
         }),
       ).rejects.toThrow();
     });
@@ -337,7 +337,7 @@ describe("User Model - Unit Tests", () => {
     it("should reject user without email", async () => {
       await expect(
         User.create({
-          username: `testuser_${Date.now()}`,
+          username: `testuser_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           firstName: "John",
           lastName: "Doe",
         }),
@@ -347,7 +347,7 @@ describe("User Model - Unit Tests", () => {
     it("should reject invalid email format", async () => {
       await expect(
         User.create({
-          username: `testuser_${Date.now()}`,
+          username: `testuser_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           firstName: "John",
           lastName: "Doe",
           email: "invalid-email-format",

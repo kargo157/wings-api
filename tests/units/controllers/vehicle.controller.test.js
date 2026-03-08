@@ -13,7 +13,7 @@ describe('Vehicle Controller - Unit Tests', () => {
   describe('Vehicle CRUD Operations [POSITIVE Cases]', () => {
     it('should handle vehicle creation successfully', async () => {
       const data = {
-        registrationNumber: `VH_${Date.now()}`,
+        registrationNumber: `VH_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         vehicleType: 'truck',
         henCapacity: 1000,
         status: 'Active',
@@ -27,7 +27,7 @@ describe('Vehicle Controller - Unit Tests', () => {
 
     it('should retrieve vehicle successfully', async () => {
       const vehicle = await Vehicle.create({
-        registrationNumber: `VH_${Date.now()}`,
+        registrationNumber: `VH_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         vehicleType: 'van',
         henCapacity: 500,
       });
@@ -41,7 +41,7 @@ describe('Vehicle Controller - Unit Tests', () => {
 
     it('should update vehicle successfully', async () => {
       const vehicle = await Vehicle.create({
-        registrationNumber: `VH_${Date.now()}`,
+        registrationNumber: `VH_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         vehicleType: 'truck',
         henCapacity: 800,
         status: 'Active',
@@ -57,7 +57,7 @@ describe('Vehicle Controller - Unit Tests', () => {
 
     it('should delete vehicle successfully', async () => {
       const vehicle = await Vehicle.create({
-        registrationNumber: `VH_${Date.now()}`,
+        registrationNumber: `VH_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         vehicleType: 'truck',
         henCapacity: 600,
       });

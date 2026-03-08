@@ -4,16 +4,22 @@
  */
 
 const { User } = require("../models");
+const crypto = require("crypto");
+
+/**
+ * Generate a unique ID for testing
+ */
+const generateUniqueId = () => crypto.randomBytes(4).toString("hex") + Date.now();
 
 /**
  * Create a test user
  */
 const createTestUser = async (userData = {}) => {
   const defaultData = {
-    username: `testuser_${Date.now()}`,
+    username: `user_${generateUniqueId()}`,
     firstName: "Test",
     lastName: "User",
-    email: `test_${Date.now()}@example.com`,
+    email: `test_${generateUniqueId()}@example.com`,
     phone: "1234567890",
     role: "user",
     status: "Active",
@@ -29,10 +35,10 @@ const createTestUsers = async (count = 3, userData = {}) => {
   const users = [];
   for (let i = 0; i < count; i++) {
     const user = await createTestUser({
-      username: `testuser_${Date.now()}_${i}`,
+      username: `user_${generateUniqueId()}_${i}`,
       firstName: `FirstName${i}`,
       lastName: `LastName${i}`,
-      email: `test_${Date.now()}_${i}@example.com`,
+      email: `test_${generateUniqueId()}_${i}@example.com`,
       ...userData,
     });
     users.push(user);
@@ -58,28 +64,28 @@ const createMockReqRes = (reqBody = {}, reqParams = {}) => {
 };
 
 /**
- * Valid user data for testing
+ * Generate valid user data for testing
  */
-const validUserData = {
-  username: `testuser_${Date.now()}`,
+const getValidUserData = () => ({
+  username: `user_${generateUniqueId()}`,
   firstName: "John",
   lastName: "Doe",
-  email: `john_${Date.now()}@example.com`,
+  email: `john_${generateUniqueId()}@example.com`,
   phone: "9876543210",
   role: "driver",
   status: "Active",
-};
+});
 
 /**
- * Invalid user data for testing
+ * Generate invalid user data for testing
  */
-const invalidUserData = {
+const getInvalidUserData = () => ({
   username: "", // Missing required field
   firstName: "",
   lastName: "Doe",
   email: "invalid-email", // Invalid email format
   phone: "9876543210",
-};
+});
 
 /**
  * Verify response structure
@@ -104,8 +110,8 @@ module.exports = {
   createTestUser,
   createTestUsers,
   createMockReqRes,
-  validUserData,
-  invalidUserData,
+  getValidUserData,
+  getInvalidUserData,
   verifySuccessResponse,
   verifyErrorResponse,
 };

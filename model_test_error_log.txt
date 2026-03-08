@@ -1,0 +1,2906 @@
+
+> wings-api@1.0.0 test:models
+> jest tests/units/models --detectOpenHandles --forceExit --no-cache --colors=false --verbose
+
+  console.log
+    Ensuring test database exists...
+
+      at Object.log (tests/setup.js:18:13)
+
+Test database wings_test already exists.
+  console.log
+    Running migrations and seeds on test database...
+
+      at Object.log (tests/setup.js:25:13)
+
+
+[4mSequelize CLI [Node: 22.13.1, CLI: 6.6.5, ORM: 6.37.7][24m
+
+Loaded configuration file "config\config.js".
+Using environment "test".
+
+[31mERROR:[39m database "wings_local_test" does not exist
+
+  console.error
+    Database setup error: Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m
+     [90m 31 |[39m   } [36mcatch[39m (error) {
+    [31m[1m>[22m[39m[90m 32 |[39m     console[33m.[39merror([32m'Database setup error:'[39m[33m,[39m error[33m.[39mmessage)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 33 |[39m     [36mthrow[39m error[33m;[39m
+     [90m 34 |[39m   }
+     [90m 35 |[39m })[33m;[39m[0m
+
+      at Object.error (tests/setup.js:32:13)
+
+FAIL tests/units/models/poultryorder.model.test.js
+  PoultryOrder Model - Unit Tests
+    Model Configuration
+      × should have correct table name (2 ms)
+      × should have timestamps enabled (1 ms)
+    Field Validations
+      × poultryOrderCode should be required and unique (1 ms)
+      × date should be required with default NOW (1 ms)
+      × poultryFarmId should be required (1 ms)
+      × poultryFarmName should be required (1 ms)
+      × vehicleId should be optional (1 ms)
+      × registrationNumber should be optional (1 ms)
+      × birds should be required with min value 1 (1 ms)
+      × totalWeight should be required with min value 0.01 (1 ms)
+      × deliveredWeight should be optional with min value 0 (1 ms)
+      × tentativePrice should be required with min value 0 (1 ms)
+      × billingPrice should be required with min value 0 (1 ms)
+    Virtual Fields
+      × averageBirdWeight should be a virtual field (1 ms)
+      × tentativeAmount should be a virtual field (1 ms)
+      × sinkagePercent should be a virtual field
+      × sinkageAmount should be a virtual field (1 ms)
+      × billingAmount should be a virtual field (1 ms)
+      × difference should be a virtual field
+    Create Operation - Positive Case
+      × should create poultry order with required fields
+      × should create poultry order with optional vehicleId
+    Create Operation - Negative Cases
+      × should reject order without poultryOrderCode (1 ms)
+      × should reject order without poultryFarmId (1 ms)
+      × should reject order without birds
+      × should reject order with birds less than 1
+      × should reject order without totalWeight (1 ms)
+      × should reject duplicate poultryOrderCode (1 ms)
+      × should reject empty poultryOrderCode
+    Virtual Field Calculations
+      × should calculate averageBirdWeight correctly (1 ms)
+      × should calculate tentativeAmount correctly
+      × should calculate billingAmount correctly
+      × should calculate difference correctly (1 ms)
+      × should calculate sinkagePercent correctly (1 ms)
+      × should calculate sinkageAmount correctly (1 ms)
+      × should return null for averageBirdWeight when birds is 0
+      × should return null for sinkagePercent when deliveredWeight is missing (1 ms)
+    Read Operations - Positive Case
+      × should find poultry order by primary key
+    Read Operations - Negative Case
+      × should return null for non-existent order (1 ms)
+    Update Operation - Positive Case
+      × should update poultry order fields (1 ms)
+    Update Operation - Negative Case
+      × should reject update with duplicate poultryOrderCode
+    Delete Operation - Positive Case
+      × should delete poultry order successfully
+    Delete Operation - Negative Case
+      × should not find order after deletion (1 ms)
+
+  ● PoultryOrder Model - Unit Tests › Model Configuration › should have correct table name
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Model Configuration › should have timestamps enabled
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Field Validations › poultryOrderCode should be required and unique
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Field Validations › date should be required with default NOW
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Field Validations › poultryFarmId should be required
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Field Validations › poultryFarmName should be required
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Field Validations › vehicleId should be optional
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Field Validations › registrationNumber should be optional
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Field Validations › birds should be required with min value 1
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Field Validations › totalWeight should be required with min value 0.01
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Field Validations › deliveredWeight should be optional with min value 0
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Field Validations › tentativePrice should be required with min value 0
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Field Validations › billingPrice should be required with min value 0
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Virtual Fields › averageBirdWeight should be a virtual field
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Virtual Fields › tentativeAmount should be a virtual field
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Virtual Fields › sinkagePercent should be a virtual field
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Virtual Fields › sinkageAmount should be a virtual field
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Virtual Fields › billingAmount should be a virtual field
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Virtual Fields › difference should be a virtual field
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Create Operation - Positive Case › should create poultry order with required fields
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Create Operation - Positive Case › should create poultry order with optional vehicleId
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Create Operation - Negative Cases › should reject order without poultryOrderCode
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Create Operation - Negative Cases › should reject order without poultryFarmId
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Create Operation - Negative Cases › should reject order without birds
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Create Operation - Negative Cases › should reject order with birds less than 1
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Create Operation - Negative Cases › should reject order without totalWeight
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Create Operation - Negative Cases › should reject duplicate poultryOrderCode
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Create Operation - Negative Cases › should reject empty poultryOrderCode
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Virtual Field Calculations › should calculate averageBirdWeight correctly
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Virtual Field Calculations › should calculate tentativeAmount correctly
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Virtual Field Calculations › should calculate billingAmount correctly
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Virtual Field Calculations › should calculate difference correctly
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Virtual Field Calculations › should calculate sinkagePercent correctly
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Virtual Field Calculations › should calculate sinkageAmount correctly
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Virtual Field Calculations › should return null for averageBirdWeight when birds is 0
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Virtual Field Calculations › should return null for sinkagePercent when deliveredWeight is missing
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Read Operations - Positive Case › should find poultry order by primary key
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Read Operations - Negative Case › should return null for non-existent order
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Update Operation - Positive Case › should update poultry order fields
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Update Operation - Negative Case › should reject update with duplicate poultryOrderCode
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Delete Operation - Positive Case › should delete poultry order successfully
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryOrder Model - Unit Tests › Delete Operation - Negative Case › should not find order after deletion
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  console.log
+    Ensuring test database exists...
+
+      at Object.log (tests/setup.js:18:13)
+
+Test database wings_test already exists.
+  console.log
+    Running migrations and seeds on test database...
+
+      at Object.log (tests/setup.js:25:13)
+
+
+[4mSequelize CLI [Node: 22.13.1, CLI: 6.6.5, ORM: 6.37.7][24m
+
+Loaded configuration file "config\config.js".
+Using environment "test".
+
+[31mERROR:[39m database "wings_local_test" does not exist
+
+  console.error
+    Database setup error: Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m
+     [90m 31 |[39m   } [36mcatch[39m (error) {
+    [31m[1m>[22m[39m[90m 32 |[39m     console[33m.[39merror([32m'Database setup error:'[39m[33m,[39m error[33m.[39mmessage)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 33 |[39m     [36mthrow[39m error[33m;[39m
+     [90m 34 |[39m   }
+     [90m 35 |[39m })[33m;[39m[0m
+
+      at Object.error (tests/setup.js:32:13)
+
+FAIL tests/units/models/user.model.test.js
+  User Model - Unit Tests
+    Model Configuration
+      × should have correct table name
+      × should have timestamps enabled
+      × should have paranoid mode enabled (soft deletes)
+    Field Validations
+      × id should be primary key with auto increment (1 ms)
+      × username should be required and unique
+      × firstName and lastName should be required
+      × email should be required, unique, and valid format (1 ms)
+      × phone should be required (5 ms)
+      × role should have default value 'user' with validation
+      × status should default to 'Active' with valid values (1 ms)
+    Virtual Fields
+      × fullName should combine firstName and lastName
+    Model Constraints
+      × should enforce username uniqueness
+      × should enforce email uniqueness
+    Create Operation
+      × should create user with all fields
+      × should use default values for role and status
+      × should reject user without phone
+    Read Operations
+      × should find user by primary key
+      × should return null for non-existent user
+      × should find all non-deleted users (1 ms)
+    Update Operation
+      × should update user fields
+    Delete Operation (Soft Delete)
+      × should soft delete user
+      × should exclude soft-deleted users from findAll by default
+      × should include soft-deleted users with paranoid: false
+    Timestamps
+      × should have createdAt and updatedAt timestamps (1 ms)
+      × should set deletedAt timestamp on soft delete
+    Validation Errors
+      × should reject user without username (1 ms)
+      × should reject user without email
+      × should reject invalid email format (1 ms)
+
+  ● User Model - Unit Tests › Model Configuration › should have correct table name
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Model Configuration › should have timestamps enabled
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Model Configuration › should have paranoid mode enabled (soft deletes)
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Field Validations › id should be primary key with auto increment
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Field Validations › username should be required and unique
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Field Validations › firstName and lastName should be required
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Field Validations › email should be required, unique, and valid format
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Field Validations › phone should be required
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Field Validations › role should have default value 'user' with validation
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Field Validations › status should default to 'Active' with valid values
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Virtual Fields › fullName should combine firstName and lastName
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Model Constraints › should enforce username uniqueness
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Model Constraints › should enforce email uniqueness
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Create Operation › should create user with all fields
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Create Operation › should use default values for role and status
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Create Operation › should reject user without phone
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Read Operations › should find user by primary key
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Read Operations › should return null for non-existent user
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Read Operations › should find all non-deleted users
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Update Operation › should update user fields
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Delete Operation (Soft Delete) › should soft delete user
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Delete Operation (Soft Delete) › should exclude soft-deleted users from findAll by default
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Delete Operation (Soft Delete) › should include soft-deleted users with paranoid: false
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Timestamps › should have createdAt and updatedAt timestamps
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Timestamps › should set deletedAt timestamp on soft delete
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Validation Errors › should reject user without username
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Validation Errors › should reject user without email
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● User Model - Unit Tests › Validation Errors › should reject invalid email format
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  console.log
+    Ensuring test database exists...
+
+      at Object.log (tests/setup.js:18:13)
+
+Test database wings_test already exists.
+  console.log
+    Running migrations and seeds on test database...
+
+      at Object.log (tests/setup.js:25:13)
+
+
+[4mSequelize CLI [Node: 22.13.1, CLI: 6.6.5, ORM: 6.37.7][24m
+
+Loaded configuration file "config\config.js".
+Using environment "test".
+
+[31mERROR:[39m database "wings_local_test" does not exist
+
+  console.error
+    Database setup error: Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m
+     [90m 31 |[39m   } [36mcatch[39m (error) {
+    [31m[1m>[22m[39m[90m 32 |[39m     console[33m.[39merror([32m'Database setup error:'[39m[33m,[39m error[33m.[39mmessage)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 33 |[39m     [36mthrow[39m error[33m;[39m
+     [90m 34 |[39m   }
+     [90m 35 |[39m })[33m;[39m[0m
+
+      at Object.error (tests/setup.js:32:13)
+
+FAIL tests/units/models/shoporder.model.test.js
+  ShopOrder Model
+    Model Configuration
+      × should have correct table name [POSITIVE] (1 ms)
+      × should have timestamps enabled [POSITIVE] (1 ms)
+      × should have paranoid mode enabled [POSITIVE]
+    Field Validations
+      × should require orderCode field [POSITIVE]
+      × should enforce unique orderCode constraint [POSITIVE]
+      × should require shopName field [POSITIVE]
+      × should require shopCode field [POSITIVE] (1 ms)
+      × should set default status to Ordered [POSITIVE]
+      × should handle status case-insensitively [POSITIVE] (1 ms)
+      × should reject invalid status value [NEGATIVE]
+      × should generate UUID for orderId [POSITIVE] (1 ms)
+      × should set orderDate to current date by default [POSITIVE]
+      × should store orderDetails as JSON [POSITIVE] (1 ms)
+    CRUD Operations
+      × should create order with all fields [POSITIVE]
+      × should retrieve order by ID [POSITIVE] (1 ms)
+      × should retrieve order by orderCode [POSITIVE] (1 ms)
+      × should update order successfully [POSITIVE]
+      × should handle status transitions [POSITIVE] (1 ms)
+      × should soft delete order [POSITIVE]
+      × should retrieve deleted order with paranoid false [POSITIVE]
+      × should retrieve all orders [POSITIVE]
+      × should allow optional fields to be null [POSITIVE]
+
+  ● ShopOrder Model › Model Configuration › should have correct table name [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › Model Configuration › should have timestamps enabled [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › Model Configuration › should have paranoid mode enabled [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › Field Validations › should require orderCode field [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › Field Validations › should enforce unique orderCode constraint [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › Field Validations › should require shopName field [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › Field Validations › should require shopCode field [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › Field Validations › should set default status to Ordered [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › Field Validations › should handle status case-insensitively [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › Field Validations › should reject invalid status value [NEGATIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › Field Validations › should generate UUID for orderId [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › Field Validations › should set orderDate to current date by default [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › Field Validations › should store orderDetails as JSON [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › CRUD Operations › should create order with all fields [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › CRUD Operations › should retrieve order by ID [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › CRUD Operations › should retrieve order by orderCode [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › CRUD Operations › should update order successfully [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › CRUD Operations › should handle status transitions [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › CRUD Operations › should soft delete order [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › CRUD Operations › should retrieve deleted order with paranoid false [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › CRUD Operations › should retrieve all orders [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● ShopOrder Model › CRUD Operations › should allow optional fields to be null [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  console.log
+    Ensuring test database exists...
+
+      at Object.log (tests/setup.js:18:13)
+
+Test database wings_test already exists.
+  console.log
+    Running migrations and seeds on test database...
+
+      at Object.log (tests/setup.js:25:13)
+
+
+[4mSequelize CLI [Node: 22.13.1, CLI: 6.6.5, ORM: 6.37.7][24m
+
+Loaded configuration file "config\config.js".
+Using environment "test".
+
+[31mERROR:[39m database "wings_local_test" does not exist
+
+  console.error
+    Database setup error: Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m
+     [90m 31 |[39m   } [36mcatch[39m (error) {
+    [31m[1m>[22m[39m[90m 32 |[39m     console[33m.[39merror([32m'Database setup error:'[39m[33m,[39m error[33m.[39mmessage)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 33 |[39m     [36mthrow[39m error[33m;[39m
+     [90m 34 |[39m   }
+     [90m 35 |[39m })[33m;[39m[0m
+
+      at Object.error (tests/setup.js:32:13)
+
+FAIL tests/units/models/poultryfarm.model.test.js
+  PoultryFarm Model
+    Model Configuration
+      × should have correct table name [POSITIVE] (1 ms)
+      × should have timestamps enabled [POSITIVE]
+    Field Validations
+      × should require code field [POSITIVE]
+      × should enforce unique code constraint [POSITIVE] (1 ms)
+      × should require name field [POSITIVE]
+      × should allow null for optional fields [POSITIVE] (1 ms)
+      × should set default status to Active [POSITIVE]
+      × should handle status case-insensitively [POSITIVE] (1 ms)
+      × should reject invalid status value [NEGATIVE]
+    CRUD Operations
+      × should create farm with all fields [POSITIVE]
+      × should retrieve farm by ID [POSITIVE]
+      × should retrieve farm by code [POSITIVE]
+      × should update farm successfully [POSITIVE]
+      × should not allow updating code [NEGATIVE] (1 ms)
+      × should soft delete farm [POSITIVE]
+      × should return all active farms [POSITIVE] (1 ms)
+
+  ● PoultryFarm Model › Model Configuration › should have correct table name [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryFarm Model › Model Configuration › should have timestamps enabled [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryFarm Model › Field Validations › should require code field [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryFarm Model › Field Validations › should enforce unique code constraint [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryFarm Model › Field Validations › should require name field [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryFarm Model › Field Validations › should allow null for optional fields [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryFarm Model › Field Validations › should set default status to Active [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryFarm Model › Field Validations › should handle status case-insensitively [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryFarm Model › Field Validations › should reject invalid status value [NEGATIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryFarm Model › CRUD Operations › should create farm with all fields [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryFarm Model › CRUD Operations › should retrieve farm by ID [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryFarm Model › CRUD Operations › should retrieve farm by code [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryFarm Model › CRUD Operations › should update farm successfully [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryFarm Model › CRUD Operations › should not allow updating code [NEGATIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryFarm Model › CRUD Operations › should soft delete farm [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● PoultryFarm Model › CRUD Operations › should return all active farms [POSITIVE]
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  console.log
+    Ensuring test database exists...
+
+      at Object.log (tests/setup.js:18:13)
+
+Test database wings_test already exists.
+  console.log
+    Running migrations and seeds on test database...
+
+      at Object.log (tests/setup.js:25:13)
+
+
+[4mSequelize CLI [Node: 22.13.1, CLI: 6.6.5, ORM: 6.37.7][24m
+
+Loaded configuration file "config\config.js".
+Using environment "test".
+
+[31mERROR:[39m database "wings_local_test" does not exist
+
+  console.error
+    Database setup error: Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m
+     [90m 31 |[39m   } [36mcatch[39m (error) {
+    [31m[1m>[22m[39m[90m 32 |[39m     console[33m.[39merror([32m'Database setup error:'[39m[33m,[39m error[33m.[39mmessage)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 33 |[39m     [36mthrow[39m error[33m;[39m
+     [90m 34 |[39m   }
+     [90m 35 |[39m })[33m;[39m[0m
+
+      at Object.error (tests/setup.js:32:13)
+
+FAIL tests/units/models/vehicle.model.test.js
+  Vehicle Model - Unit Tests
+    Model Configuration
+      × should have correct table name
+      × should have timestamps enabled
+    Field Validations
+      × registrationNumber should be required and unique
+      × vehicleType should have valid enum values
+      × henCapacity should have minimum value validation
+      × status should have valid ENUM values
+    Create Operation - Positive Case
+      × should create vehicle with all required fields
+    Create Operation - Negative Cases
+      × should reject vehicle without registrationNumber
+      × should reject duplicate registrationNumber (1 ms)
+      × should reject invalid vehicleType
+      × should reject negative henCapacity (1 ms)
+    Read Operations - Positive Case
+      × should find vehicle by primary key (1 ms)
+    Read Operations - Negative Case
+      × should return null for non-existent vehicle (1 ms)
+    Update Operation - Positive Case
+      × should update vehicle fields
+    Update Operation - Negative Case
+      × should reject update with invalid vehicleType (1 ms)
+    Delete Operation - Positive Case
+      × should delete vehicle successfully (1 ms)
+    Delete Operation - Negative Case
+      × should not throw when deleting non-existent vehicle
+
+  ● Vehicle Model - Unit Tests › Model Configuration › should have correct table name
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Vehicle Model - Unit Tests › Model Configuration › should have timestamps enabled
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Vehicle Model - Unit Tests › Field Validations › registrationNumber should be required and unique
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Vehicle Model - Unit Tests › Field Validations › vehicleType should have valid enum values
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Vehicle Model - Unit Tests › Field Validations › henCapacity should have minimum value validation
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Vehicle Model - Unit Tests › Field Validations › status should have valid ENUM values
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Vehicle Model - Unit Tests › Create Operation - Positive Case › should create vehicle with all required fields
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Vehicle Model - Unit Tests › Create Operation - Negative Cases › should reject vehicle without registrationNumber
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Vehicle Model - Unit Tests › Create Operation - Negative Cases › should reject duplicate registrationNumber
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Vehicle Model - Unit Tests › Create Operation - Negative Cases › should reject invalid vehicleType
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Vehicle Model - Unit Tests › Create Operation - Negative Cases › should reject negative henCapacity
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Vehicle Model - Unit Tests › Read Operations - Positive Case › should find vehicle by primary key
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Vehicle Model - Unit Tests › Read Operations - Negative Case › should return null for non-existent vehicle
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Vehicle Model - Unit Tests › Update Operation - Positive Case › should update vehicle fields
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Vehicle Model - Unit Tests › Update Operation - Negative Case › should reject update with invalid vehicleType
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Vehicle Model - Unit Tests › Delete Operation - Positive Case › should delete vehicle successfully
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Vehicle Model - Unit Tests › Delete Operation - Negative Case › should not throw when deleting non-existent vehicle
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  console.log
+    Ensuring test database exists...
+
+      at Object.log (tests/setup.js:18:13)
+
+Test database wings_test already exists.
+  console.log
+    Running migrations and seeds on test database...
+
+      at Object.log (tests/setup.js:25:13)
+
+
+[4mSequelize CLI [Node: 22.13.1, CLI: 6.6.5, ORM: 6.37.7][24m
+
+Loaded configuration file "config\config.js".
+Using environment "test".
+
+[31mERROR:[39m database "wings_local_test" does not exist
+
+  console.error
+    Database setup error: Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m
+     [90m 31 |[39m   } [36mcatch[39m (error) {
+    [31m[1m>[22m[39m[90m 32 |[39m     console[33m.[39merror([32m'Database setup error:'[39m[33m,[39m error[33m.[39mmessage)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 33 |[39m     [36mthrow[39m error[33m;[39m
+     [90m 34 |[39m   }
+     [90m 35 |[39m })[33m;[39m[0m
+
+      at Object.error (tests/setup.js:32:13)
+
+FAIL tests/units/models/shop.model.test.js
+  Shop Model - Unit Tests
+    Model Configuration
+      × should have correct table name (1 ms)
+      × should have timestamps enabled (1 ms)
+    Field Validations
+      × code should be required and unique (1 ms)
+      × name should be required
+      × status should have default value Active (1 ms)
+      × discountPrice should have default value 0
+    Create Operation - Positive Case
+      × should create shop with required fields (1 ms)
+    Create Operation - Negative Cases
+      × should reject shop without code
+      × should reject shop without name (1 ms)
+      × should reject duplicate code
+      × should reject empty code (1 ms)
+    Read Operations - Positive Case
+      × should find shop by primary key
+    Read Operations - Negative Case
+      × should return null for non-existent shop (1 ms)
+    Update Operation - Positive Case
+      × should update shop fields
+    Update Operation - Negative Case
+      × should reject update with duplicate code
+    Delete Operation - Positive Case
+      × should delete shop successfully (1 ms)
+    Delete Operation - Negative Case
+      × should not find shop after deletion
+
+  ● Shop Model - Unit Tests › Model Configuration › should have correct table name
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Shop Model - Unit Tests › Model Configuration › should have timestamps enabled
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Shop Model - Unit Tests › Field Validations › code should be required and unique
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Shop Model - Unit Tests › Field Validations › name should be required
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Shop Model - Unit Tests › Field Validations › status should have default value Active
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Shop Model - Unit Tests › Field Validations › discountPrice should have default value 0
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Shop Model - Unit Tests › Create Operation - Positive Case › should create shop with required fields
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Shop Model - Unit Tests › Create Operation - Negative Cases › should reject shop without code
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Shop Model - Unit Tests › Create Operation - Negative Cases › should reject shop without name
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Shop Model - Unit Tests › Create Operation - Negative Cases › should reject duplicate code
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Shop Model - Unit Tests › Create Operation - Negative Cases › should reject empty code
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Shop Model - Unit Tests › Read Operations - Positive Case › should find shop by primary key
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Shop Model - Unit Tests › Read Operations - Negative Case › should return null for non-existent shop
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Shop Model - Unit Tests › Update Operation - Positive Case › should update shop fields
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Shop Model - Unit Tests › Update Operation - Negative Case › should reject update with duplicate code
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Shop Model - Unit Tests › Delete Operation - Positive Case › should delete shop successfully
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Shop Model - Unit Tests › Delete Operation - Negative Case › should not find shop after deletion
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  console.log
+    Ensuring test database exists...
+
+      at Object.log (tests/setup.js:18:13)
+
+Test database wings_test already exists.
+  console.log
+    Running migrations and seeds on test database...
+
+      at Object.log (tests/setup.js:25:13)
+
+
+[4mSequelize CLI [Node: 22.13.1, CLI: 6.6.5, ORM: 6.37.7][24m
+
+Loaded configuration file "config\config.js".
+Using environment "test".
+
+[31mERROR:[39m database "wings_local_test" does not exist
+
+  console.error
+    Database setup error: Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m
+     [90m 31 |[39m   } [36mcatch[39m (error) {
+    [31m[1m>[22m[39m[90m 32 |[39m     console[33m.[39merror([32m'Database setup error:'[39m[33m,[39m error[33m.[39mmessage)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 33 |[39m     [36mthrow[39m error[33m;[39m
+     [90m 34 |[39m   }
+     [90m 35 |[39m })[33m;[39m[0m
+
+      at Object.error (tests/setup.js:32:13)
+
+FAIL tests/units/models/hentype.model.test.js
+  HenType Model - Unit Tests
+    Model Configuration
+      × should have correct table name (3 ms)
+      × should have timestamps enabled (1 ms)
+    Field Validations
+      × code should be required and unique
+      × name should be required
+      × description should be optional
+    Create Operation - Positive Case
+      × should create hen type with required fields (1 ms)
+    Create Operation - Negative Cases
+      × should reject hen type without code
+      × should reject hen type without name
+      × should reject duplicate code (1 ms)
+      × should reject empty code
+    Read Operations - Positive Case
+      × should find hen type by primary key
+    Read Operations - Negative Case
+      × should return null for non-existent hen type
+    Update Operation - Positive Case
+      × should update hen type fields
+    Update Operation - Negative Case
+      × should reject update with duplicate code (1 ms)
+    Delete Operation - Positive Case
+      × should delete hen type successfully
+    Delete Operation - Negative Case
+      × should not throw when finding already deleted item
+
+  ● HenType Model - Unit Tests › Model Configuration › should have correct table name
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● HenType Model - Unit Tests › Model Configuration › should have timestamps enabled
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● HenType Model - Unit Tests › Field Validations › code should be required and unique
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● HenType Model - Unit Tests › Field Validations › name should be required
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● HenType Model - Unit Tests › Field Validations › description should be optional
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● HenType Model - Unit Tests › Create Operation - Positive Case › should create hen type with required fields
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● HenType Model - Unit Tests › Create Operation - Negative Cases › should reject hen type without code
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● HenType Model - Unit Tests › Create Operation - Negative Cases › should reject hen type without name
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● HenType Model - Unit Tests › Create Operation - Negative Cases › should reject duplicate code
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● HenType Model - Unit Tests › Create Operation - Negative Cases › should reject empty code
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● HenType Model - Unit Tests › Read Operations - Positive Case › should find hen type by primary key
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● HenType Model - Unit Tests › Read Operations - Negative Case › should return null for non-existent hen type
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● HenType Model - Unit Tests › Update Operation - Positive Case › should update hen type fields
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● HenType Model - Unit Tests › Update Operation - Negative Case › should reject update with duplicate code
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● HenType Model - Unit Tests › Delete Operation - Positive Case › should delete hen type successfully
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● HenType Model - Unit Tests › Delete Operation - Negative Case › should not throw when finding already deleted item
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  console.log
+    Ensuring test database exists...
+
+      at Object.log (tests/setup.js:18:13)
+
+Test database wings_test already exists.
+  console.log
+    Running migrations and seeds on test database...
+
+      at Object.log (tests/setup.js:25:13)
+
+
+[4mSequelize CLI [Node: 22.13.1, CLI: 6.6.5, ORM: 6.37.7][24m
+
+Loaded configuration file "config\config.js".
+Using environment "test".
+
+[31mERROR:[39m database "wings_local_test" does not exist
+
+  console.error
+    Database setup error: Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m
+     [90m 31 |[39m   } [36mcatch[39m (error) {
+    [31m[1m>[22m[39m[90m 32 |[39m     console[33m.[39merror([32m'Database setup error:'[39m[33m,[39m error[33m.[39mmessage)[33m;[39m
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 33 |[39m     [36mthrow[39m error[33m;[39m
+     [90m 34 |[39m   }
+     [90m 35 |[39m })[33m;[39m[0m
+
+      at Object.error (tests/setup.js:32:13)
+
+FAIL tests/units/models/delivery.model.test.js
+  Delivery Model - Unit Tests
+    Model Configuration
+      × should have correct table name (2 ms)
+      × should have timestamps enabled (2 ms)
+    Field Validations
+      × id should be UUID (2 ms)
+      × henDeliveries should have default empty array (1 ms)
+      × status should have default Completed (1 ms)
+    Create Operation - Positive Case
+      × should create delivery with valid data (1 ms)
+    Create Operation - Negative Cases
+      × should create delivery with minimal data (1 ms)
+    Read Operations - Positive Case
+      × should find delivery by primary key (5 ms)
+    Read Operations - Negative Case
+      × should return null for non-existent delivery (1 ms)
+    Update Operation - Positive Case
+      × should update delivery fields (2 ms)
+    Delete Operation - Positive Case
+      × should delete delivery successfully (2 ms)
+    JSON Field Operations
+      × should store and retrieve JSON data in henDeliveries (1 ms)
+
+  ● Delivery Model - Unit Tests › Model Configuration › should have correct table name
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Delivery Model - Unit Tests › Model Configuration › should have timestamps enabled
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Delivery Model - Unit Tests › Field Validations › id should be UUID
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Delivery Model - Unit Tests › Field Validations › henDeliveries should have default empty array
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Delivery Model - Unit Tests › Field Validations › status should have default Completed
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Delivery Model - Unit Tests › Create Operation - Positive Case › should create delivery with valid data
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Delivery Model - Unit Tests › Create Operation - Negative Cases › should create delivery with minimal data
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Delivery Model - Unit Tests › Read Operations - Positive Case › should find delivery by primary key
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Delivery Model - Unit Tests › Read Operations - Negative Case › should return null for non-existent delivery
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Delivery Model - Unit Tests › Update Operation - Positive Case › should update delivery fields
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Delivery Model - Unit Tests › Delete Operation - Positive Case › should delete delivery successfully
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+  ● Delivery Model - Unit Tests › JSON Field Operations › should store and retrieve JSON data in henDeliveries
+
+    Command failed: npx sequelize-cli db:migrate --env test
+
+    [0m [90m 25 |[39m     console[33m.[39mlog([32m'Running migrations and seeds on test database...'[39m)[33m;[39m
+     [90m 26 |[39m     [90m// We use --env test to ensure sequelize-cli uses the correct config[39m
+    [31m[1m>[22m[39m[90m 27 |[39m     execSync([32m'npx sequelize-cli db:migrate --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m    |[39m     [31m[1m^[22m[39m
+     [90m 28 |[39m     execSync([32m'npx sequelize-cli db:seed:all --env test'[39m[33m,[39m { stdio[33m:[39m [32m'inherit'[39m })[33m;[39m
+     [90m 29 |[39m
+     [90m 30 |[39m     console[33m.[39mlog([32m'✓ Test environment ready'[39m)[33m;[39m[0m
+
+      at Object.execSync (tests/setup.js:27:5)
+
+Test Suites: 8 failed, 8 total
+Tests:       170 failed, 170 total
+Snapshots:   0 total
+Time:        25.198 s
+Ran all test suites matching tests/units/models.

@@ -13,7 +13,7 @@ describe('Vehicle API - Integration Tests', () => {
   describe('POST /api/vehicles - Create Vehicle', () => {
     it('should create vehicle with valid data [POSITIVE]', async () => {
       const vehicleData = {
-        registrationNumber: `REG_${Date.now()}`,
+        registrationNumber: `REG_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         vehicleType: 'truck',
         make: 'Mahindra',
         model: 'Bolero',
@@ -45,7 +45,7 @@ describe('Vehicle API - Integration Tests', () => {
     });
 
     it('should reject duplicate registrationNumber [NEGATIVE]', async () => {
-      const regNumber = `REG_${Date.now()}`;
+      const regNumber = `REG_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
 
       await request(app).post(apiPath).send({
         registrationNumber: regNumber,
@@ -68,7 +68,7 @@ describe('Vehicle API - Integration Tests', () => {
       const response = await request(app)
         .post(apiPath)
         .send({
-          registrationNumber: `REG_${Date.now()}`,
+          registrationNumber: `REG_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           vehicleType: 'helicopter',
           henCapacity: 500,
           status: 'Active',
@@ -82,7 +82,7 @@ describe('Vehicle API - Integration Tests', () => {
     it('should return all vehicles [POSITIVE]', async () => {
       // Create test vehicles
       await Vehicle.create({
-        registrationNumber: `REG_${Date.now()}_1`,
+        registrationNumber: `REG_${Date.now() + Math.random().toString(36).substring(2, 7)}_1`,
         vehicleType: 'pickup',
         henCapacity: 200,
       });
@@ -97,7 +97,7 @@ describe('Vehicle API - Integration Tests', () => {
 
     it('should include all vehicle properties [NEGATIVE - edge case]', async () => {
       const created = await Vehicle.create({
-        registrationNumber: `REG_${Date.now()}_full`,
+        registrationNumber: `REG_${Date.now() + Math.random().toString(36).substring(2, 7)}_full`,
         vehicleType: 'van',
         make: 'Toyota',
         model: 'Hiace',
@@ -118,7 +118,7 @@ describe('Vehicle API - Integration Tests', () => {
   describe('GET /api/vehicles/:id - Get Vehicle by ID', () => {
     it('should return vehicle by valid ID [POSITIVE]', async () => {
       const created = await Vehicle.create({
-        registrationNumber: `REG_${Date.now()}_get`,
+        registrationNumber: `REG_${Date.now() + Math.random().toString(36).substring(2, 7)}_get`,
         vehicleType: 'truck',
         henCapacity: 500,
         status: 'Active',
@@ -145,7 +145,7 @@ describe('Vehicle API - Integration Tests', () => {
   describe('PUT /api/vehicles/:id - Update Vehicle', () => {
     it('should update vehicle with valid data [POSITIVE]', async () => {
       const vehicle = await Vehicle.create({
-        registrationNumber: `REG_${Date.now()}_upd`,
+        registrationNumber: `REG_${Date.now() + Math.random().toString(36).substring(2, 7)}_upd`,
         vehicleType: 'pickup',
         henCapacity: 200,
         status: 'Active',
@@ -173,7 +173,7 @@ describe('Vehicle API - Integration Tests', () => {
 
     it('should reject invalid vehicleType on update [NEGATIVE]', async () => {
       const vehicle = await Vehicle.create({
-        registrationNumber: `REG_${Date.now()}_inv`,
+        registrationNumber: `REG_${Date.now() + Math.random().toString(36).substring(2, 7)}_inv`,
         vehicleType: 'pickup',
         henCapacity: 200,
         status: 'Active',
@@ -190,7 +190,7 @@ describe('Vehicle API - Integration Tests', () => {
   describe('DELETE /api/vehicles/:id - Delete Vehicle', () => {
     it('should delete vehicle successfully [POSITIVE]', async () => {
       const vehicle = await Vehicle.create({
-        registrationNumber: `REG_${Date.now()}_del`,
+        registrationNumber: `REG_${Date.now() + Math.random().toString(36).substring(2, 7)}_del`,
         vehicleType: 'pickup',
         henCapacity: 200,
         status: 'Active',

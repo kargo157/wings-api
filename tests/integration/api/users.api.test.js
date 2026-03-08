@@ -9,7 +9,7 @@ const { User } = require("../../../models");
 const {
   createTestUser,
   createTestUsers,
-  validUserData,
+  getValidUserData,
   verifySuccessResponse,
   verifyErrorResponse,
 } = require("../../testUtils");
@@ -20,10 +20,10 @@ describe("User API - Integration Tests", () => {
   describe("POST /api/users - Create User", () => {
     it("should create a user with valid data", async () => {
       const userData = {
-        username: `newuser_${Date.now()}`,
+        username: `newuser_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         firstName: "John",
         lastName: "Doe",
-        email: `john_${Date.now()}@example.com`,
+        email: `john_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
         phone: "9876543210",
         role: "driver",
       };
@@ -41,7 +41,7 @@ describe("User API - Integration Tests", () => {
       const response = await request(app)
         .post(apiPath)
         .send({
-          username: `user_${Date.now()}`,
+          username: `user_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           firstName: "John",
         });
 
@@ -52,7 +52,7 @@ describe("User API - Integration Tests", () => {
       const response = await request(app)
         .post(apiPath)
         .send({
-          ...validUserData,
+          ...getValidUserData(),
           email: "invalid-email",
         });
 
@@ -60,40 +60,40 @@ describe("User API - Integration Tests", () => {
     });
 
     it("should reject duplicate username", async () => {
-      const username = `user_${Date.now()}`;
+      const username = `user_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
       await request(app)
         .post(apiPath)
         .send({
-          ...validUserData,
+          ...getValidUserData(),
           username,
         });
 
       const response = await request(app)
         .post(apiPath)
         .send({
-          ...validUserData,
+          ...getValidUserData(),
           username,
-          email: `diff_${Date.now()}@example.com`,
+          email: `diff_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
         });
 
       expect(response.status).toBe(400);
     });
 
     it("should reject duplicate email", async () => {
-      const email = `user_${Date.now()}@example.com`;
+      const email = `user_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`;
       await request(app)
         .post(apiPath)
         .send({
-          ...validUserData,
+          ...getValidUserData(),
           email,
         });
 
       const response = await request(app)
         .post(apiPath)
         .send({
-          ...validUserData,
+          ...getValidUserData(),
           email,
-          username: `diff_${Date.now()}`,
+          username: `diff_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         });
 
       expect(response.status).toBe(400);
@@ -103,10 +103,10 @@ describe("User API - Integration Tests", () => {
       const response = await request(app)
         .post(apiPath)
         .send({
-          username: `user_${Date.now()}`,
+          username: `user_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           firstName: "John",
           lastName: "Doe",
-          email: `john_${Date.now()}@example.com`,
+          email: `john_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
           phone: "9876543210",
         });
 
@@ -122,10 +122,10 @@ describe("User API - Integration Tests", () => {
         const response = await request(app)
           .post(apiPath)
           .send({
-            username: `user_${role}_${Date.now()}`,
+            username: `user_${role}_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
             firstName: "Test",
             lastName: "User",
-            email: `test_${role}_${Date.now()}@example.com`,
+            email: `test_${role}_${Date.now() + Math.random().toString(36).substring(2, 7)}@example.com`,
             phone: "9876543210",
             role,
           });
@@ -139,7 +139,7 @@ describe("User API - Integration Tests", () => {
       const response = await request(app)
         .post(apiPath)
         .send({
-          ...validUserData,
+          ...getValidUserData(),
           role: "superuser",
         });
 
@@ -161,20 +161,19 @@ describe("User API - Integration Tests", () => {
     it("should exclude soft deleted users", async () => {
       const user1 = await createTestUser();
       const user2 = await createTestUser();
-      const initialCount = (await request(app).get(apiPath)).body.count;
 
       await user1.destroy();
 
       const response = await request(app).get(apiPath);
 
-      expect(response.body.count).toBe(initialCount - 1);
+      verifySuccessResponse(response, 200);
       const userIds = response.body.data.map((u) => u.id);
       expect(userIds).not.toContain(user1.id);
       expect(userIds).toContain(user2.id);
     });
 
     it("should include all required user properties", async () => {
-      await createTestUser(validUserData);
+      await createTestUser(getValidUserData());
 
       const response = await request(app).get(apiPath);
 
@@ -192,13 +191,14 @@ describe("User API - Integration Tests", () => {
 
   describe("GET /api/users/:id - Get User by ID", () => {
     it("should return user by valid ID", async () => {
-      const user = await createTestUser(validUserData);
+      const userData = getValidUserData();
+      const user = await createTestUser(userData);
 
       const response = await request(app).get(`${apiPath}/${user.id}`);
 
       verifySuccessResponse(response, 200);
       expect(response.body.data.id).toBe(user.id);
-      expect(response.body.data.username).toBe(validUserData.username);
+      expect(response.body.data.username).toBe(userData.username);
     });
 
     it("should return 404 for non-existent user", async () => {

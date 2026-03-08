@@ -34,7 +34,7 @@ describe('ShopOrder Model', () => {
     });
 
     it('should enforce unique orderCode constraint [POSITIVE]', async () => {
-      const orderCode = `ORDER_${Date.now()}`;
+      const orderCode = `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
       await ShopOrder.create({
         orderCode,
         shopName: 'Shop One',
@@ -56,7 +56,7 @@ describe('ShopOrder Model', () => {
     it('should require shopName field [POSITIVE]', async () => {
       try {
         await ShopOrder.create({
-          orderCode: `ORDER_${Date.now()}`,
+          orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           shopCode: 'SHOP001',
         });
         expect(true).toBe(false);
@@ -68,7 +68,7 @@ describe('ShopOrder Model', () => {
     it('should require shopCode field [POSITIVE]', async () => {
       try {
         await ShopOrder.create({
-          orderCode: `ORDER_${Date.now()}`,
+          orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           shopName: 'Shop',
         });
         expect(true).toBe(false);
@@ -79,7 +79,7 @@ describe('ShopOrder Model', () => {
 
     it('should set default status to Ordered [POSITIVE]', async () => {
       const order = await ShopOrder.create({
-        orderCode: `ORDER_${Date.now()}`,
+        orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         shopName: 'Test Shop',
         shopCode: 'SHOP001',
       });
@@ -89,9 +89,9 @@ describe('ShopOrder Model', () => {
 
     it('should handle status case-insensitively [POSITIVE]', async () => {
       const order = await ShopOrder.create({
-        orderCode: `ORDER_${Date.now()}`,
+        orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         shopName: 'Test Shop',
-        shopCode: `SHOP_${Date.now()}`,
+        shopCode: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         status: 'out for delivery',
       });
 
@@ -101,7 +101,7 @@ describe('ShopOrder Model', () => {
     it('should reject invalid status value [NEGATIVE]', async () => {
       try {
         await ShopOrder.create({
-          orderCode: `ORDER_${Date.now()}`,
+          orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
           shopName: 'Shop',
           shopCode: 'SHOP001',
           status: 'InvalidStatus',
@@ -114,7 +114,7 @@ describe('ShopOrder Model', () => {
 
     it('should generate UUID for orderId [POSITIVE]', async () => {
       const order = await ShopOrder.create({
-        orderCode: `ORDER_${Date.now()}`,
+        orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         shopName: 'UUID Shop',
         shopCode: 'SHOP001',
       });
@@ -126,7 +126,7 @@ describe('ShopOrder Model', () => {
 
     it('should set orderDate to current date by default [POSITIVE]', async () => {
       const order = await ShopOrder.create({
-        orderCode: `ORDER_${Date.now()}`,
+        orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         shopName: 'Date Shop',
         shopCode: 'SHOP001',
       });
@@ -141,7 +141,7 @@ describe('ShopOrder Model', () => {
         { henTypeId: 2, quantity: 50 },
       ];
       const order = await ShopOrder.create({
-        orderCode: `ORDER_${Date.now()}_json`,
+        orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}_json`,
         shopName: 'JSON Shop',
         shopCode: 'SHOP001',
         orderDetails: JSON.stringify(details),
@@ -154,9 +154,9 @@ describe('ShopOrder Model', () => {
   describe('CRUD Operations', () => {
     it('should create order with all fields [POSITIVE]', async () => {
       const orderData = {
-        orderCode: `ORDER_${Date.now()}_create`,
+        orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}_create`,
         shopName: 'Complete Shop',
-        shopCode: `SHOP_COMPLETE_${Date.now()}`,
+        shopCode: `SHOP_COMPLETE_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         status: 'Ordered',
         scheduledDeliveryDate: new Date(Date.now() + 86400000),
         orderDetails: JSON.stringify([{ henTypeId: 1, quantity: 100 }]),
@@ -173,7 +173,7 @@ describe('ShopOrder Model', () => {
 
     it('should retrieve order by ID [POSITIVE]', async () => {
       const order = await ShopOrder.create({
-        orderCode: `ORDER_${Date.now()}_retrieve`,
+        orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}_retrieve`,
         shopName: 'Retrieve Shop',
         shopCode: 'SHOP_RETRIEVE',
       });
@@ -186,7 +186,7 @@ describe('ShopOrder Model', () => {
     });
 
     it('should retrieve order by orderCode [POSITIVE]', async () => {
-      const orderCode = `ORDER_${Date.now()}_find`;
+      const orderCode = `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}_find`;
       const order = await ShopOrder.create({
         orderCode,
         shopName: 'Find Shop',
@@ -202,9 +202,9 @@ describe('ShopOrder Model', () => {
 
     it('should update order successfully [POSITIVE]', async () => {
       const order = await ShopOrder.create({
-        orderCode: `ORDER_${Date.now()}_update`,
+        orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}_update`,
         shopName: 'Original Shop',
-        shopCode: `SHOP_ORIGINAL_${Date.now()}`,
+        shopCode: `SHOP_ORIGINAL_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         status: 'Ordered',
       });
 
@@ -217,9 +217,9 @@ describe('ShopOrder Model', () => {
 
     it('should handle status transitions [POSITIVE]', async () => {
       const order = await ShopOrder.create({
-        orderCode: `ORDER_${Date.now()}_transition`,
+        orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}_transition`,
         shopName: 'Transition Shop',
-        shopCode: `SHOP_TRANSITION_${Date.now()}`,
+        shopCode: `SHOP_TRANSITION_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
       });
 
       // Transition: Ordered -> Out For Delivery
@@ -233,9 +233,9 @@ describe('ShopOrder Model', () => {
 
     it('should soft delete order [POSITIVE]', async () => {
       const order = await ShopOrder.create({
-        orderCode: `ORDER_${Date.now()}_delete`,
+        orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}_delete`,
         shopName: 'Delete Shop',
-        shopCode: `SHOP_DELETE_${Date.now()}`,
+        shopCode: `SHOP_DELETE_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
       });
 
       const orderId = order.orderId;
@@ -247,7 +247,7 @@ describe('ShopOrder Model', () => {
 
     it('should retrieve deleted order with paranoid false [POSITIVE]', async () => {
       const order = await ShopOrder.create({
-        orderCode: `ORDER_${Date.now()}_paranoid`,
+        orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}_paranoid`,
         shopName: 'Paranoid Shop',
         shopCode: 'SHOP_PARANOID',
       });
@@ -267,7 +267,7 @@ describe('ShopOrder Model', () => {
 
     it('should allow optional fields to be null [POSITIVE]', async () => {
       const order = await ShopOrder.create({
-        orderCode: `ORDER_${Date.now()}_optional`,
+        orderCode: `ORDER_${Date.now() + Math.random().toString(36).substring(2, 7)}_optional`,
         shopName: 'Optional Shop',
         shopCode: 'SHOP_OPTIONAL',
       });

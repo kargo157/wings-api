@@ -13,7 +13,7 @@ describe('HenType API - Integration Tests', () => {
   describe('POST /api/hen-types - Create HenType', () => {
     it('should create hen type with valid data [POSITIVE]', async () => {
       const data = {
-        code: `HT_${Date.now()}`,
+        code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Rhode Island Red',
         description: 'A high-quality dual-purpose breed',
       };
@@ -40,7 +40,7 @@ describe('HenType API - Integration Tests', () => {
       const response = await request(app)
         .post(apiPath)
         .send({
-          code: `HT_${Date.now()}`,
+          code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         });
 
       expect(response.status).toBe(400);
@@ -48,7 +48,7 @@ describe('HenType API - Integration Tests', () => {
     });
 
     it('should reject duplicate code [NEGATIVE]', async () => {
-      const code = `HT_${Date.now()}`;
+      const code = `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
 
       await request(app).post(apiPath).send({
         code,
@@ -67,7 +67,7 @@ describe('HenType API - Integration Tests', () => {
   describe('GET /api/hen-types - Get All HenTypes', () => {
     it('should return all hen types [POSITIVE]', async () => {
       await HenType.create({
-        code: `HT_${Date.now()}_1`,
+        code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}_1`,
         name: 'Sussex',
       });
 
@@ -81,7 +81,7 @@ describe('HenType API - Integration Tests', () => {
 
     it('should include all hen type properties [POSITIVE]', async () => {
       const created = await HenType.create({
-        code: `HT_${Date.now()}_full`,
+        code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}_full`,
         name: 'Wyandotte',
         description: 'Ornamental and productive',
       });
@@ -98,7 +98,7 @@ describe('HenType API - Integration Tests', () => {
   describe('GET /api/hen-types/:id - Get HenType by ID', () => {
     it('should return hen type by valid ID [POSITIVE]', async () => {
       const created = await HenType.create({
-        code: `HT_${Date.now()}_get`,
+        code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}_get`,
         name: 'Brahma',
         description: 'Large breed',
       });
@@ -122,7 +122,7 @@ describe('HenType API - Integration Tests', () => {
   describe('PUT /api/hen-types/:id - Update HenType', () => {
     it('should update hen type with valid data [POSITIVE]', async () => {
       const henType = await HenType.create({
-        code: `HT_${Date.now()}_upd`,
+        code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}_upd`,
         name: 'Original Name',
         description: 'Original description',
       });
@@ -148,8 +148,8 @@ describe('HenType API - Integration Tests', () => {
     });
 
     it('should reject duplicate code on update [NEGATIVE]', async () => {
-      const code1 = `HT_${Date.now()}`;
-      const code2 = `HT_${Date.now() + 1}`;
+      const code1 = `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
+      const code2 = `HT_${Date.now() + Math.random().toString(36).substring(2, 7) + 1}`;
 
       const henType1 = await HenType.create({
         code: code1,
@@ -172,7 +172,7 @@ describe('HenType API - Integration Tests', () => {
   describe('DELETE /api/hen-types/:id - Delete HenType', () => {
     it('should delete hen type successfully [POSITIVE]', async () => {
       const henType = await HenType.create({
-        code: `HT_${Date.now()}_del`,
+        code: `HT_${Date.now() + Math.random().toString(36).substring(2, 7)}_del`,
         name: 'Australorp',
       });
 

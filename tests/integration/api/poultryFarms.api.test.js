@@ -13,7 +13,7 @@ describe('PoultryFarm API - Integration Tests', () => {
   describe('POST /api/poultry-farms - Create PoultryFarm', () => {
     it('should create poultry farm with valid data [POSITIVE]', async () => {
       const data = {
-        code: `FARM_${Date.now()}`,
+        code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Central Poultry Farm',
         location: 'Northern Region',
         owner: 'Farm Owner Name',
@@ -45,7 +45,7 @@ describe('PoultryFarm API - Integration Tests', () => {
       const response = await request(app)
         .post(apiPath)
         .send({
-          code: `FARM_${Date.now()}`,
+          code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         });
 
       expect(response.status).toBe(400);
@@ -53,7 +53,7 @@ describe('PoultryFarm API - Integration Tests', () => {
     });
 
     it('should reject duplicate code [NEGATIVE]', async () => {
-      const code = `FARM_${Date.now()}`;
+      const code = `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
 
       await request(app).post(apiPath).send({
         code,
@@ -70,7 +70,7 @@ describe('PoultryFarm API - Integration Tests', () => {
 
     it('should set status to Active by default [POSITIVE]', async () => {
       const data = {
-        code: `FARM_${Date.now()}_default`,
+        code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}_default`,
         name: 'Default Status Farm',
       };
 
@@ -93,7 +93,7 @@ describe('PoultryFarm API - Integration Tests', () => {
 
     it('should include farm data with all fields [POSITIVE]', async () => {
       const farm = await PoultryFarm.create({
-        code: `FARM_${Date.now()}_full`,
+        code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}_full`,
         name: 'Full Data Farm',
         location: 'Central Region',
         owner: 'Owner Name',
@@ -111,7 +111,7 @@ describe('PoultryFarm API - Integration Tests', () => {
   describe('GET /api/poultry-farms/:id - Get PoultryFarm by ID', () => {
     it('should return farm by valid ID [POSITIVE]', async () => {
       const farm = await PoultryFarm.create({
-        code: `FARM_${Date.now()}_get`,
+        code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}_get`,
         name: 'Get Farm',
         location: 'Test Location',
       });
@@ -135,7 +135,7 @@ describe('PoultryFarm API - Integration Tests', () => {
   describe('PUT /api/poultry-farms/:id - Update PoultryFarm', () => {
     it('should update farm with valid data [POSITIVE]', async () => {
       const farm = await PoultryFarm.create({
-        code: `FARM_${Date.now()}_upd`,
+        code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}_upd`,
         name: 'Original Name',
         location: 'Original Location',
         status: 'Active',
@@ -163,8 +163,8 @@ describe('PoultryFarm API - Integration Tests', () => {
     });
 
     it('should reject duplicate code on update [NEGATIVE]', async () => {
-      const code1 = `FARM_${Date.now()}`;
-      const code2 = `FARM_${Date.now() + 1}`;
+      const code1 = `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
+      const code2 = `FARM_${Date.now() + Math.random().toString(36).substring(2, 7) + 1}`;
 
       const farm1 = await PoultryFarm.create({
         code: code1,
@@ -187,7 +187,7 @@ describe('PoultryFarm API - Integration Tests', () => {
   describe('DELETE /api/poultry-farms/:id - Delete PoultryFarm', () => {
     it('should delete farm successfully [POSITIVE]', async () => {
       const farm = await PoultryFarm.create({
-        code: `FARM_${Date.now()}_del`,
+        code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}_del`,
         name: 'Delete Me Farm',
       });
 

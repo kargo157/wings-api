@@ -1,0 +1,35 @@
+FAIL tests/integration/api/deliveries.api.test.js (6.368 s)
+  Delivery API - Integration Tests
+    POST /api/deliveries - Create Delivery
+      √ should create delivery and update order status [POSITIVE] (673 ms)
+      √ should reject delivery without orderId [NEGATIVE] (96 ms)
+      × should handle decimal amounts correctly [POSITIVE] (129 ms)
+    GET /api/deliveries - Get All Deliveries
+      √ should return all deliveries [POSITIVE] (82 ms)
+    GET /api/deliveries/:id - Get Delivery by ID
+      √ should return delivery by valid ID [POSITIVE] (95 ms)
+    DELETE /api/deliveries/:id - Delete Delivery
+      √ should delete delivery and revert order status [POSITIVE] (163 ms)
+
+  ● Delivery API - Integration Tests › POST /api/deliveries - Create Delivery › should handle decimal amounts correctly [POSITIVE]
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 2500.5
+    Received: NaN
+
+    [0m [90m 61 |[39m
+     [90m 62 |[39m       expect(response[33m.[39mstatus)[33m.[39mtoBe([35m201[39m)[33m;[39m
+    [31m[1m>[22m[39m[90m 63 |[39m       expect(parseFloat(response[33m.[39mbody[33m.[39mdata[33m.[39mamountReceived))[33m.[39mtoBe([35m2500.5[39m)[33m;[39m
+     [90m    |[39m                                                             [31m[1m^[22m[39m
+     [90m 64 |[39m     })[33m;[39m
+     [90m 65 |[39m   })[33m;[39m
+     [90m 66 |[39m[0m
+
+      at Object.toBe (tests/integration/api/deliveries.api.test.js:63:61)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 5 passed, 6 total
+Snapshots:   0 total
+Time:        6.532 s
+Ran all test suites matching tests/integration/api/deliveries.api.test.js.

@@ -1,0 +1,231 @@
+
+> wings-api@1.0.0 test:integration
+> jest tests/integration --detectOpenHandles --forceExit --colors=false --no-cache
+
+2026-03-07 17:42:58 [[31MERROR[39M]: Validation error {"service":"wings-api","environment":"test","method":"PUT","url":"/api/poultry-orders/175","stack":"Error: \n    at Query.run (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\postgres\\query.js:76:25)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\sequelize.js:650:28\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at PostgresQueryInterface.update (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\abstract\\query-interface.js:898:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4154:35)\n    at model.update (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4343:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\poultryOrderController.js:272:9","body":{"poultryOrderCode":"PO_1772885578349"}}
+PASS tests/integration/api/poultryorders.api.test.js (9.424 s)
+  PoultryOrder API - Integration Tests
+    POST /api/poultry-orders - Create PoultryOrder
+      √ should create poultry order with valid data [POSITIVE] (543 ms)
+      √ should create poultry order with driver info [POSITIVE] (142 ms)
+      √ should create order with calculated virtual fields [POSITIVE] (144 ms)
+      √ should reject order without poultryOrderCode [NEGATIVE] (65 ms)
+      √ should reject order without poultryFarmId [NEGATIVE] (93 ms)
+      √ should reject order without birds [NEGATIVE] (87 ms)
+      √ should reject order with invalid birds count [NEGATIVE] (107 ms)
+      √ should reject duplicate poultryOrderCode [NEGATIVE] (88 ms)
+    GET /api/poultry-orders - Get All PoultryOrders
+      √ should return all poultry orders [POSITIVE] (128 ms)
+      √ should include calculated fields in listing [POSITIVE] (93 ms)
+    GET /api/poultry-orders/:id - Get PoultryOrder by ID
+      √ should return poultry order by valid ID [POSITIVE] (97 ms)
+      √ should include all virtual fields in detail view [POSITIVE] (110 ms)
+      √ should return 404 for non-existent order [NEGATIVE] (112 ms)
+    PUT /api/poultry-orders/:id - Update PoultryOrder
+      √ should update poultry order with valid data [POSITIVE] (119 ms)
+      √ should recalculate virtual fields after update [POSITIVE] (118 ms)
+      √ should return 404 for non-existent order [NEGATIVE] (103 ms)
+      √ should reject duplicate poultryOrderCode on update [NEGATIVE] (216 ms)
+    DELETE /api/poultry-orders/:id - Delete PoultryOrder
+      √ should delete poultry order successfully [POSITIVE] (146 ms)
+      √ should return 404 for non-existent order [NEGATIVE] (96 ms)
+
+2026-03-07 17:43:02 [[31MERROR[39M]: notNull Violation: User.lastName cannot be null,
+notNull Violation: User.email cannot be null,
+notNull Violation: User.phone cannot be null {"service":"wings-api","environment":"test","method":"POST","url":"/api/users","stack":"SequelizeValidationError: notNull Violation: User.lastName cannot be null,\nnotNull Violation: User.email cannot be null,\nnotNull Violation: User.phone cannot be null\n    at InstanceValidator._validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:78:13)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at InstanceValidator._validateAndRunHooks (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:111:7)\n    at InstanceValidator.validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:93:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4077:7)\n    at Function.create (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:2305:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\userController.js:9:18","body":{"username":"user_1772885582911","firstName":"John"}}
+2026-03-07 17:43:03 [[31MERROR[39M]: Validation error: Validation isEmail on email failed {"service":"wings-api","environment":"test","method":"POST","url":"/api/users","stack":"SequelizeValidationError: Validation error: Validation isEmail on email failed\n    at InstanceValidator._validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:78:13)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at InstanceValidator._validateAndRunHooks (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:111:7)\n    at InstanceValidator.validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:93:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4077:7)\n    at Function.create (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:2305:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\userController.js:9:18","body":{"username":"testuser_1772885579304","firstName":"John","lastName":"Doe","email":"invalid-email","phone":"9876543210","role":"driver","status":"Active"}}
+2026-03-07 17:43:03 [[31MERROR[39M]: Validation error {"service":"wings-api","environment":"test","method":"POST","url":"/api/users","stack":"Error: \n    at Query.run (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\postgres\\query.js:76:25)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\sequelize.js:650:28\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at PostgresQueryInterface.insert (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\abstract\\query-interface.js:795:21)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4154:35)\n    at Function.create (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:2305:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\userController.js:9:18","body":{"username":"user_1772885583103","firstName":"John","lastName":"Doe","email":"diff_1772885583142@example.com","phone":"9876543210","role":"driver","status":"Active"}}
+2026-03-07 17:43:03 [[31MERROR[39M]: Validation error {"service":"wings-api","environment":"test","method":"POST","url":"/api/users","stack":"Error: \n    at Query.run (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\postgres\\query.js:76:25)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\sequelize.js:650:28\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at PostgresQueryInterface.insert (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\abstract\\query-interface.js:795:21)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4154:35)\n    at Function.create (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:2305:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\userController.js:9:18","body":{"username":"diff_1772885583281","firstName":"John","lastName":"Doe","email":"user_1772885583256@example.com","phone":"9876543210","role":"driver","status":"Active"}}
+2026-03-07 17:43:03 [[31MERROR[39M]: Validation error: Validation isIn on role failed {"service":"wings-api","environment":"test","method":"POST","url":"/api/users","stack":"SequelizeValidationError: Validation error: Validation isIn on role failed\n    at InstanceValidator._validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:78:13)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at InstanceValidator._validateAndRunHooks (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:111:7)\n    at InstanceValidator.validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:93:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4077:7)\n    at Function.create (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:2305:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\userController.js:9:18","body":{"username":"testuser_1772885579304","firstName":"John","lastName":"Doe","email":"john_1772885579304@example.com","phone":"9876543210","role":"superuser","status":"Active"}}
+2026-03-07 17:43:04 [[31MERROR[39M]: Validation error {"service":"wings-api","environment":"test","method":"PUT","url":"/api/users/417","stack":"Error: \n    at Query.run (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\postgres\\query.js:76:25)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\sequelize.js:650:28\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at PostgresQueryInterface.update (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\abstract\\query-interface.js:898:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4154:35)\n    at model.update (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4343:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\userController.js:54:5","body":{"email":"test_1772885584467@example.com"}}
+2026-03-07 17:43:04 [[31MERROR[39M]: Validation error {"service":"wings-api","environment":"test","method":"PUT","url":"/api/users/419","stack":"Error: \n    at Query.run (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\postgres\\query.js:76:25)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\sequelize.js:650:28\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at PostgresQueryInterface.update (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\abstract\\query-interface.js:898:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4154:35)\n    at model.update (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4343:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\userController.js:54:5","body":{"username":"testuser_1772885584607"}}
+2026-03-07 17:43:04 [[31MERROR[39M]: Validation error: Validation isEmail on email failed {"service":"wings-api","environment":"test","method":"PUT","url":"/api/users/420","stack":"SequelizeValidationError: Validation error: Validation isEmail on email failed\n    at InstanceValidator._validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:78:13)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at InstanceValidator._validateAndRunHooks (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:111:7)\n    at InstanceValidator.validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:93:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4077:7)\n    at model.update (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4343:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\userController.js:54:5","body":{"email":"invalid-email"}}
+2026-03-07 17:43:04 [[31MERROR[39M]: Validation error: Validation isIn on role failed {"service":"wings-api","environment":"test","method":"PUT","url":"/api/users/421","stack":"SequelizeValidationError: Validation error: Validation isIn on role failed\n    at InstanceValidator._validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:78:13)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at InstanceValidator._validateAndRunHooks (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:111:7)\n    at InstanceValidator.validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:93:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4077:7)\n    at model.update (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4343:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\userController.js:54:5","body":{"role":"superuser"}}
+PASS tests/integration/api/users.api.test.js (6.452 s)
+  User API - Integration Tests
+    POST /api/users - Create User
+      √ should create a user with valid data (277 ms)
+      √ should reject user with missing required fields (117 ms)
+      √ should reject user with invalid email (74 ms)
+      √ should reject duplicate username (141 ms)
+      √ should reject duplicate email (123 ms)
+      √ should set default role and status (70 ms)
+      √ should accept all valid roles (137 ms)
+      √ should reject invalid role (79 ms)
+    GET /api/users - Get All Users
+      √ should return all users (96 ms)
+      √ should exclude soft deleted users (104 ms)
+      √ should include all required user properties (85 ms)
+    GET /api/users/:id - Get User by ID
+      √ should return user by valid ID (74 ms)
+      √ should return 404 for non-existent user (71 ms)
+      √ should return 404 for soft deleted user (100 ms)
+    PUT /api/users/:id - Update User
+      √ should update user with valid data (149 ms)
+      √ should return 404 for non-existent user (122 ms)
+      √ should reject duplicate email (129 ms)
+      √ should reject duplicate username (153 ms)
+      √ should reject invalid email format (106 ms)
+      √ should reject invalid role (100 ms)
+    DELETE /api/users/:id - Delete User
+      √ should soft delete user successfully (100 ms)
+      √ should return 404 for non-existent user (92 ms)
+      √ should exclude deleted user from GET requests (122 ms)
+
+PASS tests/integration/api/orders.api.test.js (6.828 s)
+  ShopOrder API - Integration Tests
+    POST /api/orders - Create ShopOrder
+      √ should create order with valid data [POSITIVE] (455 ms)
+      √ should generate orderCode from shopCode [POSITIVE] (145 ms)
+      √ should reject order without shopName [NEGATIVE] (75 ms)
+      √ should reject order without shopCode [NEGATIVE] (71 ms)
+      √ should generate sequential orderCodes for same shopCode [POSITIVE] (194 ms)
+      √ should set status to Ordered by default [POSITIVE] (115 ms)
+    GET /api/orders - Get All ShopOrders
+      √ should return all orders [POSITIVE] (78 ms)
+      √ should include order data with all fields [POSITIVE] (155 ms)
+    GET /api/orders/:id - Get ShopOrder by ID
+      √ should return order by valid ID [POSITIVE] (123 ms)
+      √ should return 404 for non-existent order [NEGATIVE] (105 ms)
+    PUT /api/orders/:id - Update ShopOrder
+      √ should update order with valid data [POSITIVE] (188 ms)
+      √ should return 404 for non-existent order [NEGATIVE] (109 ms)
+      √ should handle order status transitions [POSITIVE] (274 ms)
+    DELETE /api/orders/:id - Delete ShopOrder
+      √ should delete order successfully [POSITIVE] (173 ms)
+      √ should return 404 for non-existent order [NEGATIVE] (99 ms)
+
+2026-03-07 17:43:17 [[31MERROR[39M]: notNull Violation: Vehicle.registrationNumber cannot be null {"service":"wings-api","environment":"test","method":"POST","url":"/api/vehicles","stack":"SequelizeValidationError: notNull Violation: Vehicle.registrationNumber cannot be null\n    at InstanceValidator._validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:78:13)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at InstanceValidator._validateAndRunHooks (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:111:7)\n    at InstanceValidator.validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:93:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4077:7)\n    at Function.create (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:2305:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\vehicleController.js:9:21","body":{"vehicleType":"van","henCapacity":300,"status":"Active"}}
+2026-03-07 17:43:17 [[31MERROR[39M]: Validation error {"service":"wings-api","environment":"test","method":"POST","url":"/api/vehicles","stack":"Error: \n    at Query.run (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\postgres\\query.js:76:25)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\sequelize.js:650:28\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at PostgresQueryInterface.insert (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\abstract\\query-interface.js:795:21)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4154:35)\n    at Function.create (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:2305:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\vehicleController.js:9:21","body":{"registrationNumber":"REG_1772885597293","vehicleType":"truck","henCapacity":500,"status":"Active"}}
+2026-03-07 17:43:17 [[31MERROR[39M]: Validation error: Validation isIn on vehicleType failed {"service":"wings-api","environment":"test","method":"POST","url":"/api/vehicles","stack":"SequelizeValidationError: Validation error: Validation isIn on vehicleType failed\n    at InstanceValidator._validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:78:13)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at InstanceValidator._validateAndRunHooks (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:111:7)\n    at InstanceValidator.validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:93:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4077:7)\n    at Function.create (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:2305:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\vehicleController.js:9:21","body":{"registrationNumber":"REG_1772885597468","vehicleType":"helicopter","henCapacity":500,"status":"Active"}}
+2026-03-07 17:43:18 [[31MERROR[39M]: Validation error: Validation isIn on vehicleType failed {"service":"wings-api","environment":"test","method":"PUT","url":"/api/vehicles/303","stack":"SequelizeValidationError: Validation error: Validation isIn on vehicleType failed\n    at InstanceValidator._validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:78:13)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at InstanceValidator._validateAndRunHooks (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:111:7)\n    at InstanceValidator.validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:93:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4077:7)\n    at model.update (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4343:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\vehicleController.js:54:5","body":{"vehicleType":"boat"}}
+PASS tests/integration/api/vehicles.api.test.js (6.312 s)
+  Vehicle API - Integration Tests
+    POST /api/vehicles - Create Vehicle
+      √ should create vehicle with valid data [POSITIVE] (379 ms)
+      √ should reject vehicle without registrationNumber [NEGATIVE] (158 ms)
+      √ should reject duplicate registrationNumber [NEGATIVE] (186 ms)
+      √ should reject invalid vehicleType [NEGATIVE] (99 ms)
+    GET /api/vehicles - Get All Vehicles
+      √ should return all vehicles [POSITIVE] (107 ms)
+      √ should include all vehicle properties [NEGATIVE - edge case] (93 ms)
+    GET /api/vehicles/:id - Get Vehicle by ID
+      √ should return vehicle by valid ID [POSITIVE] (93 ms)
+      √ should return 404 for non-existent vehicle [NEGATIVE] (78 ms)
+    PUT /api/vehicles/:id - Update Vehicle
+      √ should update vehicle with valid data [POSITIVE] (118 ms)
+      √ should return 404 for non-existent vehicle [NEGATIVE] (84 ms)
+      √ should reject invalid vehicleType on update [NEGATIVE] (107 ms)
+    DELETE /api/vehicles/:id - Delete Vehicle
+      √ should delete vehicle successfully [POSITIVE] (111 ms)
+      √ should return 404 for non-existent vehicle [NEGATIVE] (77 ms)
+
+2026-03-07 17:43:23 [[31MERROR[39M]: notNull Violation: PoultryFarm.code cannot be null {"service":"wings-api","environment":"test","method":"POST","url":"/api/poultry-farms","stack":"SequelizeValidationError: notNull Violation: PoultryFarm.code cannot be null\n    at InstanceValidator._validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:78:13)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at InstanceValidator._validateAndRunHooks (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:111:7)\n    at InstanceValidator.validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:93:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4077:7)\n    at Function.create (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:2305:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\poultryFarmController.js:9:18","body":{"name":"Farm Name"}}
+2026-03-07 17:43:23 [[31MERROR[39M]: notNull Violation: PoultryFarm.name cannot be null {"service":"wings-api","environment":"test","method":"POST","url":"/api/poultry-farms","stack":"SequelizeValidationError: notNull Violation: PoultryFarm.name cannot be null\n    at InstanceValidator._validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:78:13)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at InstanceValidator._validateAndRunHooks (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:111:7)\n    at InstanceValidator.validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:93:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4077:7)\n    at Function.create (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:2305:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\poultryFarmController.js:9:18","body":{"code":"FARM_1772885603238"}}
+2026-03-07 17:43:23 [[31MERROR[39M]: Validation error {"service":"wings-api","environment":"test","method":"POST","url":"/api/poultry-farms","stack":"Error: \n    at Query.run (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\postgres\\query.js:76:25)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\sequelize.js:650:28\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at PostgresQueryInterface.insert (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\abstract\\query-interface.js:795:21)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4154:35)\n    at Function.create (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:2305:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\poultryFarmController.js:9:18","body":{"code":"FARM_1772885603318","name":"Farm 2"}}
+2026-03-07 17:43:24 [[31MERROR[39M]: Validation error {"service":"wings-api","environment":"test","method":"PUT","url":"/api/poultry-farms/334","stack":"Error: \n    at Query.run (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\postgres\\query.js:76:25)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\sequelize.js:650:28\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at PostgresQueryInterface.update (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\abstract\\query-interface.js:898:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4154:35)\n    at model.update (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4343:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\poultryFarmController.js:54:5","body":{"code":"FARM_1772885604142"}}
+PASS tests/integration/api/poultryFarms.api.test.js (6.025 s)
+  PoultryFarm API - Integration Tests
+    POST /api/poultry-farms - Create PoultryFarm
+      √ should create poultry farm with valid data [POSITIVE] (330 ms)
+      √ should reject farm without code [NEGATIVE] (128 ms)
+      √ should reject farm without name [NEGATIVE] (84 ms)
+      √ should reject duplicate code [NEGATIVE] (131 ms)
+      √ should set status to Active by default [POSITIVE] (83 ms)
+    GET /api/poultry-farms - Get All PoultryFarms
+      √ should return all poultry farms [POSITIVE] (93 ms)
+      √ should include farm data with all fields [POSITIVE] (102 ms)
+    GET /api/poultry-farms/:id - Get PoultryFarm by ID
+      √ should return farm by valid ID [POSITIVE] (95 ms)
+      √ should return 404 for non-existent farm [NEGATIVE] (77 ms)
+    PUT /api/poultry-farms/:id - Update PoultryFarm
+      √ should update farm with valid data [POSITIVE] (124 ms)
+      √ should return 404 for non-existent farm [NEGATIVE] (109 ms)
+      √ should reject duplicate code on update [NEGATIVE] (114 ms)
+    DELETE /api/poultry-farms/:id - Delete PoultryFarm
+      √ should delete farm successfully [POSITIVE] (124 ms)
+      √ should return 404 for non-existent farm [NEGATIVE] (82 ms)
+
+2026-03-07 17:43:28 [[31MERROR[39M]: notNull Violation: HenType.code cannot be null {"service":"wings-api","environment":"test","method":"POST","url":"/api/hen-types","stack":"SequelizeValidationError: notNull Violation: HenType.code cannot be null\n    at InstanceValidator._validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:78:13)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at InstanceValidator._validateAndRunHooks (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:111:7)\n    at InstanceValidator.validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:93:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4077:7)\n    at Function.create (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:2305:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\henTypeController.js:9:21","body":{"name":"Leghorn"}}
+2026-03-07 17:43:28 [[31MERROR[39M]: notNull Violation: HenType.name cannot be null {"service":"wings-api","environment":"test","method":"POST","url":"/api/hen-types","stack":"SequelizeValidationError: notNull Violation: HenType.name cannot be null\n    at InstanceValidator._validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:78:13)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at InstanceValidator._validateAndRunHooks (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:111:7)\n    at InstanceValidator.validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:93:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4077:7)\n    at Function.create (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:2305:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\henTypeController.js:9:21","body":{"code":"HT_1772885608927"}}
+2026-03-07 17:43:29 [[31MERROR[39M]: Validation error {"service":"wings-api","environment":"test","method":"POST","url":"/api/hen-types","stack":"Error: \n    at Query.run (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\postgres\\query.js:76:25)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\sequelize.js:650:28\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at PostgresQueryInterface.insert (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\abstract\\query-interface.js:795:21)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4154:35)\n    at Function.create (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:2305:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\henTypeController.js:9:21","body":{"code":"HT_1772885609000","name":"Breed 2"}}
+2026-03-07 17:43:29 [[31MERROR[39M]: Validation error {"service":"wings-api","environment":"test","method":"PUT","url":"/api/hen-types/70","stack":"Error: \n    at Query.run (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\postgres\\query.js:76:25)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\sequelize.js:650:28\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at PostgresQueryInterface.update (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\abstract\\query-interface.js:898:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4154:35)\n    at model.update (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4343:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\henTypeController.js:54:5","body":{"code":"HT_1772885609583"}}
+PASS tests/integration/api/hentypes.api.test.js (5.4 s)
+  HenType API - Integration Tests
+    POST /api/hen-types - Create HenType
+      √ should create hen type with valid data [POSITIVE] (340 ms)
+      √ should reject hen type without code [NEGATIVE] (117 ms)
+      √ should reject hen type without name [NEGATIVE] (71 ms)
+      √ should reject duplicate code [NEGATIVE] (132 ms)
+    GET /api/hen-types - Get All HenTypes
+      √ should return all hen types [POSITIVE] (78 ms)
+      √ should include all hen type properties [POSITIVE] (73 ms)
+    GET /api/hen-types/:id - Get HenType by ID
+      √ should return hen type by valid ID [POSITIVE] (71 ms)
+      √ should return 404 for non-existent hen type [NEGATIVE] (72 ms)
+    PUT /api/hen-types/:id - Update HenType
+      √ should update hen type with valid data [POSITIVE] (77 ms)
+      √ should return 404 for non-existent hen type [NEGATIVE] (72 ms)
+      √ should reject duplicate code on update [NEGATIVE] (119 ms)
+    DELETE /api/hen-types/:id - Delete HenType
+      √ should delete hen type successfully [POSITIVE] (95 ms)
+      √ should return 404 for non-existent hen type [NEGATIVE] (79 ms)
+
+2026-03-07 17:43:34 [[31MERROR[39M]: notNull Violation: Shop.code cannot be null {"service":"wings-api","environment":"test","method":"POST","url":"/api/shops","stack":"SequelizeValidationError: notNull Violation: Shop.code cannot be null\n    at InstanceValidator._validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:78:13)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at InstanceValidator._validateAndRunHooks (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:111:7)\n    at InstanceValidator.validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:93:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4077:7)\n    at Function.create (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:2305:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\shopController.js:9:18","body":{"name":"Shop Name"}}
+2026-03-07 17:43:34 [[31MERROR[39M]: notNull Violation: Shop.name cannot be null {"service":"wings-api","environment":"test","method":"POST","url":"/api/shops","stack":"SequelizeValidationError: notNull Violation: Shop.name cannot be null\n    at InstanceValidator._validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:78:13)\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at InstanceValidator._validateAndRunHooks (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:111:7)\n    at InstanceValidator.validate (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\instance-validator.js:93:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4077:7)\n    at Function.create (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:2305:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\shopController.js:9:18","body":{"code":"SHOP_1772885614198"}}
+2026-03-07 17:43:34 [[31MERROR[39M]: Validation error {"service":"wings-api","environment":"test","method":"POST","url":"/api/shops","stack":"Error: \n    at Query.run (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\postgres\\query.js:76:25)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\sequelize.js:650:28\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at PostgresQueryInterface.insert (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\abstract\\query-interface.js:795:21)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4154:35)\n    at Function.create (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:2305:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\shopController.js:9:18","body":{"code":"SHOP_1772885614271","name":"Shop 2"}}
+2026-03-07 17:43:34 [[31MERROR[39M]: Validation error {"service":"wings-api","environment":"test","method":"PUT","url":"/api/shops/83","stack":"Error: \n    at Query.run (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\postgres\\query.js:76:25)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\sequelize.js:650:28\n    at processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at PostgresQueryInterface.update (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\dialects\\abstract\\query-interface.js:898:12)\n    at model.save (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4154:35)\n    at model.update (C:\\Users\\karth\\KarGo Apps\\wings-api\\node_modules\\sequelize\\src\\model.js:4343:12)\n    at C:\\Users\\karth\\KarGo Apps\\wings-api\\controllers\\shopController.js:54:5","body":{"code":"SHOP_1772885614867"}}
+PASS tests/integration/api/shops.api.test.js (5.263 s)
+  Shop API - Integration Tests
+    POST /api/shops - Create Shop
+      √ should create shop with valid data [POSITIVE] (312 ms)
+      √ should reject shop without code [NEGATIVE] (135 ms)
+      √ should reject shop without name [NEGATIVE] (71 ms)
+      √ should reject duplicate code [NEGATIVE] (127 ms)
+    GET /api/shops - Get All Shops
+      √ should return all shops [POSITIVE] (81 ms)
+      √ should include default status Active [POSITIVE] (83 ms)
+    GET /api/shops/:id - Get Shop by ID
+      √ should return shop by valid ID [POSITIVE] (76 ms)
+      √ should return 404 for non-existent shop [NEGATIVE] (72 ms)
+    PUT /api/shops/:id - Update Shop
+      √ should update shop with valid data [POSITIVE] (81 ms)
+      √ should return 404 for non-existent shop [NEGATIVE] (72 ms)
+      √ should reject duplicate code on update [NEGATIVE] (107 ms)
+    DELETE /api/shops/:id - Delete Shop
+      √ should delete shop successfully [POSITIVE] (97 ms)
+      √ should return 404 for non-existent shop [NEGATIVE] (74 ms)
+
+PASS tests/integration/api/deliveryRoutes.api.test.js (5.278 s)
+  Delivery Routes API - Integration Tests
+    GET /api/delivery-routes - List all routes
+      √ should return all delivery routes grouped by poultry order [POSITIVE] (370 ms)
+    GET /api/delivery-routes/available-orders - Available Shops
+      √ should return shop orders not assigned to any route [POSITIVE] (99 ms)
+    POST /api/delivery-routes/assign - Routing assignment
+      √ should assign shop orders to a poultry order route [POSITIVE] (150 ms)
+      √ should fail if poultry order code is missing [NEGATIVE] (99 ms)
+    GET /api/delivery-routes/:id - Route manifest
+      √ should return full route details with assigned orders [POSITIVE] (100 ms)
+      √ should return 404 for missing route [NEGATIVE] (92 ms)
+    DELETE /api/delivery-routes/order/:orderId - Unassign order
+      √ should remove a shop order from a route [POSITIVE] (97 ms)
+
+PASS tests/integration/api/deliveries.api.test.js
+  Delivery API - Integration Tests
+    POST /api/deliveries - Create Delivery
+      √ should create delivery and update order status [POSITIVE] (366 ms)
+      √ should reject delivery without orderId [NEGATIVE] (83 ms)
+      √ should handle delivery creation correctly [POSITIVE] (95 ms)
+    GET /api/deliveries - Get All Deliveries
+      √ should return all deliveries [POSITIVE] (75 ms)
+    GET /api/deliveries/:id - Get Delivery by ID
+      √ should return delivery by valid ID [POSITIVE] (79 ms)
+    DELETE /api/deliveries/:id - Delete Delivery
+      √ should delete delivery and revert order status [POSITIVE] (117 ms)
+
+Test Suites: 9 passed, 9 total
+Tests:       123 passed, 123 total
+Snapshots:   0 total
+Time:        56.012 s
+Ran all test suites matching tests/integration.

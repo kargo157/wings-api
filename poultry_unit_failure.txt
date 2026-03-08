@@ -1,0 +1,38 @@
+FAIL tests/units/controllers/poultryorder.controller.test.js (16.958 s)
+  PoultryOrder Controller - Unit Tests
+    PoultryOrder CRUD Operations [POSITIVE Cases]
+      × should handle poultry order creation successfully (663 ms)
+      √ should retrieve poultry order successfully (841 ms)
+      √ should update poultry order successfully (1125 ms)
+      √ should delete poultry order successfully (968 ms)
+    PoultryOrder CRUD Operations [NEGATIVE Cases]
+      √ should reject order with missing poultryOrderCode (1062 ms)
+      √ should reject order with missing poultryFarmId (1079 ms)
+      √ should reject order with missing birds (639 ms)
+      √ should reject order with invalid birds count (634 ms)
+      √ should return 404 for non-existent order (651 ms)
+      √ should return 404 when updating non-existent order (583 ms)
+      √ should return 404 when deleting non-existent order (618 ms)
+
+  ● PoultryOrder Controller - Unit Tests › PoultryOrder CRUD Operations [POSITIVE Cases] › should handle poultry order creation successfully
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 201
+    Received: 400
+
+    [0m [90m 45 |[39m             [36mconst[39m response [33m=[39m [36mawait[39m request(app)[33m.[39mpost(apiPath)[33m.[39msend(data)[33m;[39m
+     [90m 46 |[39m
+    [31m[1m>[22m[39m[90m 47 |[39m             expect(response[33m.[39mstatus)[33m.[39mtoBe([35m201[39m)[33m;[39m
+     [90m    |[39m                                     [31m[1m^[22m[39m
+     [90m 48 |[39m             expect(response[33m.[39mbody[33m.[39msuccess)[33m.[39mtoBe([36mtrue[39m)[33m;[39m
+     [90m 49 |[39m         })[33m;[39m
+     [90m 50 |[39m[0m
+
+      at Object.toBe (tests/units/controllers/poultryorder.controller.test.js:47:37)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 10 passed, 11 total
+Snapshots:   0 total
+Time:        17.068 s
+Ran all test suites matching tests/units/controllers/poultryorder.controller.test.js.

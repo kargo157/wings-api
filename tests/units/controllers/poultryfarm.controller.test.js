@@ -13,7 +13,7 @@ describe('PoultryFarm Controller - Unit Tests', () => {
   describe('PoultryFarm CRUD Operations [POSITIVE Cases]', () => {
     it('should handle poultry farm creation successfully', async () => {
       const data = {
-        code: `FARM_${Date.now()}`,
+        code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Central Farm',
         location: 'North Region',
         owner: 'Owner Name',
@@ -27,7 +27,7 @@ describe('PoultryFarm Controller - Unit Tests', () => {
 
     it('should retrieve poultry farm successfully', async () => {
       const farm = await PoultryFarm.create({
-        code: `FARM_${Date.now()}`,
+        code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Test Farm',
       });
 
@@ -40,7 +40,7 @@ describe('PoultryFarm Controller - Unit Tests', () => {
 
     it('should update poultry farm successfully', async () => {
       const farm = await PoultryFarm.create({
-        code: `FARM_${Date.now()}`,
+        code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Original',
       });
 
@@ -54,7 +54,7 @@ describe('PoultryFarm Controller - Unit Tests', () => {
 
     it('should delete poultry farm successfully', async () => {
       const farm = await PoultryFarm.create({
-        code: `FARM_${Date.now()}`,
+        code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Delete Me',
       });
 
@@ -76,7 +76,7 @@ describe('PoultryFarm Controller - Unit Tests', () => {
     it('should reject poultry farm with missing name', async () => {
       const response = await request(app)
         .post(apiPath)
-        .send({ code: `FARM_${Date.now()}` });
+        .send({ code: `FARM_${Date.now() + Math.random().toString(36).substring(2, 7)}` });
 
       expect(response.status).toBe(400);
       expect(response.body.success).toBe(false);

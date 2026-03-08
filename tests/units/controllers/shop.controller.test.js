@@ -13,7 +13,7 @@ describe('Shop Controller - Unit Tests', () => {
   describe('Shop CRUD Operations [POSITIVE Cases]', () => {
     it('should handle shop creation successfully', async () => {
       const data = {
-        code: `SHOP_${Date.now()}`,
+        code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Main Market',
         owner: 'John Doe',
         phoneNumber: '9876543210',
@@ -28,7 +28,7 @@ describe('Shop Controller - Unit Tests', () => {
 
     it('should retrieve shop successfully', async () => {
       const shop = await Shop.create({
-        code: `SHOP_${Date.now()}`,
+        code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Market',
       });
 
@@ -41,7 +41,7 @@ describe('Shop Controller - Unit Tests', () => {
 
     it('should update shop successfully', async () => {
       const shop = await Shop.create({
-        code: `SHOP_${Date.now()}`,
+        code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Original',
       });
 
@@ -55,7 +55,7 @@ describe('Shop Controller - Unit Tests', () => {
 
     it('should delete shop successfully', async () => {
       const shop = await Shop.create({
-        code: `SHOP_${Date.now()}`,
+        code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Delete Me',
       });
 
@@ -77,7 +77,7 @@ describe('Shop Controller - Unit Tests', () => {
     it('should reject shop with missing name', async () => {
       const response = await request(app)
         .post(apiPath)
-        .send({ code: `SHOP_${Date.now()}` });
+        .send({ code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}` });
 
       expect(response.status).toBe(400);
       expect(response.body.success).toBe(false);

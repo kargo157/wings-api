@@ -14,9 +14,9 @@ describe('Delivery API - Integration Tests', () => {
   beforeEach(async () => {
     // Setup a test order to link deliveries to
     testOrder = await ShopOrder.create({
-      orderCode: `DOC_${Date.now()}`,
+      orderCode: `DOC_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
       shopName: 'Delivery Test Shop',
-      shopCode: `DTS_${Date.now()}`,
+      shopCode: `DTS_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
       status: 'Ordered'
     });
   });

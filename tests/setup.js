@@ -15,10 +15,8 @@ beforeAll(async () => {
   try {
     // Ensure database connection
     await sequelize.authenticate();
-    // Sync database for tests with alter: true to ensure columns exist
-    await sequelize.sync({ force: false, alter: true });
   } catch (error) {
-    console.error('Database setup error:', error.message);
+    console.error('Database connection error:', error.message);
     throw error;
   }
 });
@@ -31,23 +29,15 @@ afterAll(async () => {
       await sequelize.close();
     }
   } catch (error) {
-    console.error('Error closing database:', error.message);
+    // Only log if it's not a connection closed error
+    if (!error.message.includes('connection is closed')) {
+      console.error('Error closing database:', error.message);
+    }
   }
 });
 
-// Clear database before each test
-beforeEach(async () => {
-  try {
-    const tables = Object.keys(sequelize.models);
-    for (const table of tables) {
-      if (sequelize.models[table]) {
-        await sequelize.models[table].destroy({ where: {}, force: true });
-      }
-    }
-  } catch (error) {
-    console.error('Error clearing database:', error.message);
-  }
-});
+// Note: No beforeEach clearing is performed here.
+// Baseline data seeded in globalSetup.js is persisted throughout the test run.
 
 // Suppress console output during tests
 const originalLog = console.log;

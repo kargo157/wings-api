@@ -43,7 +43,7 @@ describe('Shop Model - Unit Tests', () => {
   describe('Create Operation - Positive Case', () => {
     it('should create shop with required fields', async () => {
       const data = {
-        code: `SHOP_${Date.now()}`,
+        code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Main Market',
         owner: 'John Doe',
         phoneNumber: '9876543210',
@@ -73,13 +73,13 @@ describe('Shop Model - Unit Tests', () => {
     it('should reject shop without name', async () => {
       await expect(
         Shop.create({
-          code: `SHOP_${Date.now()}`,
+          code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         })
       ).rejects.toThrow();
     });
 
     it('should reject duplicate code', async () => {
-      const code = `SHOP_${Date.now()}`;
+      const code = `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
       await Shop.create({
         code,
         name: 'Shop 1',
@@ -106,7 +106,7 @@ describe('Shop Model - Unit Tests', () => {
   describe('Read Operations - Positive Case', () => {
     it('should find shop by primary key', async () => {
       const created = await Shop.create({
-        code: `SHOP_${Date.now()}`,
+        code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Retail Shop',
         location: 'City Center',
       });
@@ -129,7 +129,7 @@ describe('Shop Model - Unit Tests', () => {
   describe('Update Operation - Positive Case', () => {
     it('should update shop fields', async () => {
       const shop = await Shop.create({
-        code: `SHOP_${Date.now()}`,
+        code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Original Name',
         status: 'Active',
         discountPrice: 5.0,
@@ -149,8 +149,8 @@ describe('Shop Model - Unit Tests', () => {
 
   describe('Update Operation - Negative Case', () => {
     it('should reject update with duplicate code', async () => {
-      const code1 = `SHOP_${Date.now()}`;
-      const code2 = `SHOP_${Date.now() + 1}`;
+      const code1 = `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`;
+      const code2 = `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7) + 1}`;
 
       const shop1 = await Shop.create({
         code: code1,
@@ -169,7 +169,7 @@ describe('Shop Model - Unit Tests', () => {
   describe('Delete Operation - Positive Case', () => {
     it('should delete shop successfully', async () => {
       const shop = await Shop.create({
-        code: `SHOP_${Date.now()}`,
+        code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Delete Me Shop',
       });
 
@@ -184,7 +184,7 @@ describe('Shop Model - Unit Tests', () => {
   describe('Delete Operation - Negative Case', () => {
     it('should not find shop after deletion', async () => {
       const shop = await Shop.create({
-        code: `SHOP_${Date.now()}`,
+        code: `SHOP_${Date.now() + Math.random().toString(36).substring(2, 7)}`,
         name: 'Temporary Shop',
       });
 
