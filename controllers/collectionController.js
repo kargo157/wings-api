@@ -237,37 +237,32 @@ const createCollection = catchAsync(async (req, res) => {
     }
 
     let activeCollectedById = collectedById;
-    let agent = null;
-    if (activeCollectedById) {
-        agent = await User.findByPk(activeCollectedById);
-        if (!agent) throw new ApiError(404, 'Collection agent (user) not found');
-    }
+    let agent = await (activeCollectedById ? User.findByPk(activeCollectedById) : User.findOne({ where: { role: { [Op.in]: ['admin', 'manager'] } } }));
 
-    if (!activeCollectedById) {
-        const firstAgent = await User.findOne({ where: { role: { [Op.in]: ['admin', 'manager'] } } });
-        activeCollectedById = firstAgent ? firstAgent.id : null;
-        if (activeCollectedById) agent = await User.findByPk(activeCollectedById);
-    }
+    if (!agent) throw new ApiError(404, 'No valid collection agent found');
+    activeCollectedById = agent.id;
 
-    // Driver collections (Vehicle source OR presence of driver/vehicle OR collected by a driver)
-    const isDriverAgent = agent && agent.role?.toLowerCase() === 'driver';
-    const isDriverCollection = source === 'Vehicle' || !!driverId || !!vehicleId || isDriverAgent;
-    let activeStatus = isDriverCollection ? 'Collected' : 'Verified';
+    const isDriverAgent = agent.role?.toLowerCase() === 'driver';
 
-    // If source is Shop but agent is a driver, we still want to keep the driver/vehicle context
-    // but we can keep the source label as is, or switch it. The UI should decide based on role.
-    const isDirectFixed = (source === 'Shop' && !isDriverAgent);
+    // cleanSource: Force source to 'Vehicle' if collected by a driver, otherwise use provided source
+    const cleanSource = isDriverAgent ? 'Vehicle' : source;
+    // Status Logic: Driver collections stay in 'Collected' (To Verify). Office staff are 'Verified'.
+    const cleanStatus = isDriverAgent ? 'Collected' : 'Verified';
+
+    // Clean IDs: If office staff (Direct Shop collection), nullify vehicle/driver IDs.
+    // If driver, ensure we have the driverId set (either from input or agent ID).
+    const isDirect = !isDriverAgent && cleanSource === 'Shop';
 
     const newCollection = await Collection.create({
         shopId,
         orderId: orderId || null,
         collectedById: activeCollectedById,
-        vehicleId: isDirectFixed ? null : (vehicleId || null),
-        driverId: isDirectFixed ? null : (driverId || (isDriverAgent ? activeCollectedById : null)),
+        vehicleId: isDirect ? null : (vehicleId || null),
+        driverId: isDirect ? null : (driverId || (isDriverAgent ? activeCollectedById : null)),
         amountCollected: parseFloat(amountCollected),
         paymentMode,
-        source,
-        status: activeStatus,
+        source: cleanSource,
+        status: cleanStatus,
         notes: notes || null,
         billNumber: billNumber || null,
         collectedAt: collectedAt ? new Date(collectedAt) : new Date(),
@@ -311,14 +306,29 @@ const updateCollection = catchAsync(async (req, res) => {
         throw new ApiError(400, 'A verified collection can only be cancelled, not edited');
     }
 
-    const isDirect = (source !== undefined ? source : collection.source) === 'Shop';
+    // Determine agent and role for validation
+    const activeCollectedById = collectedById !== undefined ? collectedById : collection.collectedById;
+    const agent = await User.findByPk(activeCollectedById);
+    const isDriverAgent = agent?.role?.toLowerCase() === 'driver';
+
+    // Normalize source and status based on agent role
+    const activeSource = source !== undefined ? source : collection.source;
+    const cleanSource = isDriverAgent ? 'Vehicle' : activeSource;
+
+    // Status Logic: Only update status if explicitly provided or if agent role forces it
+    let cleanStatus = status !== undefined ? status : collection.status;
+    if (isDriverAgent && cleanStatus === 'Verified') {
+        cleanStatus = 'Collected'; // Cannot be verified if still with driver
+    }
+
+    const isDirect = !isDriverAgent && cleanSource === 'Shop';
 
     await collection.update({
         ...(amountCollected !== undefined && { amountCollected: parseFloat(amountCollected) }),
         ...(paymentMode !== undefined && { paymentMode }),
-        ...(source !== undefined && { source }),
-        ...(status !== undefined && { status }),
-        ...(collectedById !== undefined && { collectedById }),
+        source: cleanSource,
+        status: cleanStatus,
+        collectedById: activeCollectedById,
         vehicleId: isDirect ? null : (vehicleId !== undefined ? vehicleId : collection.vehicleId),
         driverId: isDirect ? null : (driverId !== undefined ? driverId : collection.driverId),
         ...(notes !== undefined && { notes }),
