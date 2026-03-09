@@ -128,9 +128,7 @@ const getCollectionsByShop = catchAsync(async (req, res) => {
                 as: 'collections',
                 required: false,
                 where: { status: { [Op.ne]: 'Cancelled' } },
-                include: [
-                    { model: User, as: 'collectedBy', required: false, attributes: ['id', 'firstName', 'lastName', 'username'] },
-                ],
+                include: collectionIncludes,
             },
             {
                 model: ShopOrder,
@@ -168,11 +166,7 @@ const getCollectionsByShop = catchAsync(async (req, res) => {
 const getCollectionsByVehicle = catchAsync(async (req, res) => {
     const collections = await Collection.findAll({
         where: { status: { [Op.ne]: 'Cancelled' }, vehicleId: { [Op.ne]: null } },
-        include: [
-            { model: Vehicle, as: 'vehicle', required: false, attributes: ['id', 'registrationNumber', 'vehicleType'] },
-            { model: Shop, as: 'shop', attributes: ['id', 'code', 'name'] },
-            { model: User, as: 'collectedBy', required: false, attributes: ['id', 'firstName', 'lastName', 'username'] },
-        ],
+        include: collectionIncludes,
         order: [['collectedAt', 'DESC']],
     });
 
@@ -243,21 +237,33 @@ const createCollection = catchAsync(async (req, res) => {
     }
 
     let activeCollectedById = collectedById;
-    // Driver collections (Vehicle source) must start as 'Collected' for verification workflow
-    let activeStatus = (source === 'Vehicle') ? 'Collected' : 'Verified';
+    let agent = null;
+    if (activeCollectedById) {
+        agent = await User.findByPk(activeCollectedById);
+        if (!agent) throw new ApiError(404, 'Collection agent (user) not found');
+    }
 
     if (!activeCollectedById) {
         const firstAgent = await User.findOne({ where: { role: { [Op.in]: ['admin', 'manager'] } } });
         activeCollectedById = firstAgent ? firstAgent.id : null;
+        if (activeCollectedById) agent = await User.findByPk(activeCollectedById);
     }
 
-    const isDirect = source === 'Shop';
+    // Driver collections (Vehicle source OR presence of driver/vehicle OR collected by a driver)
+    const isDriverAgent = agent && agent.role?.toLowerCase() === 'driver';
+    const isDriverCollection = source === 'Vehicle' || !!driverId || !!vehicleId || isDriverAgent;
+    let activeStatus = isDriverCollection ? 'Collected' : 'Verified';
+
+    // If source is Shop but agent is a driver, we still want to keep the driver/vehicle context
+    // but we can keep the source label as is, or switch it. The UI should decide based on role.
+    const isDirectFixed = (source === 'Shop' && !isDriverAgent);
+
     const newCollection = await Collection.create({
         shopId,
         orderId: orderId || null,
         collectedById: activeCollectedById,
-        vehicleId: isDirect ? null : (vehicleId || null),
-        driverId: isDirect ? null : (driverId || null),
+        vehicleId: isDirectFixed ? null : (vehicleId || null),
+        driverId: isDirectFixed ? null : (driverId || (isDriverAgent ? activeCollectedById : null)),
         amountCollected: parseFloat(amountCollected),
         paymentMode,
         source,
