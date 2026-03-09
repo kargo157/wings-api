@@ -109,7 +109,7 @@ Seeders populate the database with sample/test data. Only use on dev or a fresh 
 
 | Script | When to Use |
 |---|---|
-| `npm run db:force-reset` | **Nuclear reset** — drops all tables, re-migrates, re-seeds. Use when DB is broken or schema is out of sync. |
+| `npm run db:force-reset` | **Nuclear reset** — drops all tables + ENUMs, runs all migrations, then seeds. Single command to get a clean working DB. |
 
 ### PM2 — Production Process Manager
 
