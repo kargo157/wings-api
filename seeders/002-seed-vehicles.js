@@ -71,6 +71,10 @@ module.exports = {
     "deletedAt": null
   }
 ]);
+    // Reset auto-increment sequence to max id
+    await queryInterface.sequelize.query(
+      `SELECT setval('vehicles_id_seq', (SELECT COALESCE(MAX(id), 0) FROM vehicles));`
+    );
   },
 
   async down(queryInterface, Sequelize) {

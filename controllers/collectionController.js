@@ -226,21 +226,18 @@ const createCollection = catchAsync(async (req, res) => {
         if (!vehicle) throw new ApiError(404, 'Vehicle not found');
     }
 
-    if (collectedById) {
-        const agent = await User.findByPk(collectedById);
-        if (!agent) throw new ApiError(404, 'Collection agent (user) not found');
-    }
+    // Single lookup: find the collecting agent (or fall back to any admin/manager)
+    let agent = collectedById
+        ? await User.findByPk(collectedById)
+        : await User.findOne({ where: { role: { [Op.in]: ['admin', 'manager'] } } });
+
+    if (!agent) throw new ApiError(404, 'No valid collection agent found');
+    const activeCollectedById = agent.id;
 
     if (driverId) {
         const driver = await User.findByPk(driverId);
         if (!driver) throw new ApiError(404, 'Driver not found');
     }
-
-    let activeCollectedById = collectedById;
-    let agent = await (activeCollectedById ? User.findByPk(activeCollectedById) : User.findOne({ where: { role: { [Op.in]: ['admin', 'manager'] } } }));
-
-    if (!agent) throw new ApiError(404, 'No valid collection agent found');
-    activeCollectedById = agent.id;
 
     const isDriverAgent = agent.role?.toLowerCase() === 'driver';
 
@@ -306,19 +303,23 @@ const updateCollection = catchAsync(async (req, res) => {
         throw new ApiError(400, 'A verified collection can only be cancelled, not edited');
     }
 
-    // Determine agent and role for validation
-    const activeCollectedById = collectedById !== undefined ? collectedById : collection.collectedById;
-    const agent = await User.findByPk(activeCollectedById);
+    // Determine agent and role for validation.
+    // Only look up the new agent if collectedById is explicitly being changed in this request.
+    const isChangingCollector = collectedById !== undefined;
+    const activeCollectedById = isChangingCollector ? collectedById : collection.collectedById;
+    const agent = activeCollectedById ? await User.findByPk(activeCollectedById) : null;
     const isDriverAgent = agent?.role?.toLowerCase() === 'driver';
 
-    // Normalize source and status based on agent role
+    // Normalize source based on the (possibly new) agent role
     const activeSource = source !== undefined ? source : collection.source;
     const cleanSource = isDriverAgent ? 'Vehicle' : activeSource;
 
-    // Status Logic: Only update status if explicitly provided or if agent role forces it
+    // Status Logic: Only restrict driver-verification when the COLLECTOR is being actively
+    // changed to a driver. If office is just setting status (without changing collectedById),
+    // allow the status update (e.g. office verifying a driver's collected payment).
     let cleanStatus = status !== undefined ? status : collection.status;
-    if (isDriverAgent && cleanStatus === 'Verified') {
-        cleanStatus = 'Collected'; // Cannot be verified if still with driver
+    if (isChangingCollector && isDriverAgent && cleanStatus === 'Verified') {
+        cleanStatus = 'Collected'; // Driver cannot self-verify; must be verified by office
     }
 
     const isDirect = !isDriverAgent && cleanSource === 'Shop';

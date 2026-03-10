@@ -53,7 +53,7 @@ const Collection = sequelize.define('Collection', {
         defaultValue: 'Cash',
     },
 
-    // Source of collection: directly from the Shop or from the Vehicle driver
+    // Source of collection: directly from the Shop agent or from the Vehicle driver
     source: {
         type: DataTypes.ENUM('Shop', 'Vehicle'),
         allowNull: false,

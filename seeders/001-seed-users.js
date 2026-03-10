@@ -123,6 +123,10 @@ module.exports = {
     "deletedAt": null
   }
 ]);
+    // Reset auto-increment sequence to max id
+    await queryInterface.sequelize.query(
+      `SELECT setval('users_id_seq', (SELECT COALESCE(MAX(id), 0) FROM users));`
+    );
   },
 
   async down(queryInterface, Sequelize) {
