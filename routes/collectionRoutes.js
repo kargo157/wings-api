@@ -1,4 +1,5 @@
-const express = require('express');
+const validate = require('../middleware/validate');
+const collectionValidation = require('../validations/collectionValidation');
 const {
     getAllCollections,
     getCollectionsByShop,
@@ -22,10 +23,10 @@ router.get('/by-vehicle', getCollectionsByVehicle);
 router.get('/order/:orderId', getCollectionsByOrder);
 
 // Create a new collection record (supports partial payments)
-router.post('/', createCollection);
+router.post('/', validate(collectionValidation.createCollection), createCollection);
 
 // Update or cancel a specific collection record
-router.put('/:id', updateCollection);
-router.delete('/:id', cancelCollection);
+router.put('/:id', validate(collectionValidation.updateCollection), updateCollection);
+router.delete('/:id', validate({ params: collectionValidation.updateCollection.params }), cancelCollection);
 
 module.exports = router;
