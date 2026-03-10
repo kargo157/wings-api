@@ -653,7 +653,6 @@ paths:
                   shopCode: SH001
                   status: Delivered
                   orderDate: "2025-12-18T08:00:00Z"
-                  scheduledDeliveryDate: "2025-12-19T10:00:00Z"
                   assignedVehicleId: v001-uuid-1234
                   orderDetails:
                     - henType: boiler
@@ -1884,9 +1883,6 @@ components:
         orderDate:
           type: string
           format: date-time
-        scheduledDeliveryDate:
-          type: string
-          format: date-time
         assignedVehicleId:
           type: integer
           nullable: true
@@ -1953,9 +1949,6 @@ components:
         orderDate:
           type: string
           format: date-time
-        scheduledDeliveryDate:
-          type: string
-          format: date-time
         assignedVehicleId:
           type: integer
         driverId:
@@ -1986,9 +1979,6 @@ components:
         status:
           type: string
           enum: [Ordered, Out For Delivery, Cancelled, Delivered]
-        scheduledDeliveryDate:
-          type: string
-          format: date-time
         assignedVehicleId:
           type: integer
         driverId:

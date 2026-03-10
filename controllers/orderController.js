@@ -17,7 +17,6 @@ const transformOrderResponse = (order) => {
     shopName: plainOrder.shopName,
     shopCode: plainOrder.shopCode,
     orderDate: plainOrder.orderDate,
-    scheduledDeliveryDate: plainOrder.scheduledDeliveryDate,
     assignedVehicleId: plainOrder.assignedVehicleId,
     assignedVehicleNo: plainOrder.vehicle ? plainOrder.vehicle.registrationNumber : null,
     driverId: plainOrder.driverId,

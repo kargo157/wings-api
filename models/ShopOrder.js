@@ -37,10 +37,6 @@ const ShopOrder = sequelize.define('ShopOrder', {
         allowNull: false,
         defaultValue: DataTypes.NOW,
     },
-    scheduledDeliveryDate: {
-        type: DataTypes.DATE,
-        allowNull: true,
-    },
     assignedVehicleId: {
         type: DataTypes.INTEGER,
         allowNull: true,

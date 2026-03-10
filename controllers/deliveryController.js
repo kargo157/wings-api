@@ -73,7 +73,7 @@ const getDeliveryById = catchAsync(async (req, res) => {
                 as: 'vehicle',
                 attributes: ['registrationNumber']
             }],
-            attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'orderDate', 'scheduledDeliveryDate'],
+            attributes: ['orderId', 'orderCode', 'shopName', 'shopCode', 'orderDate'],
         }],
     });
 
@@ -340,7 +340,7 @@ const getDeliverySummary = catchAsync(async (req, res) => {
             as: 'driver',
             attributes: ['id', 'firstName', 'lastName']
         }],
-        order: [['scheduledDeliveryDate', 'ASC']]
+        order: [['orderDate', 'ASC']]
     });
 
     const groupedByDate = {};
@@ -358,10 +358,10 @@ const getDeliverySummary = catchAsync(async (req, res) => {
     });
 
     shopOrders.forEach(order => {
-        if (!order.scheduledDeliveryDate) return;
+        if (!order.orderDate) return;
 
-        // Anchor to PoultryOrder date if exists, otherwise fallback to shop order's scheduled date
-        const dateKey = poDateMap[order.poultryOrderCode] || new Date(order.scheduledDeliveryDate).toISOString().slice(0, 10);
+        // Anchor to PoultryOrder date if exists, otherwise fallback to shop order's order date
+        const dateKey = poDateMap[order.poultryOrderCode] || new Date(order.orderDate).toISOString().slice(0, 10);
 
         if (!groupedByDate[dateKey]) {
             groupedByDate[dateKey] = {
