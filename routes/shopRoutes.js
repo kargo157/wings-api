@@ -7,12 +7,15 @@ const {
     deleteShop,
 } = require('../controllers/shopController');
 
+const validate = require('../middleware/validate');
+const shopValidation = require('../validations/shopValidation');
+
 const router = express.Router();
 
-router.post('/', createShop);
+router.post('/', validate(shopValidation.createShop), createShop);
 router.get('/', getAllShops);
-router.get('/:id', getShopById);
-router.put('/:id', updateShop);
-router.delete('/:id', deleteShop);
+router.get('/:id', validate({ params: shopValidation.updateShop.params }), getShopById);
+router.put('/:id', validate(shopValidation.updateShop), updateShop);
+router.delete('/:id', validate({ params: shopValidation.updateShop.params }), deleteShop);
 
 module.exports = router;

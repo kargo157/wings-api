@@ -2,17 +2,32 @@ const Joi = require('joi');
 const ApiError = require('../utils/ApiError');
 
 const validate = (schema) => (req, res, next) => {
-    const { value, error } = Joi.compile(schema)
+    const validSchema = {};
+    ['params', 'query', 'body'].forEach((key) => {
+        if (schema[key]) {
+            validSchema[key] = schema[key];
+        }
+    });
+
+    const object = {};
+    Object.keys(validSchema).forEach((key) => {
+        object[key] = req[key];
+    });
+
+    const { value, error } = Joi.compile(validSchema)
         .prefs({ errors: { label: 'key' }, abortEarly: false })
-        .validate(req.body);
+        .validate(object);
 
     if (error) {
         const errorMessage = error.details.map((details) => details.message).join(', ');
         return next(new ApiError(400, errorMessage));
     }
     
-    // Assign validated value back to req.body
-    Object.assign(req.body, value);
+    // Assign validated values back to the request object
+    Object.keys(value).forEach((key) => {
+        req[key] = value[key];
+    });
+    
     return next();
 };
 

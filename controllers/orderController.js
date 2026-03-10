@@ -1,6 +1,7 @@
 const { ShopOrder, Shop, Vehicle, Delivery, PoultryOrder, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
+const logger = require('../utils/logger');
 const { updatePoultryOrderDeliveredWeight, updatePoultryOrderStatus } = require('../utils/poultryCalculations');
 const { updateOrderAmount } = require('../utils/priceCalculations');
 
@@ -117,10 +118,10 @@ const createOrder = catchAsync(async (req, res) => {
     // Update PoultryOrder deliveredWeight in background
     if (completeOrder.poultryOrderCode) {
       updatePoultryOrderDeliveredWeight(completeOrder.poultryOrderCode).catch(err =>
-        console.error('Failed to update poultry weight:', err)
+        logger.error('Failed to update poultry weight:', err)
       );
       updatePoultryOrderStatus(completeOrder.poultryOrderCode).catch(err =>
-        console.error('Failed to update poultry status:', err)
+        logger.error('Failed to update poultry status:', err)
       );
     }
 
@@ -261,10 +262,10 @@ const updateOrder = catchAsync(async (req, res) => {
     // Update PoultryOrder deliveredWeight in background
     if (updatedOrder.poultryOrderCode) {
       updatePoultryOrderDeliveredWeight(updatedOrder.poultryOrderCode).catch(err =>
-        console.error('Failed to update poultry weight:', err)
+        logger.error('Failed to update poultry weight:', err)
       );
       updatePoultryOrderStatus(updatedOrder.poultryOrderCode).catch(err =>
-        console.error('Failed to update poultry status:', err)
+        logger.error('Failed to update poultry status:', err)
       );
     }
 
@@ -281,10 +282,10 @@ const updateOrder = catchAsync(async (req, res) => {
     // If the poultry order code changed, we also need to update the old one
     if (oldPoultryOrderCode && oldPoultryOrderCode !== updatedOrder.poultryOrderCode) {
       updatePoultryOrderDeliveredWeight(oldPoultryOrderCode).catch(err =>
-        console.error('Failed to update OLD poultry weight:', err)
+        logger.error('Failed to update OLD poultry weight:', err)
       );
       updatePoultryOrderStatus(oldPoultryOrderCode).catch(err =>
-        console.error('Failed to update OLD poultry status:', err)
+        logger.error('Failed to update OLD poultry status:', err)
       );
     }
 
@@ -315,10 +316,10 @@ const deleteOrder = catchAsync(async (req, res) => {
 
   if (poultryOrderCode) {
     updatePoultryOrderDeliveredWeight(poultryOrderCode).catch(err =>
-      console.error('Failed to update poultry weight:', err)
+      logger.error('Failed to update poultry weight:', err)
     );
     updatePoultryOrderStatus(poultryOrderCode).catch(err =>
-      console.error('Failed to update poultry status:', err)
+      logger.error('Failed to update poultry status:', err)
     );
   }
 
