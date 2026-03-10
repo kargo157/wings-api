@@ -30,6 +30,10 @@ module.exports = {
     "updatedAt": "2026-03-04T15:21:01.177Z"
   }
 ]);
+    // Reset auto-increment sequence to max id
+    await queryInterface.sequelize.query(
+      `SELECT setval('hen_types_id_seq', (SELECT COALESCE(MAX(id), 0) FROM hen_types));`
+    );
   },
 
   async down(queryInterface, Sequelize) {
