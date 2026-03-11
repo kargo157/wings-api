@@ -3,7 +3,7 @@ const Joi = require('joi');
 const maintenanceRecord = Joi.object().keys({
   date: Joi.date().iso().required(),
   price: Joi.number().min(0).required(),
-  details: Joi.string().required(),
+  details: Joi.string().allow('', null).optional(), // Details are optional
 });
 
 const dieselRecord = Joi.object().keys({

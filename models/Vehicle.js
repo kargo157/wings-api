@@ -61,8 +61,8 @@ const Vehicle = sequelize.define('Vehicle', {
                     throw new Error('maintenance must be an array');
                 }
                 value.forEach((record, index) => {
-                    if (!record.date || !record.price || !record.details) {
-                        throw new Error(`maintenance[${index}] must have date, price, and details`);
+                    if (!record.date || !record.price) {
+                        throw new Error(`maintenance[${index}] must have date and price (details are optional)`);
                     }
                     if (typeof record.price !== 'number' || record.price < 0) {
                         throw new Error(`maintenance[${index}].price must be a non-negative number`);
