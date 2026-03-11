@@ -75,6 +75,26 @@ const Vehicle = sequelize.define('Vehicle', {
         type: DataTypes.DATE,
         allowNull: true,
     },
+    insuranceDate: {
+        type: DataTypes.DATE,
+        allowNull: true,
+    },
+    fcDueDate: {
+        type: DataTypes.DATE,
+        allowNull: true,
+    },
+    taxDate: {
+        type: DataTypes.DATE,
+        allowNull: true,
+    },
+    permitDate: {
+        type: DataTypes.DATE,
+        allowNull: true,
+    },
+    pollutionDate: {
+        type: DataTypes.DATE,
+        allowNull: true,
+    },
     avgMileage: {
         type: DataTypes.DECIMAL(5, 2),
         allowNull: true,
