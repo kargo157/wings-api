@@ -23,6 +23,13 @@ const HenType = sequelize.define('HenType', {
         type: DataTypes.TEXT,
         allowNull: true,
     },
+    avgWeightPerHen: {
+        type: DataTypes.DECIMAL(5, 2),
+        allowNull: true,
+        validate: {
+            min: 0,
+        },
+    },
 }, {
     tableName: 'hen_types',
     timestamps: true,
