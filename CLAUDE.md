@@ -1,3 +1,7 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
 # WINGS API — Claude Onboarding Guide
 
 ## What This Project Is
@@ -22,6 +26,9 @@ It manages poultry farms, shop orders, deliveries, payment collections, and expe
 | Database | PostgreSQL (AWS Aurora) | 15.x |
 | API Docs | Swagger UI + OpenAPI 3.0 | latest |
 | Logging | Winston + Morgan | latest |
+| Validation | Joi | 18.x |
+| Security | Helmet + Rate Limiting | 8.x, 8.x |
+| Testing | Jest + Supertest | 29.x, 6.x |
 | Process Manager | PM2 | 6.x |
 | Dev Reload | nodemon | 3.x |
 
@@ -68,8 +75,11 @@ npm run dev
 | `DB_POOL_MAX` | Max DB connections | `10` |
 | `DB_POOL_MIN` | Min DB connections | `2` |
 | `DB_LOGGING` | Log SQL queries | `true` |
+| `CLIENT_URL` | Frontend URL (CORS) | `http://localhost:5173` |
 
 For AWS Aurora/RDS production, set `DB_SSL=true` and use the cluster endpoint as `DB_HOST`.
+
+**Test Database**: Tests use a separate database configured in `.env.test`. Create this file with the same structure but pointing to a test database (e.g., `wings_test`).
 
 ---
 
@@ -110,6 +120,23 @@ Seeders populate the database with sample/test data. Only use on dev or a fresh 
 | Script | When to Use |
 |---|---|
 | `npm run db:force-reset` | **Nuclear reset** — drops all tables + ENUMs, runs all migrations, then seeds. Single command to get a clean working DB. |
+
+### Testing
+
+Tests use Jest with integration and unit test suites. Tests run against a separate test database (`.env.test`).
+
+| Script | When to Use |
+|---|---|
+| `npm test` | Run all tests (units + integration) with coverage report |
+| `npm run test:watch` | Run tests in watch mode (re-run on file changes) |
+| `npm run test:unit` | Run unit tests only (models, controllers, middleware) |
+| `npm run test:integration` | Run integration tests only (API endpoint tests) |
+| `npm run test:models` | Run only model-specific tests |
+| `npm run test:controllers` | Run only controller-specific tests |
+| `npm run test:api` | Run only API integration tests |
+| `npm run test:coverage` | Generate coverage report |
+
+**Important test behavior**: Tests automatically clear all database tables before each test to ensure clean isolation. This is intentional—do not try to preserve state between tests.
 
 ### PM2 — Production Process Manager
 
@@ -185,29 +212,15 @@ wings-api/
 │   ├── deliveryExpenseRoutes.js
 │   └── poultryStatsRoutes.js
 ├── migrations/               # Sequelize migrations (one per table/change)
-│   ├── 001-create-users.js
-│   ├── 002-create-vehicles.js
-│   ├── 003-create-hen-types.js
-│   ├── 004-create-poultry-farms.js
-│   ├── 005-create-shops.js
-│   ├── 006-create-shop-orders.js
-│   ├── 007-create-deliveries.js
-│   ├── 008-create-poultry-orders.js
-│   ├── 009-create-collections.js
-│   └── 010-create-delivery-expenses.js
 ├── seeders/                  # Sample data (mirrors migration order)
-│   ├── 001-seed-users.js
-│   ├── 002-seed-vehicles.js
-│   ├── 003-seed-hen-types.js
-│   ├── 004-seed-poultry-farms.js
-│   ├── 005-seed-shops.js
-│   ├── 006-seed-poultry-orders.js
-│   ├── 007-seed-shop-orders.js
-│   ├── 008-seed-deliveries.js
-│   ├── 009-seed-collections.js
-│   └── 010-seed-delivery-expenses.js
 ├── middleware/
-│   └── errorHandler.js       # Global error handler (Sequelize-aware)
+│   ├── errorHandler.js       # Global error handler (Sequelize-aware)
+│   └── validate.js           # Joi request validation middleware
+├── tests/
+│   ├── setup.js              # Jest setup — DB sync and cleanup
+│   ├── testUtils.js          # Helper functions for creating test data
+│   ├── units/                # Unit tests (models, controllers, middleware)
+│   └── integration/          # Integration API tests
 ├── utils/
 │   ├── ApiError.js           # Custom error class with statusCode
 │   ├── catchAsync.js         # Wraps async controllers to catch rejections
@@ -220,12 +233,11 @@ wings-api/
 │   ├── downloadRdsCertificate.js
 │   └── verifyRdsConnection.js
 ├── logs/                     # Auto-generated log files (git-ignored)
-│   ├── combined.log
-│   ├── error.log
-│   └── database.log
 ├── .env                      # Local credentials (git-ignored)
 ├── .env.example              # Template — copy to .env
+├── .env.test                 # Test database configuration
 ├── ecosystem.config.js       # PM2 configuration
+├── jest.config.js            # Jest test framework configuration
 └── .sequelizerc              # Tells Sequelize-CLI where migrations/seeders live
 ```
 
@@ -308,6 +320,60 @@ Updated automatically by `poultryCalculations.js`.
 
 ---
 
+## Request Validation Pattern
+
+Use the `validate` middleware with Joi schemas to validate request params, query, and body:
+
+```javascript
+const { Router } = require('express');
+const validate = require('../middleware/validate');
+const Joi = require('joi');
+const controller = require('../controllers/userController');
+
+const router = Router();
+
+router.post('/', validate({
+    body: Joi.object().keys({
+        username: Joi.string().required(),
+        email: Joi.string().email().required(),
+        role: Joi.string().valid('driver', 'manager', 'admin').required(),
+    })
+}), controller.createUser);
+
+module.exports = router;
+```
+
+Validation errors automatically return a 400 response with detailed field messages via `errorHandler` middleware.
+
+---
+
+## Response Format
+
+All API responses follow a consistent structure:
+
+**Success Response (2xx)**:
+```json
+{
+  "success": true,
+  "data": { /* entity or array of entities */ },
+  "count": 5
+}
+```
+
+**Error Response (4xx, 5xx)**:
+```json
+{
+  "success": false,
+  "error": "ValidationError",
+  "message": "Validation failed",
+  "details": [
+    { "field": "email", "message": "email is required" }
+  ]
+}
+```
+
+---
+
 ## Adding a New Feature (Typical Workflow)
 
 1. Create migration: `npm run migration:create -- --name add-my-feature`
@@ -316,10 +382,12 @@ Updated automatically by `poultryCalculations.js`.
 4. Add/update Sequelize model in `models/`
 5. Register associations in `models/index.js`
 6. Write controller in `controllers/`
-7. Write route in `routes/`
+7. Create route handler in `routes/` with Joi validation middleware
 8. Register route in `app.js`
 9. Update `openapi.yaml` with new endpoints and schemas
-10. Copy updated `openapi.yaml` to the frontend and run `npm run generate:api`
+10. Add unit tests for models/controllers in `tests/units/`
+11. Add integration tests for API endpoints in `tests/integration/api/`
+12. Run `npm test` to verify tests pass
 
 ---
 
@@ -338,6 +406,69 @@ const getUser = catchAsync(async (req, res) => {
 - `catchAsync` forwards any thrown error to the global `errorHandler` middleware
 - `ApiError(statusCode, message)` produces structured JSON error responses
 - Sequelize errors (validation, unique constraint, FK) are caught and formatted automatically
+
+---
+
+## Testing
+
+### Test Structure
+
+Tests are organized into two main categories:
+- **Unit tests** (`tests/units/`) - Test individual components (models, controllers, middleware)
+- **Integration tests** (`tests/integration/api/`) - End-to-end API tests
+
+### Running Tests
+
+```bash
+# Run all tests with coverage
+npm test
+
+# Run tests in watch mode (re-run on file changes)
+npm run test:watch
+
+# Run only unit tests
+npm run test:unit
+
+# Run only integration tests
+npm run test:integration
+
+# Run specific test suites
+npm run test:models
+npm run test:controllers
+npm run test:api
+
+# Generate coverage report
+npm run test:coverage
+```
+
+### Test Setup & Isolation
+
+- **Setup file**: `tests/setup.js` initializes the test database before all tests
+- **Test isolation**: All tables are automatically cleared before each test to ensure clean state
+- **Test utilities**: `tests/testUtils.js` provides helpers like `createTestUser()`, `createTestUsers()`, and response validators
+- **Test database**: Uses separate database specified in `.env.test`
+
+### Example Test Pattern
+
+```javascript
+describe('User API - Integration Tests', () => {
+  it('should create a user with valid data', async () => {
+    const userData = { username: 'john', email: 'john@example.com', role: 'driver' };
+    const response = await request(app).post('/api/users').send(userData);
+
+    expect(response.status).toBe(201);
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.username).toBe('john');
+  });
+
+  it('should reject invalid data', async () => {
+    const response = await request(app).post('/api/users').send({ username: 'john' }); // Missing email
+
+    expect(response.status).toBe(400);
+    expect(response.body.success).toBe(false);
+  });
+});
+```
 
 ---
 
@@ -361,4 +492,10 @@ npm run pm2:logs
 
 # Check Swagger docs
 open http://localhost:3000/api-docs
+
+# Run tests with coverage
+npm test
+
+# Run tests in watch mode
+npm run test:watch
 ```
