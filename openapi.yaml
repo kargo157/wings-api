@@ -2042,15 +2042,39 @@ components:
           type: string
         owner:
           type: string
-        phoneNumber:
-          type: string
-        location:
-          type: string
         status:
           type: string
           enum: [Active, Inactive]
+        zone:
+          type: string
+          description: Shop zone/area
+        city:
+          type: string
+          description: City name
+        district:
+          type: string
+          description: District name
+        state:
+          type: string
+          description: State name
+        pin_code:
+          type: string
+          description: Postal code
+        country:
+          type: string
+          description: Country name
+          default: India
         discountPrice:
           type: number
+          description: Deduction from order billing
+        additionalPrice:
+          type: number
+          description: Additional price markup/deduction
+        choosePrice:
+          type: string
+          enum: [CTBTA, CPWA]
+          nullable: true
+          description: Selected price type from Rates model
         createdAt:
           type: string
           format: date-time
@@ -2074,16 +2098,41 @@ components:
           type: string
         owner:
           type: string
-        phoneNumber:
-          type: string
-        location:
-          type: string
         status:
           type: string
           enum: [Active, Inactive]
           default: Active
+        zone:
+          type: string
+          description: Shop zone/area
+        city:
+          type: string
+          description: City name
+        district:
+          type: string
+          description: District name
+        state:
+          type: string
+          description: State name
+        pin_code:
+          type: string
+          description: Postal code
+        country:
+          type: string
+          description: Country name
+          default: India
         discountPrice:
           type: number
+          description: Deduction from order billing
+          minimum: 0
+        additionalPrice:
+          type: number
+          description: Additional price markup/deduction
+          minimum: 0
+        choosePrice:
+          type: string
+          enum: [CTBTA, CPWA]
+          description: Selected price type from Rates model
 
     ShopOrder:
       type: object
