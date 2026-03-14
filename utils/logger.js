@@ -8,6 +8,22 @@ if (!fs.existsSync(logsDir)) {
     fs.mkdirSync(logsDir);
 }
 
+const SENSITIVE_FIELDS = ['password', 'token', 'apiKey', 'secret', 'creditCard', 'cvv'];
+
+const redact = (obj) => {
+    if (!obj || typeof obj !== 'object') return obj;
+    const redacted = Array.isArray(obj) ? [...obj] : { ...obj };
+    
+    for (const key in redacted) {
+        if (SENSITIVE_FIELDS.some(field => key.toLowerCase().includes(field.toLowerCase()))) {
+            redacted[key] = '[REDACTED]';
+        } else if (typeof redacted[key] === 'object') {
+            redacted[key] = redact(redacted[key]);
+        }
+    }
+    return redacted;
+};
+
 /**
  * Custom log format
  */
@@ -25,9 +41,9 @@ const customFormat = winston.format.combine(
     }) => {
         let msg = `${timestamp} [${level.toUpperCase()}]: ${message}`;
 
-        // Add metadata if present
+        // Add metadata if present (redacted)
         if (Object.keys(metadata).length > 0) {
-            msg += ` ${JSON.stringify(metadata)}`;
+            msg += ` ${JSON.stringify(redact(metadata))}`;
         }
 
         return msg;

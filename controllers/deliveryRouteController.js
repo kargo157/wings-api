@@ -439,7 +439,6 @@ const getDeliveriesByVehicle = catchAsync(async (req, res) => {
                 shopCode: o.shopCode,
                 shopId: o.shopId,
                 status: o.status,
-                scheduledDeliveryDate: o.scheduledDeliveryDate,
                 deliveredAt: o.deliveredAt,
                 amount: o.amount,
                 poultryOrderCode: o.poultryOrderCode,

@@ -128,9 +128,7 @@ const getCollectionsByShop = catchAsync(async (req, res) => {
                 as: 'collections',
                 required: false,
                 where: { status: { [Op.ne]: 'Cancelled' } },
-                include: [
-                    { model: User, as: 'collectedBy', required: false, attributes: ['id', 'firstName', 'lastName', 'username'] },
-                ],
+                include: collectionIncludes,
             },
             {
                 model: ShopOrder,
@@ -168,11 +166,7 @@ const getCollectionsByShop = catchAsync(async (req, res) => {
 const getCollectionsByVehicle = catchAsync(async (req, res) => {
     const collections = await Collection.findAll({
         where: { status: { [Op.ne]: 'Cancelled' }, vehicleId: { [Op.ne]: null } },
-        include: [
-            { model: Vehicle, as: 'vehicle', required: false, attributes: ['id', 'registrationNumber', 'vehicleType'] },
-            { model: Shop, as: 'shop', attributes: ['id', 'code', 'name'] },
-            { model: User, as: 'collectedBy', required: false, attributes: ['id', 'firstName', 'lastName', 'username'] },
-        ],
+        include: collectionIncludes,
         order: [['collectedAt', 'DESC']],
     });
 
@@ -232,36 +226,40 @@ const createCollection = catchAsync(async (req, res) => {
         if (!vehicle) throw new ApiError(404, 'Vehicle not found');
     }
 
-    if (collectedById) {
-        const agent = await User.findByPk(collectedById);
-        if (!agent) throw new ApiError(404, 'Collection agent (user) not found');
-    }
+    // Single lookup: find the collecting agent (or fall back to any admin/manager)
+    let agent = collectedById
+        ? await User.findByPk(collectedById)
+        : await User.findOne({ where: { role: { [Op.in]: ['admin', 'manager'] } } });
+
+    if (!agent) throw new ApiError(404, 'No valid collection agent found');
+    const activeCollectedById = agent.id;
 
     if (driverId) {
         const driver = await User.findByPk(driverId);
         if (!driver) throw new ApiError(404, 'Driver not found');
     }
 
-    let activeCollectedById = collectedById;
-    // Driver collections (Vehicle source) must start as 'Collected' for verification workflow
-    let activeStatus = (source === 'Vehicle') ? 'Collected' : 'Verified';
+    const isDriverAgent = agent.role?.toLowerCase() === 'driver';
 
-    if (!activeCollectedById) {
-        const firstAgent = await User.findOne({ where: { role: { [Op.in]: ['admin', 'manager'] } } });
-        activeCollectedById = firstAgent ? firstAgent.id : null;
-    }
+    // cleanSource: Force source to 'Vehicle' if collected by a driver, otherwise use provided source
+    const cleanSource = isDriverAgent ? 'Vehicle' : source;
+    // Status Logic: Driver collections stay in 'Collected' (To Verify). Office staff are 'Verified'.
+    const cleanStatus = isDriverAgent ? 'Collected' : 'Verified';
 
-    const isDirect = source === 'Shop';
+    // Clean IDs: If office staff (Direct Shop collection), nullify vehicle/driver IDs.
+    // If driver, ensure we have the driverId set (either from input or agent ID).
+    const isDirect = !isDriverAgent && cleanSource === 'Shop';
+
     const newCollection = await Collection.create({
         shopId,
         orderId: orderId || null,
         collectedById: activeCollectedById,
         vehicleId: isDirect ? null : (vehicleId || null),
-        driverId: isDirect ? null : (driverId || null),
+        driverId: isDirect ? null : (driverId || (isDriverAgent ? activeCollectedById : null)),
         amountCollected: parseFloat(amountCollected),
         paymentMode,
-        source,
-        status: activeStatus,
+        source: cleanSource,
+        status: cleanStatus,
         notes: notes || null,
         billNumber: billNumber || null,
         collectedAt: collectedAt ? new Date(collectedAt) : new Date(),
@@ -305,14 +303,33 @@ const updateCollection = catchAsync(async (req, res) => {
         throw new ApiError(400, 'A verified collection can only be cancelled, not edited');
     }
 
-    const isDirect = (source !== undefined ? source : collection.source) === 'Shop';
+    // Determine agent and role for validation.
+    // Only look up the new agent if collectedById is explicitly being changed in this request.
+    const isChangingCollector = collectedById !== undefined;
+    const activeCollectedById = isChangingCollector ? collectedById : collection.collectedById;
+    const agent = activeCollectedById ? await User.findByPk(activeCollectedById) : null;
+    const isDriverAgent = agent?.role?.toLowerCase() === 'driver';
+
+    // Normalize source based on the (possibly new) agent role
+    const activeSource = source !== undefined ? source : collection.source;
+    const cleanSource = isDriverAgent ? 'Vehicle' : activeSource;
+
+    // Status Logic: Only restrict driver-verification when the COLLECTOR is being actively
+    // changed to a driver. If office is just setting status (without changing collectedById),
+    // allow the status update (e.g. office verifying a driver's collected payment).
+    let cleanStatus = status !== undefined ? status : collection.status;
+    if (isChangingCollector && isDriverAgent && cleanStatus === 'Verified') {
+        cleanStatus = 'Collected'; // Driver cannot self-verify; must be verified by office
+    }
+
+    const isDirect = !isDriverAgent && cleanSource === 'Shop';
 
     await collection.update({
         ...(amountCollected !== undefined && { amountCollected: parseFloat(amountCollected) }),
         ...(paymentMode !== undefined && { paymentMode }),
-        ...(source !== undefined && { source }),
-        ...(status !== undefined && { status }),
-        ...(collectedById !== undefined && { collectedById }),
+        source: cleanSource,
+        status: cleanStatus,
+        collectedById: activeCollectedById,
         vehicleId: isDirect ? null : (vehicleId !== undefined ? vehicleId : collection.vehicleId),
         driverId: isDirect ? null : (driverId !== undefined ? driverId : collection.driverId),
         ...(notes !== undefined && { notes }),

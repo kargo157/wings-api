@@ -1,6 +1,7 @@
 const { Shop } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
+const logger = require('../utils/logger');
 
 /**
  * Create a new shop
@@ -58,9 +59,8 @@ const updateShop = catchAsync(async (req, res) => {
         const { ShopOrder } = require('../models');
         const { updateOrderAmount } = require('../utils/priceCalculations');
 
-        const orders = await ShopOrder.findAll({ where: { shopId: shop.id } });
         for (const order of orders) {
-            await updateOrderAmount(order.orderId).catch(err => console.error('Error auto-syncing amount for shop:', err));
+            await updateOrderAmount(order.orderId).catch(err => logger.error('Error auto-syncing amount for shop:', err));
         }
     }
 

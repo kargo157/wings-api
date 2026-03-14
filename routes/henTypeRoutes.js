@@ -6,13 +6,15 @@ const {
     updateHenType,
     deleteHenType,
 } = require('../controllers/henTypeController');
+const validate = require('../middleware/validate');
+const { createHenType: createHenTypeSchema, updateHenType: updateHenTypeSchema } = require('../validations/henTypeValidation');
 
 const router = express.Router();
 
-router.post('/', createHenType);
+router.post('/', validate(createHenTypeSchema), createHenType);
 router.get('/', getAllHenTypes);
 router.get('/:id', getHenTypeById);
-router.put('/:id', updateHenType);
+router.put('/:id', validate(updateHenTypeSchema), updateHenType);
 router.delete('/:id', deleteHenType);
 
 module.exports = router;

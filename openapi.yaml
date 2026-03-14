@@ -653,7 +653,6 @@ paths:
                   shopCode: SH001
                   status: Delivered
                   orderDate: "2025-12-18T08:00:00Z"
-                  scheduledDeliveryDate: "2025-12-19T10:00:00Z"
                   assignedVehicleId: v001-uuid-1234
                   orderDetails:
                     - henType: boiler
@@ -1807,6 +1806,59 @@ components:
         status:
           type: string
           enum: [Active, Inactive, Maintenance]
+        maintenance:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+                format: date-time
+              price:
+                type: number
+                minimum: 0
+              details:
+                type: string
+          example:
+            - date: "2024-03-10T10:30:00Z"
+              price: 5000
+              details: "Oil change and filter replacement"
+            - date: "2024-02-15T14:00:00Z"
+              price: 8500
+              details: "Brake pad replacement"
+        serviceDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2027-02-22"
+        avgMileage:
+          type: number
+          format: decimal
+          minimum: 0
+          nullable: true
+          example: 10.50
+          description: "Average mileage in km/L"
+        daysUntilService:
+          type: integer
+          nullable: true
+          readOnly: true
+          description: "Calculated days until next service (negative if overdue). Example: serviceDate 2027-02-22 → 346 days. Overdue service → -5 days."
+        diesel:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+                format: date-time
+              amount:
+                type: number
+                minimum: 0
+          example:
+            - date: "2024-03-10T09:15:00Z"
+              amount: 50.5
+            - date: "2024-03-05T16:45:00Z"
+              amount: 45.0
         createdAt:
           type: string
           format: date-time
@@ -1843,6 +1895,56 @@ components:
           type: string
           enum: [Active, Inactive, Maintenance]
           default: Active
+        maintenance:
+          type: array
+          items:
+            type: object
+            required:
+              - date
+              - price
+              - details
+            properties:
+              date:
+                type: string
+                format: date-time
+              price:
+                type: number
+                minimum: 0
+              details:
+                type: string
+          example:
+            - date: "2024-03-10T10:30:00Z"
+              price: 5000
+              details: "Oil change and filter replacement"
+        serviceDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2027-02-22"
+        avgMileage:
+          type: number
+          format: decimal
+          minimum: 0
+          nullable: true
+          example: 10.50
+        diesel:
+          type: array
+          items:
+            type: object
+            required:
+              - date
+              - amount
+            properties:
+              date:
+                type: string
+                format: date-time
+              amount:
+                type: number
+                minimum: 0
+          example:
+            - date: "2024-03-10T09:15:00Z"
+              amount: 50.5
+
 
     PoultryFarm:
       type: object
@@ -2004,9 +2106,6 @@ components:
         orderDate:
           type: string
           format: date-time
-        scheduledDeliveryDate:
-          type: string
-          format: date-time
         assignedVehicleId:
           type: integer
           nullable: true
@@ -2073,9 +2172,6 @@ components:
         orderDate:
           type: string
           format: date-time
-        scheduledDeliveryDate:
-          type: string
-          format: date-time
         assignedVehicleId:
           type: integer
         driverId:
@@ -2106,9 +2202,6 @@ components:
         status:
           type: string
           enum: [Ordered, Out For Delivery, Cancelled, Delivered]
-        scheduledDeliveryDate:
-          type: string
-          format: date-time
         assignedVehicleId:
           type: integer
         driverId:
