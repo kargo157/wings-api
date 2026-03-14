@@ -185,7 +185,8 @@ wings-api/
 │   ├── deliveryRouteController.js  # Route planning + order assignment
 │   ├── collectionController.js     # Payment collection (Shop/Vehicle sources)
 │   ├── DeliveryExpenseController.js
-│   └── poultryStatsController.js   # Aggregated reporting
+│   ├── poultryStatsController.js   # Aggregated reporting
+│   └── rateController.js           # Rates management (prices by hen type + date)
 ├── models/                   # Sequelize model definitions + associations
 │   ├── index.js              # Loads all models and sets up associations
 │   ├── User.js
@@ -197,7 +198,9 @@ wings-api/
 │   ├── Delivery.js
 │   ├── PoultryOrder.js
 │   ├── Collection.js
-│   └── DeliveryExpense.js
+│   ├── DeliveryExpense.js
+│   ├── Rate.js               # Pricing record with date (unique), VENCOB, CTBTA, CPWA
+│   └── RateDetail.js         # Nested pricing per hen type (rate + weight)
 ├── routes/                   # Express route definitions (thin — calls controllers)
 │   ├── userRoutes.js
 │   ├── vehicleRoutes.js
@@ -210,7 +213,8 @@ wings-api/
 │   ├── deliveryRouteRoutes.js
 │   ├── collectionRoutes.js
 │   ├── deliveryExpenseRoutes.js
-│   └── poultryStatsRoutes.js
+│   ├── poultryStatsRoutes.js
+│   └── rateRoutes.js         # Rates CRUD with date uniqueness validation
 ├── migrations/               # Sequelize migrations (one per table/change)
 ├── seeders/                  # Sample data (mirrors migration order)
 ├── middleware/
@@ -266,6 +270,8 @@ wings-api/
 | `GET` | `/api/collections/by-shop` | Collections grouped by shop |
 | `GET` | `/api/collections/by-vehicle` | Collections grouped by vehicle |
 | `GET/POST` | `/api/delivery-expenses` | Expenses list / create |
+| `GET/POST` | `/api/rates` | Rates list / create (date unique) |
+| `GET/PUT/DELETE` | `/api/rates/:id` | Get / update / delete rate |
 | `GET` | `/api/poultry-stats` | Aggregated poultry statistics |
 
 Full interactive documentation at `/api-docs` (Swagger UI).
@@ -281,13 +287,15 @@ PoultryFarm ──< PoultryOrder >── Vehicle
                     └──< ShopOrder >── Shop ──< Collection
                               │
                               └── Delivery
+
+Rate ──< RateDetail >── HenType
 ```
 
 | Table | Primary Key | Notes |
 |---|---|---|
 | `users` | INT (auto) | Soft delete (paranoid) |
 | `vehicles` | INT (auto) | Soft delete (paranoid) |
-| `hen_types` | INT (auto) | Lookup/catalog table |
+| `hen_types` | INT (auto) | Lookup/catalog table; includes `avgWeightPerHen` |
 | `poultry_farms` | INT (auto) | |
 | `shops` | INT (auto) | Soft delete (paranoid) |
 | `shop_orders` | UUID | Soft delete (paranoid) |
@@ -295,6 +303,8 @@ PoultryFarm ──< PoultryOrder >── Vehicle
 | `poultry_orders` | INT (auto) | Virtual fields: sinkage, billing amounts |
 | `collections` | UUID | Multi-source (Shop/Vehicle), multi-mode payments |
 | `delivery_expenses` | UUID | Virtual fields: kmDifference, totalExpense |
+| `rates` | INT (auto) | Date (unique), VENCOB, CTBTA, CPWA; soft delete |
+| `rate_details` | INT (auto) | Nested by rate; henTypeId, tentativeRate, avgWeightPerHen |
 
 ---
 
@@ -469,6 +479,112 @@ describe('User API - Integration Tests', () => {
   });
 });
 ```
+
+---
+
+## Rates Feature (Recent Addition)
+
+### Overview
+The Rates module manages poultry pricing by date and hen type. Key requirements:
+- **Date uniqueness**: A rate can only exist for one date (prevents duplicates)
+- **Nested pricing**: Each rate contains multiple rate details (one per hen type)
+- **Soft deletes**: Rate records are paranoid (soft delete with timestamps)
+
+### Key Models & Controllers
+
+**Rate.js**
+- `date` (DATE, unique) — main identifying field
+- `vencob`, `ctbta`, `cpwa` (DECIMAL) — three pricing parameters
+- Associations: `hasMany RateDetail`, `timestamps: true`, `paranoid: true`
+
+**RateDetail.js**
+- `henTypeId` (FK to HenType)
+- `tentativeRate`, `avgWeightPerHen` (DECIMAL, non-negative)
+- Belongs to Rate and HenType
+- No soft delete — depends on parent Rate
+
+**rateController.js**
+- `createRate` — validates date uniqueness, creates Rate + nested RateDetails in transaction
+- `updateRate` — allows editing rate values, prevents date duplicates (excludes current record)
+- `deleteRate` — soft delete cascades to RateDetails
+- `getRates` — returns all with eager-loaded rateDetails
+- `getRate` — single rate by ID with details
+
+### Key Business Logic
+
+**Date Uniqueness Check** (`rateController.js`)
+```javascript
+// Ignore time component — check only date part
+const existingRate = await Rate.findOne({
+    where: sequelize.where(
+        sequelize.fn('DATE', sequelize.col('date')),
+        '=',
+        sequelize.fn('DATE', normalizedDate)
+    )
+});
+if (existingRate) throw new ApiError(400, 'A rate already exists for this date');
+```
+
+**Transaction Support**
+- Creates transaction for atomic operations
+- If validation fails, entire operation rolls back
+- RateDetails created within same transaction as Rate
+
+**PostgreSQL Sequence Management**
+- After seeding with explicit IDs, sequences go out of sync
+- Seeders include `setval()` calls to reset sequences:
+  ```sql
+  SELECT setval('rates_id_seq', (SELECT MAX(id) FROM rates));
+  SELECT setval('rate_details_id_seq', (SELECT MAX(id) FROM rate_details));
+  ```
+
+### Request/Response Format
+
+**Create Rate** (POST `/api/rates`)
+```json
+{
+  "date": "2026-03-14",
+  "vencob": 128.50,
+  "ctbta": 100.75,
+  "cpwa": 118.25,
+  "rateDetails": [
+    { "henTypeId": 1, "tentativeRate": 128.50, "avgWeightPerHen": 2.50 },
+    { "henTypeId": 2, "tentativeRate": 118.25, "avgWeightPerHen": 2.00 },
+    { "henTypeId": 3, "tentativeRate": 100.75, "avgWeightPerHen": 1.80 }
+  ]
+}
+```
+
+**Response** (201 Created)
+```json
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "date": "2026-03-14",
+    "vencob": 128.50,
+    "ctbta": 100.75,
+    "cpwa": 118.25,
+    "rateDetails": [
+      {
+        "id": 1,
+        "rateId": 1,
+        "henTypeId": 1,
+        "tentativeRate": 128.50,
+        "avgWeightPerHen": 2.50,
+        "henType": { "id": 1, "name": "Broiler", ... }
+      },
+      ...
+    ],
+    "createdAt": "2026-03-14T10:30:00Z",
+    "updatedAt": "2026-03-14T10:30:00Z"
+  }
+}
+```
+
+### Testing
+- **Unit tests**: `tests/units/models/Rate.test.js` — model validations
+- **Integration tests**: `tests/integration/api/rates.test.js` — CRUD endpoints, date uniqueness
 
 ---
 
