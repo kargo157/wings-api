@@ -11,6 +11,8 @@ const Delivery = require('./Delivery');
 const PoultryOrder = require('./PoultryOrder');
 const Collection = require('./Collection');
 const DeliveryExpense = require('./DeliveryExpense');
+const Rate = require('./Rate');
+const RateDetail = require('./RateDetail');
 
 // Define associations
 
@@ -162,6 +164,26 @@ DeliveryExpense.belongsTo(User, {
     as: 'driver',
 });
 
+// Rate <-> RateDetail
+Rate.hasMany(RateDetail, {
+    foreignKey: 'rateId',
+    as: 'rateDetails',
+});
+RateDetail.belongsTo(Rate, {
+    foreignKey: 'rateId',
+    as: 'rate',
+});
+
+// HenType <-> RateDetail
+HenType.hasMany(RateDetail, {
+    foreignKey: 'henTypeId',
+    as: 'rateDetails',
+});
+RateDetail.belongsTo(HenType, {
+    foreignKey: 'henTypeId',
+    as: 'henType',
+});
+
 // Export all models and sequelize instance
 module.exports = {
     sequelize,
@@ -175,4 +197,6 @@ module.exports = {
     PoultryOrder,
     Collection,
     DeliveryExpense,
+    Rate,
+    RateDetail,
 };
