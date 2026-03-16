@@ -1,14 +1,28 @@
 const Joi = require('joi');
 
+const addressFields = {
+  zone: Joi.string().allow('', null),
+  city: Joi.string().allow('', null),
+  district: Joi.string().allow('', null),
+  state: Joi.string().allow('', null),
+  pin_code: Joi.string().allow('', null),
+  country: Joi.string().allow('', null),
+};
+
+const pricingFields = {
+  discountPrice: Joi.number().min(0),
+  additionalPrice: Joi.number().min(0),
+  choosePrice: Joi.string().valid('CTBTA', 'CPWA').allow('', null),
+};
+
 const createShop = {
   body: Joi.object().keys({
     code: Joi.string().required(),
     name: Joi.string().required(),
     owner: Joi.string().allow('', null),
-    phoneNumber: Joi.string().allow('', null),
-    location: Joi.string().allow('', null),
     status: Joi.string().valid('Active', 'Inactive'),
-    discountPrice: Joi.number().min(0),
+    ...addressFields,
+    ...pricingFields,
   }),
 };
 
@@ -21,10 +35,9 @@ const updateShop = {
       code: Joi.string(),
       name: Joi.string(),
       owner: Joi.string().allow('', null),
-      phoneNumber: Joi.string().allow('', null),
-      location: Joi.string().allow('', null),
       status: Joi.string().valid('Active', 'Inactive'),
-      discountPrice: Joi.number().min(0),
+      ...addressFields,
+      ...pricingFields,
     })
     .min(1),
 };

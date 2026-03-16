@@ -26,24 +26,63 @@ const Shop = sequelize.define(
       type: DataTypes.STRING,
       allowNull: true,
     },
-    phoneNumber: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
-    location: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
     status: {
       type: DataTypes.ENUM("Active", "Inactive"),
       allowNull: false,
       defaultValue: "Active",
       set: setEnumCaseInsensitive("status"),
     },
+
+    // Address fields
+    zone: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+
+    city: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+
+    district: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+
+    state: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+
+    pin_code: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+
+    country: {
+      type: DataTypes.STRING,
+      allowNull: true,
+      defaultValue: "India",
+    },
+
+    // Pricing fields
     discountPrice: {
       type: DataTypes.DECIMAL(10, 2),
       allowNull: true,
       defaultValue: 0,
+      comment: "Deduction from order billing",
+    },
+
+    additionalPrice: {
+      type: DataTypes.DECIMAL(10, 2),
+      allowNull: true,
+      defaultValue: 0,
+      comment: "Additional price markup/deduction",
+    },
+
+    choosePrice: {
+      type: DataTypes.ENUM("CTBTA", "CPWA"),
+      allowNull: true,
     },
   },
   {
