@@ -13,7 +13,6 @@ module.exports = {
             date: {
                 type: Sequelize.DATE,
                 allowNull: false,
-                unique: true
             },
             vencob: {
                 type: Sequelize.DECIMAL(10, 2),

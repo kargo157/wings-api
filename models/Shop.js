@@ -83,7 +83,6 @@ const Shop = sequelize.define(
     choosePrice: {
       type: DataTypes.ENUM("CTBTA", "CPWA"),
       allowNull: true,
-      comment: "Selected price type from Rates model",
     },
   },
   {
