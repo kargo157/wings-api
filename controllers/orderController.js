@@ -6,6 +6,18 @@ const { updatePoultryOrderDeliveredWeight, updatePoultryOrderStatus } = require(
 const { updateOrderAmount } = require('../utils/priceCalculations');
 
 /**
+ * Valid status transitions — only these moves are permitted via updateOrder.
+ * The Approve → Ordered transition is handled exclusively by approveOrder.
+ */
+const VALID_TRANSITIONS = {
+  approve:          [],                              // must use /approve endpoint
+  ordered:          ['out for delivery', 'cancelled'],
+  'out for delivery': ['delivered', 'cancelled'],
+  delivered:        [],
+  cancelled:        [],
+};
+
+/**
  * Reusable include config for Rate with details when loading a ShopOrder
  */
 const rateInclude = {
@@ -256,6 +268,22 @@ const updateOrder = catchAsync(async (req, res) => {
         orderData.driverId = poultryOrder.driverId;
       }
 
+    }
+
+    // Enforce status transition rules
+    if (orderData.status && orderData.status.toLowerCase() !== order.status.toLowerCase()) {
+      const currentStatus = order.status.toLowerCase();
+      const nextStatus = orderData.status.toLowerCase();
+      const allowed = VALID_TRANSITIONS[currentStatus] ?? [];
+      if (!allowed.includes(nextStatus)) {
+        throw new ApiError(
+          400,
+          `Invalid status transition: '${order.status}' → '${orderData.status}'. ` +
+          (currentStatus === 'approve'
+            ? `Use PATCH /api/orders/:id/approve to approve this order.`
+            : `Allowed transitions: ${allowed.length ? allowed.join(', ') : 'none'}.`)
+        );
+      }
     }
 
     await order.update(orderData, { transaction: t });
