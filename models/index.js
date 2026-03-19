@@ -164,6 +164,26 @@ DeliveryExpense.belongsTo(User, {
     as: 'driver',
 });
 
+// ShopOrder <-> Rate (linked rate for pricing)
+Rate.hasMany(ShopOrder, {
+    foreignKey: 'rateId',
+    as: 'shopOrders',
+});
+ShopOrder.belongsTo(Rate, {
+    foreignKey: 'rateId',
+    as: 'rate',
+});
+
+// ShopOrder <-> HenType (for bird weight calculation)
+HenType.hasMany(ShopOrder, {
+    foreignKey: 'henTypeId',
+    as: 'shopOrders',
+});
+ShopOrder.belongsTo(HenType, {
+    foreignKey: 'henTypeId',
+    as: 'henType',
+});
+
 // Rate <-> RateDetail
 Rate.hasMany(RateDetail, {
     foreignKey: 'rateId',

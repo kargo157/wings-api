@@ -29,7 +29,7 @@ const ShopOrder = sequelize.define('ShopOrder', {
     status: {
         type: DataTypes.STRING,
         allowNull: false,
-        defaultValue: 'Ordered',
+        defaultValue: 'Approve',
         set: setEnumCaseInsensitive('status'),
     },
     orderDate: {
@@ -64,6 +64,18 @@ const ShopOrder = sequelize.define('ShopOrder', {
         type: DataTypes.JSON,
         allowNull: true,
         defaultValue: [],
+    },
+    rateId: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+    },
+    henTypeId: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+    },
+    birdCount: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
     },
 }, {
     tableName: 'shop_orders',

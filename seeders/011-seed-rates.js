@@ -54,6 +54,16 @@ module.exports = {
         "createdAt": "2026-03-14T10:00:00.000Z",
         "updatedAt": "2026-03-14T10:00:00.000Z",
         "deletedAt": null
+      },
+      {
+        "id": 6,
+        "date": "2026-03-19",
+        "vencob": 132.00,
+        "ctbta": 104.50,
+        "cpwa": 122.00,
+        "createdAt": "2026-03-19T10:00:00.000Z",
+        "updatedAt": "2026-03-19T10:00:00.000Z",
+        "deletedAt": null
       }
     ]);
 
