@@ -146,6 +146,25 @@ const updateRate = catchAsync(async (req, res) => {
 });
 
 /**
+ * Get today's rate (date-matched to current date)
+ */
+const getTodayRate = catchAsync(async (req, res) => {
+    const today = new Date();
+    const rate = await Rate.findOne({
+        where: sequelize.where(
+            sequelize.fn('DATE', sequelize.col('date')),
+            '=',
+            sequelize.fn('DATE', today)
+        ),
+        include: rateDetailInclude,
+    });
+
+    if (!rate) throw new ApiError(404, 'No rate found for today');
+
+    res.status(200).json({ success: true, data: rate });
+});
+
+/**
  * Delete a rate (soft delete)
  */
 const deleteRate = catchAsync(async (req, res) => {
@@ -158,4 +177,4 @@ const deleteRate = catchAsync(async (req, res) => {
     res.status(200).json({ success: true, message: 'Rate deleted successfully' });
 });
 
-module.exports = { createRate, getAllRates, getRateById, updateRate, deleteRate };
+module.exports = { createRate, getAllRates, getRateById, getTodayRate, updateRate, deleteRate };

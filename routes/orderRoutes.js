@@ -5,6 +5,7 @@ const {
     getOrderById,
     updateOrder,
     deleteOrder,
+    approveOrder,
     addDeliveryData,
     getDeliveryData,
 } = require('../controllers/orderController');
@@ -16,6 +17,9 @@ router.get('/', getAllOrders);
 router.get('/:id', getOrderById);
 router.put('/:id', updateOrder);
 router.delete('/:id', deleteOrder);
+
+// Approve order (Approve → Ordered)
+router.patch('/:id/approve', approveOrder);
 
 // Delivery endpoints
 router.post('/:id/delivery', addDeliveryData);

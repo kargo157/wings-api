@@ -1,9 +1,22 @@
-const { ShopOrder, Shop, Vehicle, Delivery, PoultryOrder, sequelize } = require('../models');
+const { ShopOrder, Shop, Vehicle, Delivery, PoultryOrder, Rate, RateDetail, HenType, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
 const logger = require('../utils/logger');
 const { updatePoultryOrderDeliveredWeight, updatePoultryOrderStatus } = require('../utils/poultryCalculations');
 const { updateOrderAmount } = require('../utils/priceCalculations');
+
+/**
+ * Reusable include config for Rate with details when loading a ShopOrder
+ */
+const rateInclude = {
+  model: Rate,
+  as: 'rate',
+  include: {
+    model: RateDetail,
+    as: 'rateDetails',
+    include: { model: HenType, as: 'henType', attributes: ['id', 'code', 'name', 'avgWeightPerHen'] },
+  },
+};
 
 /**
  * Helper to transform DB order object to the requested API response format
@@ -26,6 +39,11 @@ const transformOrderResponse = (order) => {
     orderDetails: plainOrder.orderDetails || [],
     delivery: plainOrder.delivery || null,
     amount: plainOrder.amount,
+    rateId: plainOrder.rateId,
+    rate: plainOrder.rate || null,
+    henTypeId: plainOrder.henTypeId,
+    henType: plainOrder.henType || null,
+    birdCount: plainOrder.birdCount,
   };
 };
 
@@ -111,7 +129,9 @@ const createOrder = catchAsync(async (req, res) => {
     const completeOrder = await ShopOrder.findByPk(order.orderId, {
       include: [
         { model: Delivery, as: 'delivery' },
-        { model: Vehicle, as: 'vehicle' }
+        { model: Vehicle, as: 'vehicle' },
+        { model: HenType, as: 'henType' },
+        rateInclude,
       ],
     });
 
@@ -153,7 +173,9 @@ const getAllOrders = catchAsync(async (req, res) => {
   const orders = await ShopOrder.findAll({
     include: [
       { model: Delivery, as: 'delivery' },
-      { model: Vehicle, as: 'vehicle' }
+      { model: Vehicle, as: 'vehicle' },
+      { model: HenType, as: 'henType' },
+      rateInclude,
     ],
     order: [['orderDate', 'DESC']],
   });
@@ -178,6 +200,8 @@ const getOrderById = catchAsync(async (req, res) => {
       { model: Shop, as: 'shop' },
       { model: Vehicle, as: 'vehicle' },
       { model: Delivery, as: 'delivery' },
+      { model: HenType, as: 'henType' },
+      rateInclude,
     ],
   });
 
@@ -255,7 +279,9 @@ const updateOrder = catchAsync(async (req, res) => {
     const updatedOrder = await ShopOrder.findByPk(req.params.id, {
       include: [
         { model: Delivery, as: 'delivery' },
-        { model: Vehicle, as: 'vehicle' }
+        { model: Vehicle, as: 'vehicle' },
+        { model: HenType, as: 'henType' },
+        rateInclude,
       ],
     });
 
@@ -331,6 +357,28 @@ const deleteOrder = catchAsync(async (req, res) => {
 });
 
 /**
+ * Approve a shop order — transitions status from 'Approve' to 'Ordered'
+ */
+const approveOrder = catchAsync(async (req, res) => {
+  const order = await ShopOrder.findByPk(req.params.id);
+
+  if (!order) {
+    throw new ApiError(404, 'Order not found');
+  }
+
+  if (order.status.toLowerCase() !== 'approve') {
+    throw new ApiError(400, `Order cannot be approved from status '${order.status}'`);
+  }
+
+  await order.update({ status: 'Ordered' });
+
+  res.status(200).json({
+    success: true,
+    data: { orderID: order.orderId, orderCode: order.orderCode, status: order.status },
+  });
+});
+
+/**
  * Add or update delivery data
  */
 const addDeliveryData = catchAsync(async (req, res) => {
@@ -362,6 +410,7 @@ module.exports = {
   getOrderById,
   updateOrder,
   deleteOrder,
+  approveOrder,
   addDeliveryData,
   getDeliveryData,
 };

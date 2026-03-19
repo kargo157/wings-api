@@ -11,6 +11,9 @@ router.post('/', validate(rateValidation.createRate), controller.createRate);
 // Get all rates
 router.get('/', controller.getAllRates);
 
+// Get today's rate (must be before /:id to avoid conflict)
+router.get('/today', controller.getTodayRate);
+
 // Get rate by ID
 router.get('/:id', controller.getRateById);
 
