@@ -87,6 +87,9 @@ module.exports = {
     // Add indexes
     await queryInterface.addIndex('shop_orders', ['rateId'], { name: 'shop_orders_rate_id_idx' });
     await queryInterface.addIndex('shop_orders', ['henTypeId'], { name: 'shop_orders_hen_type_id_idx' });
+
+    // Remove avgWeightPerHen from hen_types (moved to rate_details)
+    await queryInterface.removeColumn('hen_types', 'avgWeightPerHen');
   },
 
   async down (queryInterface, Sequelize) {
@@ -111,6 +114,12 @@ module.exports = {
     await queryInterface.removeColumn('shops', 'district');
     await queryInterface.removeColumn('shops', 'city');
     await queryInterface.removeColumn('shops', 'zone');
+
+    // Restore avgWeightPerHen to hen_types
+    await queryInterface.addColumn('hen_types', 'avgWeightPerHen', {
+      type: Sequelize.DECIMAL(5, 2),
+      allowNull: true,
+    });
 
     // Restore old columns
     await queryInterface.addColumn('shops', 'phoneNumber', {
