@@ -432,6 +432,55 @@ const getDeliveryData = catchAsync(async (req, res) => {
   });
 });
 
+/**
+ * Bulk assign a poultry order code to multiple shop orders.
+ * PATCH /api/orders/bulk-assign-poultry-order
+ * Body: { orderIds: string[], poultryOrderCode: string | null }
+ */
+const bulkAssignPoultryOrder = catchAsync(async (req, res) => {
+  const { orderIds, poultryOrderCode } = req.body;
+
+  if (!orderIds || !Array.isArray(orderIds) || orderIds.length === 0) {
+    throw new ApiError(400, 'orderIds must be a non-empty array');
+  }
+
+  const updateData = { poultryOrderCode: poultryOrderCode || null };
+
+  // Auto-assign vehicle/driver from the linked poultry order (if provided)
+  if (poultryOrderCode) {
+    const poultryOrder = await PoultryOrder.findOne({
+      where: { poultryOrderCode },
+    });
+
+    if (!poultryOrder) {
+      throw new ApiError(400, `Poultry Order with code ${poultryOrderCode} not found`);
+    }
+
+    if (poultryOrder.vehicleId) updateData.assignedVehicleId = poultryOrder.vehicleId;
+    if (poultryOrder.driverId) updateData.driverId = poultryOrder.driverId;
+  }
+
+  const [updatedCount] = await ShopOrder.update(updateData, {
+    where: { orderId: orderIds },
+  });
+
+  // Background: refresh the poultry order's delivered weight + status
+  if (poultryOrderCode) {
+    updatePoultryOrderDeliveredWeight(poultryOrderCode).catch(err =>
+      logger.error('Failed to update poultry weight (bulk):', err)
+    );
+    updatePoultryOrderStatus(poultryOrderCode).catch(err =>
+      logger.error('Failed to update poultry status (bulk):', err)
+    );
+  }
+
+  res.status(200).json({
+    success: true,
+    message: `${updatedCount} order(s) updated successfully`,
+    updatedCount,
+  });
+});
+
 module.exports = {
   createOrder,
   getAllOrders,
@@ -441,4 +490,5 @@ module.exports = {
   approveOrder,
   addDeliveryData,
   getDeliveryData,
+  bulkAssignPoultryOrder,
 };

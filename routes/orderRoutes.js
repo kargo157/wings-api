@@ -8,12 +8,17 @@ const {
     approveOrder,
     addDeliveryData,
     getDeliveryData,
+    bulkAssignPoultryOrder,
 } = require('../controllers/orderController');
 
 const router = express.Router();
 
 router.post('/', createOrder);
 router.get('/', getAllOrders);
+
+// Bulk action — must be declared before /:id routes to avoid param capture
+router.patch('/bulk-assign-poultry-order', bulkAssignPoultryOrder);
+
 router.get('/:id', getOrderById);
 router.put('/:id', updateOrder);
 router.delete('/:id', deleteOrder);
