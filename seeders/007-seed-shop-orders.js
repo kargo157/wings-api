@@ -679,6 +679,74 @@ module.exports = {
         "createdAt": "2026-03-10T09:40:00.000Z",
         "updatedAt": "2026-03-10T15:20:00.000Z",
         "deletedAt": null
+      },
+
+      // ══════════════════════════════════════════════════════════════
+      // March 19, 2026  |  PO=PF001-190326-1 (V1/Ravi)
+      //                 |  Status: Approve (pending approval)
+      // ══════════════════════════════════════════════════════════════
+      {
+        "orderId": "a0000000-0000-0000-0000-000000000024",
+        "orderCode": "SH001-8",
+        "poultryOrderCode": "PF001-190326-1",
+        "shopName": "Fresh Chicken Center",
+        "shopCode": "SH001",
+        "status": "Approve",
+        "orderDate": "2026-03-19T09:00:00.000Z",
+        "assignedVehicleId": 1,
+        "driverId": 5,
+        "deliveredAt": null,
+        "shopId": 1,
+        "amount": "0.00",
+        "orderDetails": "[{\"henType\":\"BROILER\",\"birdCount\":80,\"weightKg\":200}]",
+        "rateId": 6,
+        "henTypeId": 1,
+        "birdCount": 80,
+        "createdAt": "2026-03-19T09:00:00.000Z",
+        "updatedAt": "2026-03-19T09:00:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "orderId": "a0000000-0000-0000-0000-000000000025",
+        "orderCode": "SH002-8",
+        "poultryOrderCode": "PF001-190326-1",
+        "shopName": "City Poultry Mart",
+        "shopCode": "SH002",
+        "status": "Approve",
+        "orderDate": "2026-03-19T09:10:00.000Z",
+        "assignedVehicleId": 1,
+        "driverId": 5,
+        "deliveredAt": null,
+        "shopId": 2,
+        "amount": "0.00",
+        "orderDetails": "[{\"henType\":\"BROILER\",\"birdCount\":60,\"weightKg\":150}]",
+        "rateId": 6,
+        "henTypeId": 1,
+        "birdCount": 60,
+        "createdAt": "2026-03-19T09:10:00.000Z",
+        "updatedAt": "2026-03-19T09:10:00.000Z",
+        "deletedAt": null
+      },
+      {
+        "orderId": "a0000000-0000-0000-0000-000000000026",
+        "orderCode": "SH003-8",
+        "poultryOrderCode": "PF001-190326-1",
+        "shopName": "Royal Chicken Shop",
+        "shopCode": "SH003",
+        "status": "Approve",
+        "orderDate": "2026-03-19T09:20:00.000Z",
+        "assignedVehicleId": 1,
+        "driverId": 5,
+        "deliveredAt": null,
+        "shopId": 3,
+        "amount": "0.00",
+        "orderDetails": "[{\"henType\":\"BROILER\",\"birdCount\":70,\"weightKg\":175}]",
+        "rateId": 6,
+        "henTypeId": 1,
+        "birdCount": 70,
+        "createdAt": "2026-03-19T09:20:00.000Z",
+        "updatedAt": "2026-03-19T09:20:00.000Z",
+        "deletedAt": null
       }
     ]);
   },

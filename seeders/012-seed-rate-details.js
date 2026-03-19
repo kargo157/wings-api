@@ -144,6 +144,34 @@ module.exports = {
         "avgWeightPerHen": 2.0,
         "createdAt": "2026-03-14T10:00:00.000Z",
         "updatedAt": "2026-03-14T10:00:00.000Z"
+      },
+      // Rate 6 - 2026-03-19 (today)
+      {
+        "id": 16,
+        "rateId": 6,
+        "henTypeId": 1,
+        "tentativeRate": 132.00,
+        "avgWeightPerHen": 2.5,
+        "createdAt": "2026-03-19T10:00:00.000Z",
+        "updatedAt": "2026-03-19T10:00:00.000Z"
+      },
+      {
+        "id": 17,
+        "rateId": 6,
+        "henTypeId": 2,
+        "tentativeRate": 104.50,
+        "avgWeightPerHen": 1.8,
+        "createdAt": "2026-03-19T10:00:00.000Z",
+        "updatedAt": "2026-03-19T10:00:00.000Z"
+      },
+      {
+        "id": 18,
+        "rateId": 6,
+        "henTypeId": 3,
+        "tentativeRate": 122.00,
+        "avgWeightPerHen": 2.0,
+        "createdAt": "2026-03-19T10:00:00.000Z",
+        "updatedAt": "2026-03-19T10:00:00.000Z"
       }
     ]);
 
