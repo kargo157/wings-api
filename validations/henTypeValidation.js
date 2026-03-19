@@ -5,7 +5,6 @@ const createHenType = {
         code: Joi.string().uppercase().trim().required(),
         name: Joi.string().trim().required(),
         description: Joi.string().allow('', null),
-        avgWeightPerHen: Joi.number().positive().precision(2).allow(null),
     }),
 };
 
@@ -18,7 +17,6 @@ const updateHenType = {
             code: Joi.string().uppercase().trim(),
             name: Joi.string().trim(),
             description: Joi.string().allow('', null),
-            avgWeightPerHen: Joi.number().positive().precision(2).allow(null),
         })
         .min(1),
 };

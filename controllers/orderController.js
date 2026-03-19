@@ -26,7 +26,7 @@ const rateInclude = {
   include: {
     model: RateDetail,
     as: 'rateDetails',
-    include: { model: HenType, as: 'henType', attributes: ['id', 'code', 'name', 'avgWeightPerHen'] },
+    include: { model: HenType, as: 'henType', attributes: ['id', 'code', 'name'] },
   },
 };
 
