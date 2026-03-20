@@ -56,6 +56,18 @@ const PoultryOrder = sequelize.define('PoultryOrder', {
     type: DataTypes.STRING,
     allowNull: true,
   },
+  henTypeId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: 'hen_types',
+      key: 'id',
+    },
+  },
+  henTypeName: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
 
   birds: {
     type: DataTypes.INTEGER,

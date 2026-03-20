@@ -48,6 +48,16 @@ Delivery.belongsTo(ShopOrder, {
     as: 'order',
 });
 
+// HenType <-> PoultryOrder
+HenType.hasMany(PoultryOrder, {
+    foreignKey: 'henTypeId',
+    as: 'poultryOrders',
+});
+PoultryOrder.belongsTo(HenType, {
+    foreignKey: 'henTypeId',
+    as: 'henType',
+});
+
 // PoultryFarm <-> PoultryOrder
 PoultryFarm.hasMany(PoultryOrder, {
     foreignKey: 'poultryFarmId',
