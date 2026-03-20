@@ -61,6 +61,20 @@ module.exports = {
                 type: Sequelize.STRING(100),
                 allowNull: true
             },
+            henTypeId: {
+                type: Sequelize.INTEGER,
+                allowNull: true,
+                references: {
+                    model: 'hen_types',
+                    key: 'id'
+                },
+                onUpdate: 'CASCADE',
+                onDelete: 'SET NULL'
+            },
+            henTypeName: {
+                type: Sequelize.STRING(100),
+                allowNull: true
+            },
 
             birds: {
                 type: Sequelize.INTEGER,
@@ -103,6 +117,7 @@ module.exports = {
         await queryInterface.addIndex('poultry_orders', ['poultryOrderCode'], { unique: true });
         await queryInterface.addIndex('poultry_orders', ['poultryFarmId']);
         await queryInterface.addIndex('poultry_orders', ['vehicleId']);
+        await queryInterface.addIndex('poultry_orders', ['henTypeId']);
         await queryInterface.addIndex('poultry_orders', ['date']);
     },
 

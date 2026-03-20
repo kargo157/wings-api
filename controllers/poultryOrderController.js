@@ -1,4 +1,4 @@
-const { PoultryOrder, PoultryFarm, Vehicle, DeliveryExpense, sequelize } = require('../models');
+const { PoultryOrder, PoultryFarm, Vehicle, HenType, DeliveryExpense, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
 
@@ -18,6 +18,8 @@ const transformPoultryOrderResponse = (order) => {
         registrationNumber: plainOrder.registrationNumber,
         driverId: plainOrder.driverId,
         driverName: plainOrder.driverName,
+        henTypeId: plainOrder.henTypeId,
+        henTypeName: plainOrder.henTypeName,
         birds: plainOrder.birds,
         totalWeight: plainOrder.totalWeight,
         deliveredWeight: plainOrder.deliveredWeight,
@@ -71,7 +73,7 @@ const generatePoultryOrderCode = async (poultryFarm, date) => {
  * Create a new poultry order
  */
 const createPoultryOrder = catchAsync(async (req, res) => {
-    const { poultryFarmId, vehicleId, driverId, date, ...orderBody } = req.body;
+    const { poultryFarmId, vehicleId, driverId, henTypeId, date, ...orderBody } = req.body;
 
     // Validate required fields
     if (!poultryFarmId) {
@@ -112,6 +114,15 @@ const createPoultryOrder = catchAsync(async (req, res) => {
             }
         }
 
+        // Fetch the hen type if henTypeId is provided
+        let henType = null;
+        if (henTypeId) {
+            henType = await HenType.findByPk(henTypeId);
+            if (!henType) {
+                throw new ApiError(404, 'Hen type not found');
+            }
+        }
+
         // Generate poultryOrderCode
         const orderDate = date || new Date();
         const poultryOrderCode = await generatePoultryOrderCode(poultryFarm, orderDate);
@@ -126,6 +137,8 @@ const createPoultryOrder = catchAsync(async (req, res) => {
                 registrationNumber: vehicle ? vehicle.registrationNumber : null,
                 driverId: driverId || null,
                 driverName: driver ? `${driver.firstName} ${driver.lastName}` : null,
+                henTypeId: henTypeId || null,
+                henTypeName: henType ? henType.name : null,
                 date: orderDate,
                 poultryOrderCode,
             },
@@ -267,6 +280,19 @@ const updatePoultryOrder = catchAsync(async (req, res) => {
                 throw new ApiError(404, 'New driver not found');
             }
             req.body.driverName = `${newDriver.firstName} ${newDriver.lastName}`;
+        }
+
+        // If henTypeId is being updated, fetch the new hen type name
+        if (req.body.henTypeId !== undefined && req.body.henTypeId !== order.henTypeId) {
+            if (req.body.henTypeId) {
+                const newHenType = await HenType.findByPk(req.body.henTypeId);
+                if (!newHenType) {
+                    throw new ApiError(404, 'Hen type not found');
+                }
+                req.body.henTypeName = newHenType.name;
+            } else {
+                req.body.henTypeName = null;
+            }
         }
 
         await order.update(req.body, { transaction: t });
