@@ -9,7 +9,7 @@ const collectionIncludes = [
         model: Shop,
         as: 'shop',
         required: false,
-        attributes: ['id', 'code', 'name', 'owner', 'phoneNumber', 'location'],
+        attributes: ['id', 'code', 'name', 'owner'],
     },
     {
         model: User,
@@ -90,8 +90,6 @@ const getAllCollections = catchAsync(async (req, res) => {
                 code: s.code,
                 name: s.name,
                 owner: s.owner,
-                phoneNumber: s.phoneNumber,
-                location: s.location
             },
             totalAmount,
             totalCollected,
