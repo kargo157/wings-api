@@ -251,23 +251,26 @@ const updateOrder = catchAsync(async (req, res) => {
       if (shop) orderData.shopId = shop.id;
     }
 
-    // Handle Poultry Order vehicle assignment on update
-    if (orderData.poultryOrderCode) {
-      const poultryOrder = await PoultryOrder.findOne({
-        where: { poultryOrderCode: orderData.poultryOrderCode },
-      });
+    // Handle Poultry Order vehicle/driver assignment on update
+    if ('poultryOrderCode' in orderData) {
+      if (orderData.poultryOrderCode) {
+        // Assigning a poultry order → pull vehicle + driver from it
+        const poultryOrder = await PoultryOrder.findOne({
+          where: { poultryOrderCode: orderData.poultryOrderCode },
+        });
 
-      if (!poultryOrder) {
-        throw new ApiError(400, `Poultry Order with code ${orderData.poultryOrderCode} not found`);
-      }
+        if (!poultryOrder) {
+          throw new ApiError(400, `Poultry Order with code ${orderData.poultryOrderCode} not found`);
+        }
 
-      if (poultryOrder.vehicleId) {
-        orderData.assignedVehicleId = poultryOrder.vehicleId;
+        if (poultryOrder.vehicleId) orderData.assignedVehicleId = poultryOrder.vehicleId;
+        if (poultryOrder.driverId)  orderData.driverId          = poultryOrder.driverId;
+      } else {
+        // Explicitly clearing poultry order → also clear vehicle + driver
+        orderData.poultryOrderCode  = null;
+        orderData.assignedVehicleId = null;
+        orderData.driverId          = null;
       }
-      if (poultryOrder.driverId) {
-        orderData.driverId = poultryOrder.driverId;
-      }
-
     }
 
     // Enforce status transition rules
@@ -446,8 +449,8 @@ const bulkAssignPoultryOrder = catchAsync(async (req, res) => {
 
   const updateData = { poultryOrderCode: poultryOrderCode || null };
 
-  // Auto-assign vehicle/driver from the linked poultry order (if provided)
   if (poultryOrderCode) {
+    // Assigning a poultry order → pull vehicle + driver from it
     const poultryOrder = await PoultryOrder.findOne({
       where: { poultryOrderCode },
     });
@@ -457,7 +460,11 @@ const bulkAssignPoultryOrder = catchAsync(async (req, res) => {
     }
 
     if (poultryOrder.vehicleId) updateData.assignedVehicleId = poultryOrder.vehicleId;
-    if (poultryOrder.driverId) updateData.driverId = poultryOrder.driverId;
+    if (poultryOrder.driverId)  updateData.driverId          = poultryOrder.driverId;
+  } else {
+    // Clearing poultry order → also clear vehicle + driver on all selected orders
+    updateData.assignedVehicleId = null;
+    updateData.driverId          = null;
   }
 
   const [updatedCount] = await ShopOrder.update(updateData, {
