@@ -261,14 +261,17 @@ wings-api/
 | `GET/POST` | `/api/shops` | List / create shops |
 | `GET/POST` | `/api/orders` | ShopOrders list / create |
 | `GET/POST` | `/api/deliveries` | Deliveries list / create |
-| `GET` | `/api/deliveries/summary` | Daily delivery summary by vehicle |
+| `GET` | `/api/deliveries/summary` | Daily delivery summary by vehicle (grouped by shop order's `orderDate`) |
 | `GET/POST` | `/api/poultry-orders` | Poultry orders list / create |
-| `GET/POST` | `/api/delivery-routes` | Routes list / assign shops |
-| `GET` | `/api/delivery-routes/available-orders` | Orders not yet assigned to a route |
-| `GET` | `/api/delivery-routes/by-vehicle` | Deliveries grouped by vehicle |
+| `PATCH` | `/api/orders/bulk-assign-poultry` | Bulk assign poultry order code to multiple shop orders |
+| `GET/POST` | `/api/delivery-routes` | Routes list / assign shops *(API exists; UI screen removed)* |
+| `GET` | `/api/delivery-routes/available-orders` | Orders not yet assigned to a route *(API exists; UI screen removed)* |
+| `GET` | `/api/delivery-routes/by-vehicle` | Deliveries grouped by vehicle *(API exists; UI screen removed)* |
 | `GET/POST` | `/api/collections` | Collections overview / create payment |
 | `GET` | `/api/collections/by-shop` | Collections grouped by shop |
 | `GET` | `/api/collections/by-vehicle` | Collections grouped by vehicle |
+| `GET/PUT` | `/api/collections/:id` | Update a collection record |
+| `DELETE` | `/api/collections/:id` | Cancel (soft-delete) a collection record |
 | `GET/POST` | `/api/delivery-expenses` | Expenses list / create |
 | `GET/POST` | `/api/rates` | Rates list / create (date unique) |
 | `GET/PUT/DELETE` | `/api/rates/:id` | Get / update / delete rate |
@@ -479,6 +482,35 @@ describe('User API - Integration Tests', () => {
   });
 });
 ```
+
+---
+
+## Recent Bug Fixes (2026-03-20)
+
+### Delivery Summary Date Consistency (`deliveryController.js`)
+**Problem:** The `getDeliverySummary` function anchored each shop order to its *parent poultry order's* date instead of the shop order's own `orderDate`. Orders placed today but linked to an older poultry order appeared under the old date.
+
+**Fix:** Removed the `poDateMap` lookup entirely. Date key is now always derived directly from `order.orderDate`:
+```javascript
+// Before (broken):
+const dateKey = poDateMap[order.poultryOrderCode] || new Date(order.orderDate).toISOString().slice(0, 10);
+
+// After (fixed):
+const dateKey = new Date(order.orderDate).toISOString().slice(0, 10);
+```
+
+### Collections Page Crash (`collectionController.js`)
+**Problem:** The `collectionIncludes` array requested `phoneNumber` and `location` from the `shops` table. These columns were removed in a migration but the controller was never updated, causing a Postgres "column does not exist" error on every `GET /api/collections` call.
+
+**Fix:** Removed the non-existent attributes from the Shop include:
+```javascript
+// Before (broken):
+attributes: ['id', 'code', 'name', 'owner', 'phoneNumber', 'location']
+
+// After (fixed):
+attributes: ['id', 'code', 'name', 'owner']
+```
+The `shop` sub-object in the response was also cleaned up to remove references to the non-existent fields.
 
 ---
 

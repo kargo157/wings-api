@@ -4,16 +4,18 @@ A production-ready Node.js backend application using Express and Sequelize ORM t
 
 ## 🚀 Features
 
-- **7 Core Entities**: User, Vehicle, PoultryFarm, HenType, Shop, ShopOrder, Delivery
+- **12 Core Entities**: User, Vehicle, PoultryFarm, HenType, Shop, ShopOrder, Delivery, PoultryOrder, Collection, DeliveryExpense, Rate, RateDetail
 - **Complete REST API**: Full CRUD operations for all entities
+- **OpenAPI 3.0 Spec**: Interactive Swagger docs auto-generated from `openapi.yaml` (v1.3.0)
 - **AWS Aurora PostgreSQL**: Production-grade relational database with RDS
 - **Sequelize ORM**: Database migrations, seeding, and model management
 - **SSL Security**: Encrypted database connections using AWS RDS certificates
 - **Connection Pooling**: Optimized database connection management
-- **Soft Deletes**: Critical entities use paranoid mode to prevent accidental data loss
+- **Soft Deletes**: Critical entities use paranoid mode (User, Vehicle, Shop, ShopOrder, Rate)
 - **Swagger Documentation**: Interactive API documentation at `/api-docs`
-- **Error Handling**: Comprehensive validation and error responses
+- **Error Handling**: Comprehensive Sequelize-aware validation and error responses
 - **Environment-based Config**: Secure credential management with `.env`
+- **Rates Management**: Date-unique pricing records with nested per-hen-type rate details
 
 ## 📋 Prerequisites
 
@@ -143,48 +145,76 @@ Features:
 
 ```
 wings-api/
+├── app.js                     # Express app setup (middleware, routes, error handler)
+├── server.js                  # Entry point — DB connect + start HTTP server
+├── openapi.yaml               # OpenAPI 3.0 spec v1.3.0 (Swagger source of truth)
 ├── config/
-│   ├── config.js              # Sequelize CLI configuration
-│   ├── database.js            # Main database connection
+│   ├── config.js              # Sequelize CLI configuration (dev/test/prod)
+│   ├── database.js            # Sequelize instance (pooling, SSL, retry logic)
 │   └── rds-ca-bundle.pem      # AWS RDS SSL certificate
 ├── models/
 │   ├── index.js               # Model aggregation and associations
-│   ├── User.js                # User model
-│   ├── Vehicle.js             # Vehicle model
-│   ├── PoultryFarm.js         # Poultry farm model
-│   ├── HenType.js             # Hen type model
-│   ├── Shop.js                # Shop model
-│   ├── ShopOrder.js           # Shop order model (with JSON line items)
-│   └── Delivery.js            # Delivery data model (with JSON line items)
-├── controllers/               # Business logic for each entity
-├── routes/                    # API route definitions
-├── migrations/                # Database migration files
-├── seeders/                   # Database seed files
+│   ├── User.js                # Soft delete (paranoid)
+│   ├── Vehicle.js             # Soft delete (paranoid)
+│   ├── PoultryFarm.js
+│   ├── HenType.js             # Hen breed catalog
+│   ├── Shop.js                # Soft delete (paranoid); zone/city/district/state fields
+│   ├── ShopOrder.js           # UUID PK; soft delete; driverId, assignedVehicleId
+│   ├── Delivery.js            # UUID PK; JSON field for hen delivery details
+│   ├── PoultryOrder.js        # Virtual fields: sinkage, billing amounts
+│   ├── Collection.js          # UUID PK; multi-source (Shop/Vehicle); multi-mode payments
+│   ├── DeliveryExpense.js     # UUID PK; virtual fields: kmDifference, totalExpense
+│   ├── Rate.js                # Date (unique), VENCOB, CTBTA, CPWA; soft delete
+│   └── RateDetail.js          # henTypeId, tentativeRate, avgWeightPerHen
+├── controllers/               # Business logic — one file per domain
+│   ├── userController.js
+│   ├── vehicleController.js
+│   ├── poultryFarmController.js
+│   ├── henTypeController.js
+│   ├── shopController.js
+│   ├── orderController.js           # ShopOrder + bulk-assign-poultry
+│   ├── deliveryController.js        # Delivery tracking; summary uses orderDate
+│   ├── poultryOrderController.js    # Pricing logic (sinkage, billing amounts)
+│   ├── deliveryRouteController.js   # Route planning (API exists; UI screen removed)
+│   ├── collectionController.js      # Payment collection (Shop/Vehicle sources)
+│   ├── DeliveryExpenseController.js
+│   ├── poultryStatsController.js    # Aggregated reporting
+│   └── rateController.js            # Rates + RateDetails CRUD
+├── routes/                    # Express route definitions (thin, call controllers)
+├── migrations/                # Sequelize migrations (one per table/change)
+├── seeders/                   # Sample data (mirrors migration order)
 ├── middleware/
-│   └── errorHandler.js        # Global error handling
-├── scripts/
-│   ├── downloadRdsCertificate.js    # SSL cert downloader
-│   └── verifyRdsConnection.js       # Connection verification
+│   ├── errorHandler.js        # Global error handler (Sequelize-aware)
+│   └── validate.js            # Joi request validation middleware
+├── tests/
+│   ├── setup.js               # Jest setup — DB sync and cleanup
+│   ├── testUtils.js           # Helper functions for creating test data
+│   ├── units/                 # Unit tests (models, controllers, middleware)
+│   └── integration/           # Integration API tests
 ├── utils/
-│   ├── ApiError.js            # Custom error class
-│   ├── catchAsync.js          # Async error wrapper
-│   ├── logger.js              # Winston logger
-│   ├── modelHelpers.js        # Model utility functions
-│   ├── priceCalculations.js   # Order amount calculations
-│   └── poultryCalculations.js # Poultry weight calculations
-├── .env                       # Environment variables (git-ignored)
-├── .env.example               # Environment template
-├── .sequelizerc               # Sequelize CLI configuration
-├── openapi.yaml               # OpenAPI 3.0 specification
-├── package.json
-├── server.js                  # Express app entry point
-└── README.md
+│   ├── ApiError.js            # Custom error class with statusCode
+│   ├── catchAsync.js          # Wraps async controllers to catch rejections
+│   ├── logger.js              # Winston logger (files + console)
+│   ├── modelHelpers.js        # Enum normalization utilities
+│   ├── poultryCalculations.js # Weight aggregation + order status updates
+│   └── priceCalculations.js   # Order amount = (billing - discount) × weight
+├── scripts/
+│   ├── force-db-reset.js      # Full DB wipe → migrate → seed
+│   ├── downloadRdsCertificate.js
+│   └── verifyRdsConnection.js
+├── .env                       # Local credentials (git-ignored)
+├── .env.example               # Template — copy to .env
+├── .env.test                  # Test database configuration
+├── .sequelizerc               # Tells Sequelize-CLI where migrations/seeders live
+├── ecosystem.config.js        # PM2 configuration
+└── jest.config.js             # Jest test framework configuration
 ```
 
 ## 🔌 API Endpoints
 
 ### Health Check
 - `GET /` - API information and available endpoints
+- `GET /api-docs` - Swagger UI (interactive docs)
 
 ### Users
 - `POST /api/users` - Create a new user
@@ -215,25 +245,66 @@ wings-api/
 - `DELETE /api/hen-types/:id` - Delete hen type
 
 ### Shops
-- `POST /api/shops` - Create a new shop
+- `POST /api/shops` - Create a new shop (zone/city/district/state address fields)
 - `GET /api/shops` - Get all shops
 - `GET /api/shops/:id` - Get shop by ID
 - `PUT /api/shops/:id` - Update shop
 - `DELETE /api/shops/:id` - Delete shop (soft delete)
 
 ### Shop Orders
-- `POST /api/orders` - Create a new order
+- `POST /api/orders` - Create a new shop order
 - `GET /api/orders` - Get all orders (with related data)
 - `GET /api/orders/:id` - Get order by ID
-- `PUT /api/orders/:id` - Update order
+- `PUT /api/orders/:id` - Update order (vehicle/driver assignment, status)
+- `PATCH /api/orders/bulk-assign-poultry` - Bulk assign poultry order code to multiple shop orders
 - `DELETE /api/orders/:id` - Delete order (soft delete)
+
+### Poultry Orders
+- `POST /api/poultry-orders` - Create a new poultry order
+- `GET /api/poultry-orders` - Get all poultry orders
+- `GET /api/poultry-orders/:id` - Get poultry order by ID
+- `PUT /api/poultry-orders/:id` - Update poultry order
+- `DELETE /api/poultry-orders/:id` - Delete poultry order
 
 ### Deliveries
 - `POST /api/deliveries` - Create a new delivery
 - `GET /api/deliveries` - Get all deliveries
+- `GET /api/deliveries/summary` - Daily delivery summary by vehicle (grouped by shop order's `orderDate`)
 - `GET /api/deliveries/:id` - Get delivery by ID
-- `PUT /api/deliveries/:id` - Update delivery
+- `PUT /api/deliveries/:id` - Update delivery (weight, status)
 - `DELETE /api/deliveries/:id` - Delete delivery
+
+### Collections
+- `POST /api/collections` - Record a new collection payment (supports partial, Shop or Vehicle source)
+- `GET /api/collections` - All shops with collection summaries and individual records
+- `GET /api/collections/by-shop` - Collections grouped by shop
+- `GET /api/collections/by-vehicle` - Collections grouped by vehicle/driver
+- `GET /api/collections/order/:orderId` - Collection history for a specific order
+- `PUT /api/collections/:id` - Update a collection record
+- `DELETE /api/collections/:id` - Cancel (soft-cancel) a collection record
+
+### Delivery Expenses
+- `POST /api/delivery-expenses` - Create a delivery expense
+- `GET /api/delivery-expenses` - Get all expenses
+- `GET /api/delivery-expenses/:id` - Get expense by ID
+- `PUT /api/delivery-expenses/:id` - Update expense
+- `DELETE /api/delivery-expenses/:id` - Delete expense
+
+### Rates
+- `POST /api/rates` - Create a rate record with nested rate details (date must be unique)
+- `GET /api/rates` - Get all rates (with eager-loaded rateDetails + henType)
+- `GET /api/rates/:id` - Get rate by ID
+- `PUT /api/rates/:id` - Update rate and/or details (transaction)
+- `DELETE /api/rates/:id` - Soft delete rate (cascades to rate_details)
+
+### Poultry Stats
+- `GET /api/poultry-stats` - Aggregated poultry statistics
+
+### Delivery Routes *(API preserved; UI screen removed)*
+- `GET /api/delivery-routes` - List routes
+- `POST /api/delivery-routes` - Assign shops to a route
+- `GET /api/delivery-routes/available-orders` - Orders not yet assigned to a route
+- `GET /api/delivery-routes/by-vehicle` - Deliveries grouped by vehicle
 
 ## 📝 Example Usage
 
@@ -455,24 +526,55 @@ Winston-based structured logging:
 
 ## 🗄️ Database Models & Associations
 
-### Relationships
+### Schema Diagram
 
-- **Shop** `hasMany` **ShopOrder**
-- **ShopOrder** `belongsTo` **Shop**
-- **Vehicle** `hasMany` **ShopOrder**
-- **ShopOrder** `belongsTo` **Vehicle**
-- **ShopOrder** `belongsTo` **Delivery**
-- **Delivery** `hasOne` **ShopOrder**
+```
+PoultryFarm ──< PoultryOrder >── Vehicle
+                    │                └── DeliveryExpense
+                    │
+                    └──< ShopOrder >── Shop ──< Collection
+                              │
+                              └── Delivery
 
-### Soft Deletes
+Rate ──< RateDetail >── HenType
+```
 
-The following models use soft deletes (paranoid mode):
+### Key Relationships
+
+- **Shop** `hasMany` **ShopOrder**, `hasMany` **Collection**
+- **ShopOrder** `belongsTo` **Shop**, `belongsTo` **Vehicle**, `belongsTo` **User** (driver)
+- **ShopOrder** `hasOne` **Delivery**
+- **PoultryOrder** `hasMany` **ShopOrder**
+- **PoultryOrder** `belongsTo` **PoultryFarm**, `belongsTo` **Vehicle**
+- **Vehicle** `hasMany` **DeliveryExpense**
+- **Rate** `hasMany` **RateDetail**
+- **RateDetail** `belongsTo` **Rate**, `belongsTo` **HenType**
+
+### Soft Deletes (paranoid mode)
+
+The following models use soft deletes — records get a `deletedAt` timestamp instead of being permanently deleted:
 - User
 - Vehicle
 - Shop
 - ShopOrder
+- Rate *(RateDetails cascade-delete with parent Rate)*
 
-Records are marked with a `deletedAt` timestamp instead of being permanently deleted.
+### Table Summary
+
+| Table | PK Type | Notes |
+|---|---|---|
+| `users` | INT (auto) | Roles: driver, manager, admin, owner |
+| `vehicles` | INT (auto) | registrationNumber, vehicleType |
+| `hen_types` | INT (auto) | Lookup/catalog; code + name |
+| `poultry_farms` | INT (auto) | Farm name, location |
+| `shops` | INT (auto) | zone, city, district, state; discountPrice, choosePrice |
+| `shop_orders` | UUID | driverId, assignedVehicleId, amount (calculated), status |
+| `deliveries` | UUID | JSON field for hen delivery details, totalWeightKg |
+| `poultry_orders` | INT (auto) | Virtual: sinkageWeight, billingPrice, totalDeliveredWeight |
+| `collections` | UUID | source (Shop/Vehicle), status (Collected/Verified/Cancelled) |
+| `delivery_expenses` | UUID | Virtual: kmDifference, totalExpense |
+| `rates` | INT (auto) | date (unique), vencob, ctbta, cpwa; soft delete |
+| `rate_details` | INT (auto) | rateId, henTypeId, tentativeRate, avgWeightPerHen |
 
 ## 🔐 Required Environment Variables
 
