@@ -10,8 +10,7 @@ module.exports = {
     "code": "BROILER",
     "name": "Broiler",
     "description": "Fast-growing meat breed",
-    "avgWeightPerHen": 2.5,
-    "createdAt": "2026-03-04T15:21:01.177Z",
+        "createdAt": "2026-03-04T15:21:01.177Z",
     "updatedAt": "2026-03-04T15:21:01.177Z"
   },
   {
@@ -19,8 +18,7 @@ module.exports = {
     "code": "LAYER",
     "name": "Layer",
     "description": "Egg-laying breed",
-    "avgWeightPerHen": 1.8,
-    "createdAt": "2026-03-04T15:21:01.177Z",
+        "createdAt": "2026-03-04T15:21:01.177Z",
     "updatedAt": "2026-03-04T15:21:01.177Z"
   },
   {
@@ -28,8 +26,7 @@ module.exports = {
     "code": "COUNTRY",
     "name": "Country",
     "description": "Native / desi breed",
-    "avgWeightPerHen": 2.0,
-    "createdAt": "2026-03-04T15:21:01.177Z",
+        "createdAt": "2026-03-04T15:21:01.177Z",
     "updatedAt": "2026-03-04T15:21:01.177Z"
   }
 ]);

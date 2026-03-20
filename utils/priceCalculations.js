@@ -47,9 +47,12 @@ const updateOrderAmount = async (orderId) => {
                 billingPrice = parseFloat(rate.vencob || 0);
             }
 
-            // Weight = birdCount × avgWeightPerHen from the linked HenType
-            if (order.birdCount && order.henType) {
-                totalWeightKg = order.birdCount * parseFloat(order.henType.avgWeightPerHen || 0);
+            // Weight = birdCount × avgWeightPerHen from the linked RateDetail
+            if (order.birdCount && order.rate?.rateDetails) {
+                const detail = order.rate.rateDetails.find(rd => rd.henTypeId === order.henTypeId);
+                if (detail) {
+                    totalWeightKg = order.birdCount * parseFloat(detail.avgWeightPerHen || 0);
+                }
             }
 
             const amount = ((billingPrice - discountPrice + additionalPrice) * totalWeightKg).toFixed(2);
