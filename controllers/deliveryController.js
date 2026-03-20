@@ -345,23 +345,11 @@ const getDeliverySummary = catchAsync(async (req, res) => {
 
     const groupedByDate = {};
 
-    // Build a map of poultry order dates for anchoring shop orders to their routes
-    const poultryOrdersForDates = await PoultryOrder.findAll({
-        attributes: ['poultryOrderCode', 'date'],
-        raw: true
-    });
-    const poDateMap = {};
-    poultryOrdersForDates.forEach(po => {
-        if (po.date) {
-            poDateMap[po.poultryOrderCode] = new Date(po.date).toISOString().slice(0, 10);
-        }
-    });
-
     shopOrders.forEach(order => {
         if (!order.orderDate) return;
 
-        // Anchor to PoultryOrder date if exists, otherwise fallback to shop order's order date
-        const dateKey = poDateMap[order.poultryOrderCode] || new Date(order.orderDate).toISOString().slice(0, 10);
+        // Anchor to the shop order's own orderDate so orders always appear under the date they were placed
+        const dateKey = new Date(order.orderDate).toISOString().slice(0, 10);
 
         if (!groupedByDate[dateKey]) {
             groupedByDate[dateKey] = {
