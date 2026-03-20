@@ -687,19 +687,19 @@ module.exports = {
       },
 
       // ══════════════════════════════════════════════════════════════
-      // March 19, 2026  |  PO=PF001-190326-1 (V1/Ravi)
-      //                 |  Status: Approve (pending)
+      // March 19, 2026  |  Status: Approve (pending — no PO assigned yet)
+      //                 |  Poultry order can only be assigned after approval
       // ══════════════════════════════════════════════════════════════
       {
         orderId:            'a0000000-0000-0000-0000-000000000024',
         orderCode:          'APV001-8',
-        poultryOrderCode:   'PF001-190326-1',
+        poultryOrderCode:   null,
         shopName:           'Vizag Chicken House',
         shopCode:           'APV001',
         status:             'Approve',
         orderDate:          '2026-03-19T09:00:00.000Z',
-        assignedVehicleId:  1,
-        driverId:           5,
+        assignedVehicleId:  null,
+        driverId:           null,
         deliveredAt:        null,
         shopId:             1,
         amount:             '0.00',
@@ -714,13 +714,13 @@ module.exports = {
       {
         orderId:            'a0000000-0000-0000-0000-000000000025',
         orderCode:          'TNC001-8',
-        poultryOrderCode:   'PF001-190326-1',
+        poultryOrderCode:   null,
         shopName:           'Chennai Chicken Mart',
         shopCode:           'TNC001',
         status:             'Approve',
         orderDate:          '2026-03-19T09:10:00.000Z',
-        assignedVehicleId:  1,
-        driverId:           5,
+        assignedVehicleId:  null,
+        driverId:           null,
         deliveredAt:        null,
         shopId:             10,
         amount:             '0.00',
@@ -735,13 +735,13 @@ module.exports = {
       {
         orderId:            'a0000000-0000-0000-0000-000000000026',
         orderCode:          'TNM001-8',
-        poultryOrderCode:   'PF001-190326-1',
+        poultryOrderCode:   null,
         shopName:           'Madurai Chicken Shop',
         shopCode:           'TNM001',
         status:             'Approve',
         orderDate:          '2026-03-19T09:20:00.000Z',
-        assignedVehicleId:  1,
-        driverId:           5,
+        assignedVehicleId:  null,
+        driverId:           null,
         deliveredAt:        null,
         shopId:             17,
         amount:             '0.00',
