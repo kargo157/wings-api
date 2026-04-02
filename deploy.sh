@@ -1,38 +1,32 @@
 #!/usr/bin/env bash
 # =============================================================================
-# WINGS — EC2 Deployment Script
+# WINGS API — EC2 Deployment Script
 #
 # PostgreSQL runs locally on this EC2 instance.
-# API  →  wings-api.yellanti.in  (Node.js + PM2, reverse-proxied by Nginx)
-# UI   →  wings.yellanti.in      (React static build, served by Nginx)
+# UI is hosted separately on AWS Amplify.
+# API → wings-api.yellanti.in  (Node.js + PM2, reverse-proxied by Nginx)
 #
 # Usage (run as ubuntu on the EC2 instance):
 #   chmod +x deploy.sh
-#   ./deploy.sh          # full first-time setup
-#   ./deploy.sh api      # redeploy API only
-#   ./deploy.sh ui       # redeploy UI only
+#   ./deploy.sh        # full first-time setup
+#   ./deploy.sh update # pull latest code + migrate + restart (subsequent deploys)
 # =============================================================================
 
 set -euo pipefail
 
 # ── Config ───────────────────────────────────────────────────────────────────
 API_REPO="https://github.com/kargo157/wings-api.git"
-UI_REPO="https://github.com/kargo157/wings.git"
 API_DIR="$HOME/wings-api"
-UI_DIR="$HOME/wings"
-UI_SERVE_DIR="/var/www/wings"
 NGINX_CONF_SRC="$API_DIR/nginx.wings.conf"
-NGINX_CONF_DEST="/etc/nginx/sites-available/wings"
+NGINX_CONF_DEST="/etc/nginx/sites-available/wings-api"
 NODE_VERSION="20"
-API_URL="https://wings-api.yellanti.in"
 
-GREEN='\033[0;32m'; YELLOW='\033[1;33m'; RED='\033[0;31m'; NC='\033[0m'
+GREEN='\033[0;32m'; YELLOW='\033[1;33m'; NC='\033[0m'
 info()    { echo -e "${GREEN}[INFO]${NC}  $*"; }
 warn()    { echo -e "${YELLOW}[WARN]${NC}  $*"; }
 section() { echo -e "\n${GREEN}════ $* ════${NC}"; }
 
-# ── Mode ─────────────────────────────────────────────────────────────────────
-MODE="${1:-all}"
+MODE="${1:-setup}"
 
 # =============================================================================
 setup_system() {
@@ -62,12 +56,10 @@ setup_system() {
 setup_postgres() {
     section "PostgreSQL (local)"
 
-    # Start and enable postgres
     sudo systemctl enable postgresql
     sudo systemctl start postgresql
 
-    # Create DB user + database if they don't exist
-    # Reads DB_USER, DB_PASSWORD, DB_NAME from .env
+    # Read credentials from .env if it exists, otherwise use defaults
     if [[ -f "$API_DIR/.env" ]]; then
         export $(grep -v '^#' "$API_DIR/.env" | xargs)
     fi
@@ -103,18 +95,18 @@ deploy_api() {
     info "Installing dependencies..."
     npm ci --omit=dev
 
-    # Create .env if missing
+    # First-time: create .env from template and prompt to fill it in
     if [[ ! -f .env ]]; then
         warn ".env not found — copying from .env.local-postgres.example"
         cp .env.local-postgres.example .env
-        warn "⚠  Edit $API_DIR/.env with your DB credentials, then re-run deploy."
+        warn "⚠  Edit $API_DIR/.env with your DB credentials and Amplify CLIENT_URL, then re-run."
         exit 1
     fi
 
     info "Running migrations..."
     npm run db:migrate
 
-    info "Starting/restarting API via PM2..."
+    info "Starting/restarting via PM2..."
     pm2 describe wings-api &>/dev/null \
         && pm2 restart wings-api \
         || npm run pm2:start:prod
@@ -124,46 +116,11 @@ deploy_api() {
 }
 
 # =============================================================================
-deploy_ui() {
-    section "Deploying wings UI"
-
-    if [[ -d "$UI_DIR" ]]; then
-        info "Pulling latest code..."
-        git -C "$UI_DIR" pull
-    else
-        info "Cloning wings..."
-        git clone "$UI_REPO" "$UI_DIR"
-    fi
-
-    cd "$UI_DIR"
-    info "Installing dependencies..."
-    npm ci
-
-    # Write production .env if missing
-    if [[ ! -f .env.production ]]; then
-        info "Writing .env.production..."
-        echo "VITE_API_URL=${API_URL}" > .env.production
-    fi
-
-    info "Building UI..."
-    npm run build
-
-    info "Publishing to ${UI_SERVE_DIR}..."
-    sudo mkdir -p "$UI_SERVE_DIR"
-    sudo rsync -a --delete dist/ "$UI_SERVE_DIR"/
-    sudo chown -R www-data:www-data "$UI_SERVE_DIR"
-
-    info "UI deployed ✓"
-}
-
-# =============================================================================
 setup_nginx() {
     section "Configuring Nginx"
 
     sudo cp "$NGINX_CONF_SRC" "$NGINX_CONF_DEST"
-
-    # Enable site
-    sudo ln -sf "$NGINX_CONF_DEST" /etc/nginx/sites-enabled/wings
+    sudo ln -sf "$NGINX_CONF_DEST" /etc/nginx/sites-enabled/wings-api
     sudo rm -f /etc/nginx/sites-enabled/default
 
     sudo nginx -t
@@ -181,12 +138,11 @@ setup_ssl() {
 
     sudo certbot --nginx \
         -d wings-api.yellanti.in \
-        -d wings.yellanti.in \
         --non-interactive \
         --agree-tos \
         --redirect \
         -m admin@yellanti.in \
-        || warn "Certbot failed — ensure DNS A records point to this server's IP"
+        || warn "Certbot failed — ensure the DNS A record for wings-api.yellanti.in points to this server's IP"
 
     info "SSL configured ✓"
 }
@@ -201,27 +157,24 @@ setup_pm2_startup() {
 
 # ── Run ──────────────────────────────────────────────────────────────────────
 case "$MODE" in
-    api)
-        deploy_api
-        ;;
-    ui)
-        deploy_ui
-        setup_nginx
-        ;;
-    all)
+    setup)
+        # Full first-time setup
         setup_system
         setup_postgres
         deploy_api
-        deploy_ui
         setup_nginx
         setup_ssl
         setup_pm2_startup
         section "Done"
         info "API → https://wings-api.yellanti.in"
-        info "UI  → https://wings.yellanti.in"
+        info "UI  → AWS Amplify (managed separately)"
+        ;;
+    update)
+        # Subsequent deploys — just pull, migrate, restart
+        deploy_api
         ;;
     *)
-        echo "Usage: $0 [all|api|ui]"
+        echo "Usage: $0 [setup|update]"
         exit 1
         ;;
 esac
