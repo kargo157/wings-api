@@ -254,6 +254,14 @@ const updateOrder = catchAsync(async (req, res) => {
     // Handle Poultry Order vehicle/driver assignment on update
     if ('poultryOrderCode' in orderData) {
       if (orderData.poultryOrderCode) {
+        // Only approved orders (status != 'Approve') can be linked to a Poultry Order
+        if (order.status.toLowerCase() === 'approve') {
+          throw new ApiError(
+            400,
+            `Cannot assign a Poultry Order to a shop order in 'Approve' status. Please approve the order first.`
+          );
+        }
+
         // Assigning a poultry order → pull vehicle + driver from it
         const poultryOrder = await PoultryOrder.findOne({
           where: { poultryOrderCode: orderData.poultryOrderCode },
@@ -449,6 +457,10 @@ const bulkAssignPoultryOrder = catchAsync(async (req, res) => {
 
   const updateData = { poultryOrderCode: poultryOrderCode || null };
 
+  // Eligible order IDs — when assigning, skip orders still in 'Approve' status
+  let eligibleOrderIds = orderIds;
+  let skippedCount = 0;
+
   if (poultryOrderCode) {
     // Assigning a poultry order → pull vehicle + driver from it
     const poultryOrder = await PoultryOrder.findOne({
@@ -461,18 +473,30 @@ const bulkAssignPoultryOrder = catchAsync(async (req, res) => {
 
     if (poultryOrder.vehicleId) updateData.assignedVehicleId = poultryOrder.vehicleId;
     if (poultryOrder.driverId)  updateData.driverId          = poultryOrder.driverId;
+
+    // Filter out 'Approve' status orders — they must be approved before linking a Poultry Order
+    const approveOrders = await ShopOrder.findAll({
+      where: { orderId: orderIds, status: 'Approve' },
+      attributes: ['orderId'],
+    });
+    const approveIds = new Set(approveOrders.map(o => o.orderId));
+    eligibleOrderIds = orderIds.filter(id => !approveIds.has(id));
+    skippedCount = approveIds.size;
   } else {
     // Clearing poultry order → also clear vehicle + driver on all selected orders
     updateData.assignedVehicleId = null;
     updateData.driverId          = null;
   }
 
-  const [updatedCount] = await ShopOrder.update(updateData, {
-    where: { orderId: orderIds },
-  });
+  let updatedCount = 0;
+  if (eligibleOrderIds.length > 0) {
+    [updatedCount] = await ShopOrder.update(updateData, {
+      where: { orderId: eligibleOrderIds },
+    });
+  }
 
   // Background: refresh the poultry order's delivered weight + status
-  if (poultryOrderCode) {
+  if (poultryOrderCode && updatedCount > 0) {
     updatePoultryOrderDeliveredWeight(poultryOrderCode).catch(err =>
       logger.error('Failed to update poultry weight (bulk):', err)
     );
@@ -483,8 +507,11 @@ const bulkAssignPoultryOrder = catchAsync(async (req, res) => {
 
   res.status(200).json({
     success: true,
-    message: `${updatedCount} order(s) updated successfully`,
+    message: skippedCount > 0
+      ? `${updatedCount} order(s) updated. ${skippedCount} skipped (must be approved first).`
+      : `${updatedCount} order(s) updated successfully`,
     updatedCount,
+    skippedCount,
   });
 });
 
