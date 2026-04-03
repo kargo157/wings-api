@@ -23,7 +23,7 @@ set -euo pipefail
 API_BASE="${1:-http://localhost:3000}"
 MAX_RETRIES="${2:-6}"
 RETRY_DELAY="${3:-10}"
-HEALTH_ENDPOINT="${API_BASE}/api-docs/"
+HEALTH_ENDPOINT="${API_BASE}/api/health"
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 log() { echo "[$(date '+%H:%M:%S')] $*"; }

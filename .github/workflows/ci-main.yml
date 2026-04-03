@@ -187,7 +187,7 @@ jobs:
         run: chmod +x scripts/health-check.sh
 
       - name: Check API is responsive
-        # Hits /api-docs (always available — served by swagger-ui-express)
+        # Hits /api/health (lightweight JSON endpoint — no redirects)
         # Retries 6 times with 10-second delays (60-second window)
         run: |
           ./scripts/health-check.sh \
