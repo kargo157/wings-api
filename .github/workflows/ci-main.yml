@@ -159,6 +159,21 @@ jobs:
           chmod 600 ~/.ssh/wings_deploy
           ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
 
+      - name: Copy deployment scripts to EC2
+        run: |
+          ssh -i ~/.ssh/wings_deploy \
+            -o StrictHostKeyChecking=no \
+            "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" \
+            "mkdir -p ${{ secrets.EC2_APP_PATH }}/scripts"
+          scp -i ~/.ssh/wings_deploy \
+            -o StrictHostKeyChecking=no \
+            scripts/deploy.sh scripts/rollback.sh \
+            "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:${{ secrets.EC2_APP_PATH }}/scripts/"
+          ssh -i ~/.ssh/wings_deploy \
+            -o StrictHostKeyChecking=no \
+            "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" \
+            "chmod +x ${{ secrets.EC2_APP_PATH }}/scripts/*.sh"
+
       - name: Run deploy script on EC2
         run: |
           ssh -i ~/.ssh/wings_deploy \

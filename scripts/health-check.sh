@@ -40,6 +40,7 @@ for ((attempt = 1; attempt <= MAX_RETRIES; attempt++)); do
   HTTP_STATUS=$(
     curl \
       --silent \
+      --insecure \
       --output /dev/null \
       --write-out "%{http_code}" \
       --max-time 15 \
