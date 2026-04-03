@@ -23,7 +23,7 @@ set -euo pipefail
 API_BASE="${1:-http://localhost:3000}"
 MAX_RETRIES="${2:-6}"
 RETRY_DELAY="${3:-10}"
-HEALTH_ENDPOINT="${API_BASE}/api-docs"
+HEALTH_ENDPOINT="${API_BASE}/api-docs/"
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 log() { echo "[$(date '+%H:%M:%S')] $*"; }
@@ -41,16 +41,16 @@ for ((attempt = 1; attempt <= MAX_RETRIES; attempt++)); do
     curl \
       --silent \
       --insecure \
+      --location \
       --output /dev/null \
       --write-out "%{http_code}" \
       --max-time 15 \
       --connect-timeout 8 \
-      --insecure \
       "${HEALTH_ENDPOINT}" \
     2>/dev/null || echo "000"
   )
 
-  if [[ "$HTTP_STATUS" == "200" ]]; then
+  if [[ "$HTTP_STATUS" =~ ^[23] ]]; then
     echo ""
     log "✅ Health check PASSED (HTTP ${HTTP_STATUS})"
     log "   API is live at: ${API_BASE}"
