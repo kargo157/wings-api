@@ -179,7 +179,7 @@ jobs:
           ssh -i ~/.ssh/wings_deploy \
             -o StrictHostKeyChecking=no \
             "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" \
-            "sudo bash ${{ secrets.EC2_APP_PATH }}/scripts/deploy.sh ${{ github.sha }}"
+            "bash ${{ secrets.EC2_APP_PATH }}/scripts/deploy.sh ${{ github.sha }}"
 
       - name: Verify PM2 is online
         run: |
