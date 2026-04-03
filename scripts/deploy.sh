@@ -57,14 +57,13 @@ log "Ensuring $APP_PATH is owned by $USER (non‑interactive)..."
 # If the user already owns the files the command succeeds; otherwise we ignore the error.
 sudo -n chown -R $USER:$USER "$APP_PATH" 2>/dev/null || true
 
-# Ensure .ssh directory exists
-log "Ensuring ~/.ssh directory exists..."
-mkdir -p ~/.ssh
-chmod 700 ~/.ssh
-
-# Ensure GitHub host key is trusted (non‑interactive)
-log "Adding GitHub to known_hosts (if missing)…"
-ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null || true
+# Ensure remote uses HTTPS (EC2 user has no GitHub SSH key)
+CURRENT_URL=$(git remote get-url origin 2>/dev/null || echo "")
+if [[ "$CURRENT_URL" == git@github.com:* ]]; then
+  HTTPS_URL=$(echo "$CURRENT_URL" | sed 's|git@github.com:|https://github.com/|')
+  log "Switching remote from SSH to HTTPS: $HTTPS_URL"
+  git remote set-url origin "$HTTPS_URL"
+fi
 
 # Take pull from main directly
 log "Running git pull origin main..."
