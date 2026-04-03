@@ -22,7 +22,6 @@ const normalizeEnumValue = (value) => {
   // Map common variations to actual enum values
   const enumMap = {
     'out for delivery': 'Out For Delivery',
-    'out for delivery': 'Out For Delivery',
     ordered: 'Ordered',
     cancelled: 'Cancelled',
     delivered: 'Delivered',
