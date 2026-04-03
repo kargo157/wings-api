@@ -49,6 +49,11 @@ log "Backup   : ${BACKUP_PATH}"
 section "Step 1/4 — Update code"
 cd "$APP_PATH"
 
+# Take ownership of the directory to prevent "dubious ownership" and allow 'git pull' 
+# using the ec2-user/ubuntu SSH keys without getting Permission denied!
+log "Taking ownership of $APP_PATH to prevent permission issues..."
+sudo chown -R $USER:$USER "$APP_PATH"
+
 # Take pull from main directly
 log "Running git pull origin main..."
 git pull origin main
