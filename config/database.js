@@ -39,12 +39,18 @@ const poolConfig = {
   maxUses: parseInt(process.env.DB_POOL_MAX_USES, 10) || 1000,
 };
 
+// Determine database name based on NODE_ENV
+const env = process.env.NODE_ENV || 'development';
+const dbName = env === 'test'
+  ? (process.env.DB_NAME_TEST || `${process.env.DB_NAME}_test`)
+  : process.env.DB_NAME;
+
 // Sequelize Instance Configuration
 const sequelizeConfig = {
   host: process.env.DB_HOST,
   port: process.env.DB_PORT || 5432,
   dialect: 'postgres',
-  database: process.env.DB_NAME,
+  database: dbName,
 
 
   username: process.env.DB_USER,

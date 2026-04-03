@@ -1,0 +1,237 @@
+name: CI/CD Pipeline — Wings API (Main)
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Triggers
+# ─────────────────────────────────────────────────────────────────────────────
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Global env
+# ─────────────────────────────────────────────────────────────────────────────
+env:
+  NODE_VERSION: '23.x'
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Jobs
+# ─────────────────────────────────────────────────────────────────────────────
+jobs:
+
+  # ── 1. LINT ─────────────────────────────────────────────────────────────────
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+  # ── 2. SECURITY AUDIT ───────────────────────────────────────────────────────
+  security:
+    name: Security Audit
+    runs-on: ubuntu-latest
+    # Runs in parallel with lint — no dependency
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit dependencies for high/critical CVEs
+        # continue-on-error so a vulnerability warning never blocks a hotfix
+        # but it will be visible in the Actions summary
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
+      - name: Check for outdated packages (informational)
+        run: npm outdated || true
+
+  # ── 3. TEST ─────────────────────────────────────────────────────────────────
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    needs: lint          # only run if lint passes
+
+    # ── PostgreSQL service container ──────────────────────────────────────────
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: wings_ci   # matches DB_NAME_TEST below
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    # ── Environment variables ─────────────────────────────────────────────────
+    env:
+      NODE_ENV: test
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: wings           # used as fallback prefix
+      DB_NAME_TEST: wings_ci   # Sequelize test config uses this
+      DB_SSL: 'false'
+      DB_SSL_REJECT_UNAUTHORIZED: 'false'
+      DB_LOGGING: 'false'
+      PORT: 3001               # avoids accidental port clash
+      CLIENT_URL: 'http://localhost:5173'
+      DB_TIMEZONE: '+05:30'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install all dependencies (including dev for sequelize-cli)
+        run: npm ci
+
+      - name: Run database migrations against test DB
+        # NODE_ENV=test → config/config.js selects test block → wings_ci database
+        run: NODE_ENV=test npm run db:migrate
+
+      - name: Run unit tests
+        run: npm run test:unit
+
+      - name: Run integration tests
+        run: npm run test:integration
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 7
+
+  # ── 4. DEPLOY ───────────────────────────────────────────────────────────────
+  deploy:
+    name: Deploy to EC2
+    runs-on: ubuntu-latest
+    needs: [test, security]
+    # Only deploy on direct push to main — never on pull requests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    environment: production   # GitHub Environment for approval gate & audit log
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup SSH key
+        run: |
+          mkdir -p ~/.ssh
+          # Secret must be stored as base64-encoded PEM in GitHub Secrets
+          echo "${{ secrets.EC2_SSH_KEY }}" | base64 -d > ~/.ssh/wings_deploy
+          chmod 600 ~/.ssh/wings_deploy
+          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Run deploy script on EC2
+        run: |
+          ssh -i ~/.ssh/wings_deploy \
+            -o StrictHostKeyChecking=no \
+            "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" \
+            "bash ${{ secrets.EC2_APP_PATH }}/scripts/deploy.sh ${{ github.sha }}"
+
+      - name: Verify PM2 is online
+        run: |
+          ssh -i ~/.ssh/wings_deploy \
+            -o StrictHostKeyChecking=no \
+            "${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}" \
+            "pm2 list --no-color | grep wings-api | grep -q online && echo '✓ wings-api is online' || (echo '✗ wings-api is NOT online'; pm2 logs wings-api --lines 30 --nostream; exit 1)"
+
+  # ── 5. HEALTH CHECK ─────────────────────────────────────────────────────────
+  health-check:
+    name: Health Check
+    runs-on: ubuntu-latest
+    needs: deploy
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Make health-check script executable
+        run: chmod +x scripts/health-check.sh
+
+      - name: Check API is responsive
+        # Hits /api-docs (always available — served by swagger-ui-express)
+        # Retries 6 times with 10-second delays (60-second window)
+        run: |
+          ./scripts/health-check.sh \
+            "https://${{ secrets.EC2_HOST }}" \
+            6 \
+            10
+
+  # ── 6. NOTIFY ───────────────────────────────────────────────────────────────
+  notify:
+    name: Notify Deployment Status
+    runs-on: ubuntu-latest
+    needs: [deploy, health-check]
+    if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Deployment succeeded
+        if: needs.deploy.result == 'success' && needs.health-check.result == 'success'
+        run: |
+          echo "✅ Deployment SUCCESSFUL"
+          echo "   Commit  : ${{ github.sha }}"
+          echo "   Actor   : ${{ github.actor }}"
+          echo "   Run URL : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+      - name: Deployment failed
+        if: needs.deploy.result == 'failure' || needs.health-check.result == 'failure'
+        run: |
+          echo "❌ Deployment FAILED"
+          echo "   Commit  : ${{ github.sha }}"
+          echo "   Actor   : ${{ github.actor }}"
+          echo "   Run URL : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          echo ""
+          echo "Run rollback if production is affected:"
+          echo "  ssh <EC2> 'bash $APP_PATH/scripts/rollback.sh $APP_PATH/backups $APP_PATH'"
+          exit 1
+
+      # ── Optional Slack notification (uncomment when SLACK_WEBHOOK secret is set)
+      # - name: Slack notification
+      #   if: always()
+      #   uses: slackapi/slack-github-action@v1.27.0
+      #   with:
+      #     payload: |
+      #       {
+      #         "text": "${{ needs.deploy.result == 'success' && '✅' || '❌' }} Wings API deploy ${{ needs.deploy.result }} — <${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|View Run>"
+      #       }
+      #   env:
+      #     SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
+      #     SLACK_WEBHOOK_TYPE: INCOMING_WEBHOOK
