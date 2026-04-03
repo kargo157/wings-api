@@ -57,6 +57,15 @@ log "Ensuring $APP_PATH is owned by $USER (non‑interactive)..."
 # If the user already owns the files the command succeeds; otherwise we ignore the error.
 sudo -n chown -R $USER:$USER "$APP_PATH" 2>/dev/null || true
 
+# Ensure .ssh directory exists
+log "Ensuring ~/.ssh directory exists..."
+mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+
+# Ensure GitHub host key is trusted (non‑interactive)
+log "Adding GitHub to known_hosts (if missing)…"
+ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null || true
+
 # Take pull from main directly
 log "Running git pull origin main..."
 git pull origin main
