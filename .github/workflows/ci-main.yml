@@ -122,7 +122,7 @@ jobs:
 
       - name: Run database migrations against test DB
         # NODE_ENV=test → config/config.js selects test block → wings_ci database
-        run: npm run db:migrate
+        run: NODE_ENV=test npm run db:migrate
 
       - name: Run unit tests
         run: npm run test:unit
