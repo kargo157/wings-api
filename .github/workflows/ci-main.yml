@@ -155,7 +155,7 @@ jobs:
         run: |
           mkdir -p ~/.ssh
           # Secret must be stored as base64-encoded PEM in GitHub Secrets
-          echo "${{ secrets.EC2_SSH_KEY }}" | base64 -d > ~/.ssh/wings_deploy
+          echo "${{ secrets.EC2_SSH_KEY }}" | base64 --decode > ~/.ssh/wings_deploy
           chmod 600 ~/.ssh/wings_deploy
           ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
 
