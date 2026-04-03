@@ -51,8 +51,11 @@ cd "$APP_PATH"
 
 # Take ownership of the directory to prevent "dubious ownership" and allow 'git pull' 
 # using the ec2-user/ubuntu SSH keys without getting Permission denied!
-log "Taking ownership of $APP_PATH to prevent permission issues..."
-sudo chown -R $USER:$USER "$APP_PATH"
+# Take ownership of the directory to prevent "dubious ownership" and allow 'git pull' using the current user's SSH keys.
+log "Ensuring $APP_PATH is owned by $USER (non‑interactive)..."
+# -n makes sudo fail silently instead of prompting for a password.
+# If the user already owns the files the command succeeds; otherwise we ignore the error.
+sudo -n chown -R $USER:$USER "$APP_PATH" 2>/dev/null || true
 
 # Take pull from main directly
 log "Running git pull origin main..."
@@ -61,7 +64,8 @@ log "✓ Code updated"
 
 # ── Step 2: Install dependencies ─────────────────────────────────────────────
 section "Step 2/4 — Install dependencies"
-npm ci
+export CI=true
+npm ci --silent --no-audit
 log "✓ Dependencies installed"
 
 # ── Step 3: Run database migrations ──────────────────────────────────────────
@@ -73,16 +77,16 @@ log "✓ Migrations complete"
 section "Step 4/4 — Restart PM2 process"
 
 # Explicitly use sudo for pm2 as the server might have pm2 running under root
-if sudo pm2 list --no-color | grep -q "$PM2_APP"; then
-  sudo pm2 restart "$PM2_APP" --update-env
+if sudo -n pm2 list --no-color | grep -q "$PM2_APP"; then
+  sudo -n pm2 restart "$PM2_APP" --update-env || pm2 restart "$PM2_APP" --update-env
   log "✓ PM2 restarted"
 else
   log "ℹ $PM2_APP not running — starting fresh..."
-  sudo pm2 start ecosystem.config.js --env production
+  sudo -n pm2 start ecosystem.config.js --env production || pm2 start ecosystem.config.js --env production
   log "✓ PM2 started"
 fi
 
-sudo pm2 save
+sudo -n pm2 save || pm2 save
 log "✓ PM2 process list saved"
 
 # ── Summary ───────────────────────────────────────────────────────────────────
