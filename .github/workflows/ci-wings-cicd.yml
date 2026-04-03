@@ -108,7 +108,7 @@ jobs:
         run: npm ci
 
       - name: Run database migrations against test DB
-        run: npm run db:migrate
+        run: NODE_ENV=test npm run db:migrate
 
       - name: Run unit tests
         run: npm run test:unit

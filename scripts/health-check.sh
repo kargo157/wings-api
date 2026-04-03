@@ -44,6 +44,7 @@ for ((attempt = 1; attempt <= MAX_RETRIES; attempt++)); do
       --write-out "%{http_code}" \
       --max-time 15 \
       --connect-timeout 8 \
+      --insecure \
       "${HEALTH_ENDPOINT}" \
     2>/dev/null || echo "000"
   )
