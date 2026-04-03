@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Wings API — Production Deployment Script
+# Wings API — Production Deployment Scripts
 # =============================================================================
 # Usage:
 #   ./scripts/deploy.sh <git-sha>
