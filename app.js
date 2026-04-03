@@ -70,15 +70,6 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument, {
     customSiteTitle: 'Wings API Documentation',
 }));
 
-// Health check endpoint (used by CI/CD pipeline)
-app.get('/api/health', (req, res) => {
-    res.status(200).json({
-        status: 'ok',
-        uptime: process.uptime(),
-        timestamp: new Date().toISOString(),
-    });
-});
-
 app.use('/api/users', userRoutes);
 app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/poultry-farms', poultryFarmRoutes);

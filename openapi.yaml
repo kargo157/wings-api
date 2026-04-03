@@ -45,8 +45,6 @@ tags:
     description: Payment collection tracking per shop order
   - name: Poultry Stats
     description: Dashboard KPIs for global poultry operations
-  - name: Health
-    description: System health and uptime monitoring
 
 paths:
   /:
@@ -67,40 +65,6 @@ paths:
                     type: string
                   endpoints:
                     type: object
-
-  /api/health:
-    get:
-      tags:
-        - Health
-      summary: Health check
-      description: |
-        Lightweight endpoint used by the CI/CD pipeline to verify the API is
-        running and responsive. Returns current status, server uptime in
-        seconds, and an ISO-8601 timestamp.
-      responses:
-        "200":
-          description: API is healthy
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                    example: ok
-                  uptime:
-                    type: number
-                    format: float
-                    description: Server uptime in seconds
-                    example: 86453.21
-                  timestamp:
-                    type: string
-                    format: date-time
-                    example: "2026-04-04T01:50:00.000Z"
-              example:
-                status: ok
-                uptime: 86453.21
-                timestamp: "2026-04-04T01:50:00.000Z"
 
   /api/users:
     get:
