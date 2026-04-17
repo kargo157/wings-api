@@ -149,11 +149,14 @@ const createOrder = catchAsync(async (req, res) => {
 
     // Update PoultryOrder deliveredWeight in background
     if (completeOrder.poultryOrderCode) {
-      updatePoultryOrderDeliveredWeight(completeOrder.poultryOrderCode).catch(err =>
-        logger.error('Failed to update poultry weight:', err)
+      const { executeBackgroundTask } = require('../utils/backgroundTaskHelper');
+      executeBackgroundTask(
+        updatePoultryOrderDeliveredWeight(completeOrder.poultryOrderCode),
+        { operation: 'updatePoultryWeight', entityId: completeOrder.poultryOrderCode, orderId: completeOrder.orderId }
       );
-      updatePoultryOrderStatus(completeOrder.poultryOrderCode).catch(err =>
-        logger.error('Failed to update poultry status:', err)
+      executeBackgroundTask(
+        updatePoultryOrderStatus(completeOrder.poultryOrderCode),
+        { operation: 'updatePoultryStatus', entityId: completeOrder.poultryOrderCode, orderId: completeOrder.orderId }
       );
     }
 
