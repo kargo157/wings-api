@@ -9,15 +9,21 @@ const maintenanceRecord = Joi.object().keys({
 const dieselRecord = Joi.object().keys({
   date: Joi.date().iso().required(),
   amount: Joi.number().min(0).required(),
+  amountPerLiter: Joi.number().min(0).precision(2).allow(null).optional(),
+  vehicleKM: Joi.number().min(0).precision(2).allow(null).optional(),
 });
+
+const permitByStateRecord = Joi.object().pattern(
+  Joi.string(),
+  Joi.string() // State code to date string mapping (e.g., "AP": "05/Jan/26")
+);
 
 const createVehicle = {
   body: Joi.object().keys({
     registrationNumber: Joi.string().required(),
     vehicleType: Joi.string().required().valid('truck', 'van', 'pickup'),
     make: Joi.string().allow('', null),
-    model: Joi.string().allow('', null),
-    year: Joi.number().integer().min(1900).max(new Date().getFullYear() + 1),
+    purchaseYear: Joi.number().integer().min(1900).max(new Date().getFullYear() + 1),
     henCapacity: Joi.number().integer().min(0),
     status: Joi.string().valid('Active', 'Inactive', 'Maintenance'),
     maintenance: Joi.array().items(maintenanceRecord).default([]),
@@ -27,7 +33,7 @@ const createVehicle = {
     taxDate: Joi.date().iso().allow(null),
     permitDate: Joi.date().iso().allow(null),
     pollutionDate: Joi.date().iso().allow(null),
-    avgMileage: Joi.number().min(0).precision(2).allow(null),
+    permitByState: permitByStateRecord.allow(null),
     diesel: Joi.array().items(dieselRecord).default([]),
   }),
 };
@@ -41,8 +47,7 @@ const updateVehicle = {
       registrationNumber: Joi.string(),
       vehicleType: Joi.string().valid('truck', 'van', 'pickup'),
       make: Joi.string().allow('', null),
-      model: Joi.string().allow('', null),
-      year: Joi.number().integer().min(1900).max(new Date().getFullYear() + 1),
+      purchaseYear: Joi.number().integer().min(1900).max(new Date().getFullYear() + 1),
       henCapacity: Joi.number().integer().min(0),
       status: Joi.string().valid('Active', 'Inactive', 'Maintenance'),
       maintenance: Joi.array().items(maintenanceRecord),
@@ -52,7 +57,7 @@ const updateVehicle = {
       taxDate: Joi.date().iso().allow(null),
       permitDate: Joi.date().iso().allow(null),
       pollutionDate: Joi.date().iso().allow(null),
-      avgMileage: Joi.number().min(0).precision(2).allow(null),
+      permitByState: permitByStateRecord.allow(null),
       diesel: Joi.array().items(dieselRecord),
     })
     .min(1),

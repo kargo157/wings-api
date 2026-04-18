@@ -29,11 +29,7 @@ const Vehicle = sequelize.define('Vehicle', {
         type: DataTypes.STRING,
         allowNull: true,
     },
-    model: {
-        type: DataTypes.STRING,
-        allowNull: true,
-    },
-    year: {
+    purchaseYear: {
         type: DataTypes.INTEGER,
         allowNull: true,
     },
@@ -119,6 +115,18 @@ const Vehicle = sequelize.define('Vehicle', {
                         throw new Error(`diesel[${index}].amount must be a non-negative number`);
                     }
                 });
+            },
+        },
+    },
+    permitByState: {
+        type: DataTypes.JSON,
+        allowNull: true,
+        defaultValue: {},
+        validate: {
+            isValidPermitByState(value) {
+                if (value !== null && typeof value !== 'object') {
+                    throw new Error('permitByState must be an object with state codes as keys');
+                }
             },
         },
     },
