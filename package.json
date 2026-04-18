@@ -34,7 +34,9 @@
     "pm2:delete": "pm2 delete ecosystem.config.js",
     "pm2:monit": "pm2 monit",
     "pm2:logs": "pm2 logs",
-    "lint": "eslint . --ext .js"
+    "lint": "eslint . --ext .js",
+    "generate:graphs": "node scripts/generate-graphs.js",
+    "generate:docs": "node generate-api-docs.js"
   },
   "keywords": [
     "poultry",
@@ -52,6 +54,7 @@
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
     "express-rate-limit": "^8.3.1",
+    "graphify": "^1.0.0",
     "helmet": "^8.1.0",
     "joi": "^18.0.2",
     "morgan": "^1.10.1",
