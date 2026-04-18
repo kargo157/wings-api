@@ -10,14 +10,6 @@ const User = sequelize.define(
       primaryKey: true,
       autoIncrement: true,
     },
-    username: {
-      type: DataTypes.STRING,
-      allowNull: false,
-      unique: true,
-      validate: {
-        notEmpty: true,
-      },
-    },
     firstName: {
       type: DataTypes.STRING,
       allowNull: false,
@@ -50,9 +42,9 @@ const User = sequelize.define(
     role: {
       type: DataTypes.STRING,
       allowNull: false,
-      defaultValue: 'user',
+      defaultValue: 'driver',
       validate: {
-        isIn: [['admin', 'driver', 'manager', 'user']],
+        isIn: [['admin', 'owner', 'driver', 'shop', 'collection', 'manager']],
       },
     },
     status: {
