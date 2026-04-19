@@ -15,7 +15,7 @@ const collectionIncludes = [
         model: User,
         as: 'collectedBy',
         required: false,
-        attributes: ['id', 'firstName', 'lastName', 'username', 'phone', 'role'],
+        attributes: ['id', 'firstName', 'lastName', 'phone', 'role'],
     },
     {
         model: Vehicle,
@@ -27,7 +27,7 @@ const collectionIncludes = [
         model: User,
         as: 'driver',
         required: false,
-        attributes: ['id', 'firstName', 'lastName', 'username'],
+        attributes: ['id', 'firstName', 'lastName'],
     },
 ];
 

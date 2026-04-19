@@ -12,7 +12,7 @@ const collectionIncludes = [
         model: User,
         as: 'collectedBy',
         required: false,
-        attributes: ['id', 'firstName', 'lastName', 'username'],
+        attributes: ['id', 'firstName', 'lastName'],
     },
     {
         model: Vehicle,
