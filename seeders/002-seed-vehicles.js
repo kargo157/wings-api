@@ -146,6 +146,34 @@ module.exports = {
                 updatedAt: '2026-03-04T15:21:01.168Z',
                 deletedAt: null,
             },
+            {
+                id: 6,
+                registrationNumber: 'TN-25-TY-5176',
+                vehicleType: 'van',
+                make: 'Swaraj',
+                purchaseYear: 2023,
+                henCapacity: 2200,
+                status: 'Active',
+                serviceDate: '2026-05-15T00:00:00.000Z',
+                insuranceDate: '2026-08-20T00:00:00.000Z',
+                fcDueDate: '2026-06-30T00:00:00.000Z',
+                taxDate: '2026-05-31T00:00:00.000Z',
+                permitDate: '2026-09-30T00:00:00.000Z',
+                permitByState: JSON.stringify({ AP: '15/Sep/26', TN: '25/Sep/26', KA: '10/Sep/26' }),
+                pollutionDate: '2026-04-15T00:00:00.000Z',
+                maintenance: JSON.stringify([
+                    { date: '2026-02-28', price: 4500, details: 'Transmission fluid change' },
+                    { date: '2026-03-15', price: 1500, details: 'Brake service' },
+                ]),
+                diesel: JSON.stringify([
+                    { date: '2026-02-20', amount: 70, amountPerLiter: 93.0, vehicleKM: 2600 },
+                    { date: '2026-03-05', amount: 65, amountPerLiter: 94.5, vehicleKM: 2650 },
+                    { date: '2026-03-20', amount: 72, amountPerLiter: 95.5, vehicleKM: 2720 },
+                ]),
+                createdAt: '2026-03-04T15:21:01.168Z',
+                updatedAt: '2026-03-04T15:21:01.168Z',
+                deletedAt: null,
+            },
         ]);
 
         // Reset auto-increment sequence to max id
