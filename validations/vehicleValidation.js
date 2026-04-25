@@ -13,9 +13,24 @@ const dieselRecord = Joi.object().keys({
   vehicleKM: Joi.number().min(0).precision(2).allow(null).optional(),
 });
 
-const permitByStateRecord = Joi.object().pattern(
-  Joi.string(),
-  Joi.string() // State code to date string mapping (e.g., "AP": "05/Jan/26")
+const permitByStateRecord = Joi.alternatives().try(
+  // Accept as JSON string (from frontend)
+  Joi.string().custom((value, helpers) => {
+    try {
+      const parsed = JSON.parse(value);
+      if (typeof parsed === 'object' && parsed !== null) {
+        return parsed;
+      }
+      return helpers.error('any.invalid');
+    } catch {
+      return helpers.error('any.invalid');
+    }
+  }),
+  // Accept as object directly
+  Joi.object().pattern(
+    Joi.string(),
+    Joi.string() // State code to date string mapping (e.g., "AP": "2026-04-25")
+  )
 );
 
 const createVehicle = {
