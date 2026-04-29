@@ -12,16 +12,16 @@ module.exports = {
             -- Drop model column
             ALTER TABLE vehicles DROP COLUMN model;
 
-            -- Replace diesel JSON structure with enhanced schema
-            -- Update existing diesel records to include amountPerLiter and vehicleKM
-            ALTER TABLE vehicles ALTER COLUMN diesel SET DEFAULT '[]'::jsonb;
-
-            -- Add permitByState column as JSON to store state-wise permit expiry dates
-            ALTER TABLE vehicles ADD COLUMN IF NOT EXISTS "permitByState" JSONB DEFAULT '{}'::jsonb;
-            COMMENT ON COLUMN vehicles."permitByState" IS 'State-wise permit expiry dates: {"AP": "05/Jan/26", "KA": "10/Feb/26"}';
-
             COMMIT;
         `);
+
+        // Add permitByState column as JSON to store state-wise permit expiry dates
+        await queryInterface.addColumn('vehicles', 'permitByState', {
+            type: Sequelize.JSON,
+            allowNull: true,
+            defaultValue: {},
+            comment: 'State-wise permit expiry dates: {"AP": "2026-05-01", "KA": "2026-06-15"}'
+        });
     },
 
     async down(queryInterface, Sequelize) {
