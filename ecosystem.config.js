@@ -25,5 +25,7 @@ module.exports = {
     time: true,
     log_date_format: "YYYY-MM-DD HH:mm:ss",
     merge_logs: true,
+    max_size: '50M',
+    max_file: 5,
   }]
 };

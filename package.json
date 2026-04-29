@@ -34,6 +34,7 @@
     "pm2:delete": "pm2 delete ecosystem.config.js",
     "pm2:monit": "pm2 monit",
     "pm2:logs": "pm2 logs",
+    "pm2:logs:clear": "node scripts/clearPm2Logs.js",
     "lint": "eslint . --ext .js"
   },
   "keywords": [
