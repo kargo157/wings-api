@@ -36,11 +36,12 @@ const swaggerDocument = YAML.load(path.join(__dirname, 'openapi.yaml'));
 app.use(helmet());
 app.use(morgan('combined', { stream: logger.stream }));
 
-// Rate limiting
+// Rate limiting (disabled in development)
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
     max: 100, // Limit each IP to 100 requests per windowMs
-    message: 'Too many requests from this IP, please try again after 15 minutes'
+    message: 'Too many requests from this IP, please try again after 15 minutes',
+    skip: (req) => process.env.NODE_ENV === 'development' // Skip rate limiting in development
 });
 app.use('/api/', limiter);
 

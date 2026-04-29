@@ -311,6 +311,154 @@ Rate ──< RateDetail >── HenType
 
 ---
 
+## Vehicle Schema & Features (April 2026 Update)
+
+### Vehicle Table Structure
+
+The `vehicles` table stores fleet management data with multiple nested JSON fields:
+
+```sql
+CREATE TABLE vehicles (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  registrationNumber VARCHAR(50) UNIQUE,
+  vehicleType ENUM('truck', 'van', 'pickup'),
+  make VARCHAR(100),
+  henCapacity INT,
+  status ENUM('Active', 'Inactive', 'Maintenance'),
+  
+  -- Compliance & Maintenance Dates
+  serviceDate DATE,
+  insuranceDate DATE,
+  fcDueDate DATE,
+  taxDate DATE,
+  pollutionDate DATE,
+  permitDate DATE,
+  
+  -- JSON Fields
+  permitByState JSONB,    -- State-wise permit expiry dates
+  diesel JSONB,           -- Fuel refill history
+  maintenance JSONB,      -- Service/repair records
+  
+  createdAt TIMESTAMP,
+  updatedAt TIMESTAMP,
+  deletedAt TIMESTAMP     -- Soft delete
+);
+```
+
+### Permit Expiry by State (`permitByState`)
+
+Stores state-wise permit expiry dates as JSON:
+
+```json
+{
+  "AP": "2026-08-01",
+  "TN": "2026-08-20",
+  "KA": "2026-07-15"
+}
+```
+
+**Features:**
+- Multiple states per vehicle
+- ISO 8601 date format (YYYY-MM-DD)
+- Frontend supports add/edit/delete operations
+- Validation: Ensure valid state codes (AP, AR, AS, etc.)
+
+### Diesel Refill History (`diesel`)
+
+Tracks fuel purchases and mileage for cost analysis:
+
+```json
+[
+  {
+    "date": "2026-02-01T10:00:00Z",
+    "amount": 4200,           // Total amount paid in ₹
+    "amountPerLiter": 95.50,  // Price per liter
+    "vehicleKM": 45000        // Odometer reading
+  }
+]
+```
+
+**Calculated Metrics (Frontend):**
+- **Total Liters**: `sum(amount / amountPerLiter)`
+- **KM Traveled**: `max(vehicleKM) - min(vehicleKM)`
+- **Average Mileage**: `KM Traveled / Total Liters` (km/L)
+
+### Maintenance Records (`maintenance`)
+
+Logs all service and repair work:
+
+```json
+[
+  {
+    "date": "2026-01-10",
+    "price": 3500,
+    "details": "Oil change + filter replacement"
+  }
+]
+```
+
+### Seed Data (April 2026)
+
+6 test vehicles with comprehensive data:
+
+| Vehicle | Registration | Type | Capacity | Diesel Entries | Avg Amount |
+|---------|---|---|---|---|---|
+| VH-1 | TN-20-TY-5171 | Truck | 2000 | 7 | ₹4,243 |
+| VH-2 | TN-22-TY-5172 | Truck | 1500 | 6 | ₹3,383 |
+| VH-3 | TN-24-TY-5173 | Van | 3000 | 7 | ₹5,736 |
+| VH-4 | TN-26-TY-5174 | Truck | 2500 | 5 | ₹4,120 |
+| VH-5 | TN-28-TY-5175 | Pickup | 1000 | 6 | ₹2,237 |
+| VH-6 | TN-25-TY-5176 | Van | 2200 | 7 | ₹4,929 |
+
+**Data includes:**
+- 38 total diesel refill entries (Dec 2025 - Apr 2026)
+- Progressive fuel prices (₹92.50 - ₹96.00 per liter)
+- Realistic KM readings based on vehicle usage
+- 3-4 maintenance records per vehicle
+
+### Frontend Date Display (April 2026)
+
+The frontend displays vehicle compliance dates with improved formatting and color coding for better scannability:
+
+**Date Format:**
+- Format: `DD MMM YYYY` on first line, remaining days on second line
+- Examples:
+  ```
+  15 Jun 2026     09 Apr 2026    30 Apr 2026
+  (47 days)       (9 days ago)   (1 day)
+  ```
+
+**Color Coding:**
+- 🔴 **Red** (error.main) - Expired or overdue (days ≤ 0)
+- 🟡 **Yellow** (warning.main) - Warning zone (1-30 days remaining)
+- ⚪ **Gray** (text.secondary) - Safe (> 30 days remaining)
+
+**Columns Updated:**
+- Service Status
+- Insurance Exp
+- FC Due
+- Tax Due
+- Permit Exp
+- Pollution Due
+
+**New Column: Permit Exp by State**
+- Shows all state-wise permit expiry dates from `permitByState` JSON
+- Status icons: 🔴 expired, 🟡 warning (< 30 days), 🟢 ok (> 30 days)
+- Example display:
+  ```
+  🟡 AP: 01 Aug 2026
+  🟢 TN: 20 Aug 2026
+  🔴 KA: 15 Apr 2026
+  ```
+
+**Implementation:**
+- Utility: `src/utils/dateFormatters.ts` (React frontend only)
+- Functions: `getDateDisplayInfo()`, `getDaysColor()`, `formatPermitByStateForDisplay()`
+- Both desktop (DataGrid) and mobile (Card) views supported
+- Handles both string and object types for `permitByState`
+
+---
+
 ## Key Business Logic
 
 ### Order Amount Calculation (`priceCalculations.js`)

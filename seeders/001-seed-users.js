@@ -7,7 +7,6 @@ module.exports = {
     await queryInterface.bulkInsert('users', [
   {
     "id": 1,
-    "username": "admin1",
     "firstName": "Arjun",
     "lastName": "Sharma",
     "email": "admin1@wings.com",
@@ -20,7 +19,6 @@ module.exports = {
   },
   {
     "id": 2,
-    "username": "admin2",
     "firstName": "Priya",
     "lastName": "Nair",
     "email": "admin2@wings.com",
@@ -33,12 +31,11 @@ module.exports = {
   },
   {
     "id": 3,
-    "username": "agent1",
     "firstName": "Kiran",
     "lastName": "Rao",
-    "email": "agent1@wings.com",
+    "email": "owner1@wings.com",
     "phone": "9100000003",
-    "role": "manager",
+    "role": "owner",
     "status": "Active",
     "createdAt": "2026-03-04T15:21:01.136Z",
     "updatedAt": "2026-03-04T15:21:01.136Z",
@@ -46,7 +43,6 @@ module.exports = {
   },
   {
     "id": 4,
-    "username": "agent2",
     "firstName": "Meena",
     "lastName": "Iyer",
     "email": "agent2@wings.com",
@@ -59,7 +55,6 @@ module.exports = {
   },
   {
     "id": 5,
-    "username": "driver1",
     "firstName": "Ravi",
     "lastName": "Kumar",
     "email": "driver1@wings.com",
@@ -72,7 +67,6 @@ module.exports = {
   },
   {
     "id": 6,
-    "username": "driver2",
     "firstName": "Suresh",
     "lastName": "Patel",
     "email": "driver2@wings.com",
@@ -85,7 +79,6 @@ module.exports = {
   },
   {
     "id": 7,
-    "username": "driver3",
     "firstName": "Dinesh",
     "lastName": "Verma",
     "email": "driver3@wings.com",
@@ -98,12 +91,11 @@ module.exports = {
   },
   {
     "id": 8,
-    "username": "driver4",
     "firstName": "Manoj",
     "lastName": "Singh",
-    "email": "driver4@wings.com",
+    "email": "shop1@wings.com",
     "phone": "9100000008",
-    "role": "driver",
+    "role": "shop",
     "status": "Active",
     "createdAt": "2026-03-04T15:21:01.136Z",
     "updatedAt": "2026-03-04T15:21:01.136Z",
@@ -111,12 +103,11 @@ module.exports = {
   },
   {
     "id": 9,
-    "username": "driver5",
     "firstName": "Anil",
     "lastName": "Yadav",
-    "email": "driver5@wings.com",
+    "email": "collection1@wings.com",
     "phone": "9100000009",
-    "role": "driver",
+    "role": "collection",
     "status": "Active",
     "createdAt": "2026-03-04T15:21:01.136Z",
     "updatedAt": "2026-03-04T15:21:01.136Z",
