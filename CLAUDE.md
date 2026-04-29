@@ -416,6 +416,47 @@ Logs all service and repair work:
 - Realistic KM readings based on vehicle usage
 - 3-4 maintenance records per vehicle
 
+### Frontend Date Display (April 2026)
+
+The frontend displays vehicle compliance dates with improved formatting and color coding for better scannability:
+
+**Date Format:**
+- Format: `DD MMM YYYY` on first line, remaining days on second line
+- Examples:
+  ```
+  15 Jun 2026     09 Apr 2026    30 Apr 2026
+  (47 days)       (9 days ago)   (1 day)
+  ```
+
+**Color Coding:**
+- 🔴 **Red** (error.main) - Expired or overdue (days ≤ 0)
+- 🟡 **Yellow** (warning.main) - Warning zone (1-30 days remaining)
+- ⚪ **Gray** (text.secondary) - Safe (> 30 days remaining)
+
+**Columns Updated:**
+- Service Status
+- Insurance Exp
+- FC Due
+- Tax Due
+- Permit Exp
+- Pollution Due
+
+**New Column: Permit Exp by State**
+- Shows all state-wise permit expiry dates from `permitByState` JSON
+- Status icons: 🔴 expired, 🟡 warning (< 30 days), 🟢 ok (> 30 days)
+- Example display:
+  ```
+  🟡 AP: 01 Aug 2026
+  🟢 TN: 20 Aug 2026
+  🔴 KA: 15 Apr 2026
+  ```
+
+**Implementation:**
+- Utility: `src/utils/dateFormatters.ts` (React frontend only)
+- Functions: `getDateDisplayInfo()`, `getDaysColor()`, `formatPermitByStateForDisplay()`
+- Both desktop (DataGrid) and mobile (Card) views supported
+- Handles both string and object types for `permitByState`
+
 ---
 
 ## Key Business Logic
