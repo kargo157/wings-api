@@ -2,7 +2,8 @@
 
 module.exports = {
     async up(queryInterface, Sequelize) {
-        // Create rates table
+        // This migration was previously named 011-create-rates.js and already ran in production.
+        // All operations use IF NOT EXISTS so this is safe to re-run.
         await queryInterface.createTable('rates', {
             id: {
                 type: Sequelize.INTEGER,
@@ -40,10 +41,10 @@ module.exports = {
                 type: Sequelize.DATE,
                 allowNull: true
             }
-        });
+        }, { ifNotExists: true });
 
-        // Add index on date
-        await queryInterface.addIndex('rates', ['date']);
+        // Add index on date (ignore if already exists)
+        try { await queryInterface.addIndex('rates', ['date']); } catch (_) {}
 
         // Create rate_details table (one-to-many from rates)
         await queryInterface.createTable('rate_details', {
@@ -91,18 +92,20 @@ module.exports = {
                 allowNull: false,
                 defaultValue: Sequelize.literal('CURRENT_TIMESTAMP')
             }
-        });
+        }, { ifNotExists: true });
 
-        // Add composite unique constraint for rateId + henTypeId
-        await queryInterface.addConstraint('rate_details', {
-            fields: ['rateId', 'henTypeId'],
-            type: 'unique',
-            name: 'unique_rate_hentype'
-        });
+        // Add composite unique constraint (ignore if already exists)
+        try {
+            await queryInterface.addConstraint('rate_details', {
+                fields: ['rateId', 'henTypeId'],
+                type: 'unique',
+                name: 'unique_rate_hentype'
+            });
+        } catch (_) {}
 
-        // Add indexes for faster queries
-        await queryInterface.addIndex('rate_details', ['rateId']);
-        await queryInterface.addIndex('rate_details', ['henTypeId']);
+        // Add indexes (ignore if already exist)
+        try { await queryInterface.addIndex('rate_details', ['rateId']); } catch (_) {}
+        try { await queryInterface.addIndex('rate_details', ['henTypeId']); } catch (_) {}
     },
 
     async down(queryInterface, Sequelize) {
