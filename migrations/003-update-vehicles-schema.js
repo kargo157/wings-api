@@ -2,43 +2,45 @@
 
 module.exports = {
     async up(queryInterface, Sequelize) {
-        // Remove model field and rename year to purchaseYear
-        await queryInterface.sequelize.query(`
-            BEGIN;
+        const tableDesc = await queryInterface.describeTable('vehicles');
 
-            -- Rename year column to purchaseYear
-            ALTER TABLE vehicles RENAME COLUMN year TO "purchaseYear";
+        // Rename year → purchaseYear only if year still exists
+        if (tableDesc.year) {
+            await queryInterface.sequelize.query(`ALTER TABLE vehicles RENAME COLUMN year TO "purchaseYear";`);
+        }
 
-            -- Drop model column
-            ALTER TABLE vehicles DROP COLUMN model;
+        // Drop model column only if it still exists
+        if (tableDesc.model) {
+            await queryInterface.removeColumn('vehicles', 'model');
+        }
 
-            COMMIT;
-        `);
-
-        // Add permitByState column as JSON to store state-wise permit expiry dates
-        await queryInterface.addColumn('vehicles', 'permitByState', {
-            type: Sequelize.JSON,
-            allowNull: true,
-            defaultValue: {},
-            comment: 'State-wise permit expiry dates: {"AP": "2026-05-01", "KA": "2026-06-15"}'
-        });
+        // Add permitByState only if missing
+        const updatedDesc = await queryInterface.describeTable('vehicles');
+        if (!updatedDesc.permitByState) {
+            await queryInterface.addColumn('vehicles', 'permitByState', {
+                type: Sequelize.JSON,
+                allowNull: true,
+                defaultValue: {},
+            });
+        }
     },
 
     async down(queryInterface, Sequelize) {
-        // Revert changes
-        await queryInterface.sequelize.query(`
-            BEGIN;
+        const tableDesc = await queryInterface.describeTable('vehicles');
 
-            -- Remove permitByState column
-            ALTER TABLE vehicles DROP COLUMN IF EXISTS "permitByState";
+        if (tableDesc.permitByState) {
+            await queryInterface.removeColumn('vehicles', 'permitByState');
+        }
 
-            -- Add back model column
-            ALTER TABLE vehicles ADD COLUMN model VARCHAR(100);
+        if (!tableDesc.model) {
+            await queryInterface.addColumn('vehicles', 'model', {
+                type: Sequelize.STRING(100),
+                allowNull: true,
+            });
+        }
 
-            -- Rename purchaseYear back to year
-            ALTER TABLE vehicles RENAME COLUMN "purchaseYear" TO year;
-
-            COMMIT;
-        `);
+        if (tableDesc.purchaseYear) {
+            await queryInterface.sequelize.query(`ALTER TABLE vehicles RENAME COLUMN "purchaseYear" TO year;`);
+        }
     }
 };
