@@ -44,7 +44,7 @@ module.exports = {
         }, { ifNotExists: true });
 
         // Add index on date (ignore if already exists)
-        try { await queryInterface.addIndex('rates', ['date']); } catch (_) {}
+        try { await queryInterface.addIndex('rates', ['date']); } catch (_) { /* index may already exist */ }
 
         // Create rate_details table (one-to-many from rates)
         await queryInterface.createTable('rate_details', {
@@ -101,11 +101,11 @@ module.exports = {
                 type: 'unique',
                 name: 'unique_rate_hentype'
             });
-        } catch (_) {}
+        } catch (_) { /* constraint may already exist */ }
 
         // Add indexes (ignore if already exist)
-        try { await queryInterface.addIndex('rate_details', ['rateId']); } catch (_) {}
-        try { await queryInterface.addIndex('rate_details', ['henTypeId']); } catch (_) {}
+        try { await queryInterface.addIndex('rate_details', ['rateId']); } catch (_) { /* index may already exist */ }
+        try { await queryInterface.addIndex('rate_details', ['henTypeId']); } catch (_) { /* index may already exist */ }
     },
 
     async down(queryInterface, Sequelize) {

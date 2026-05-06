@@ -75,8 +75,8 @@ module.exports = {
     });
 
     // Add indexes (ignore if already exist)
-    try { await queryInterface.addIndex('shop_orders', ['rateId'], { name: 'shop_orders_rate_id_idx' }); } catch (_) {}
-    try { await queryInterface.addIndex('shop_orders', ['henTypeId'], { name: 'shop_orders_hen_type_id_idx' }); } catch (_) {}
+    try { await queryInterface.addIndex('shop_orders', ['rateId'], { name: 'shop_orders_rate_id_idx' }); } catch (_) { /* index may already exist */ }
+    try { await queryInterface.addIndex('shop_orders', ['henTypeId'], { name: 'shop_orders_hen_type_id_idx' }); } catch (_) { /* index may already exist */ }
 
     // Remove avgWeightPerHen from hen_types only if it still exists
     if (await columnExists(queryInterface, 'hen_types', 'avgWeightPerHen')) {
