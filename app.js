@@ -6,6 +6,7 @@ const YAML = require('yamljs');
 const path = require('path');
 const morgan = require('morgan');
 const errorHandler = require('./middleware/errorHandler');
+const apiMonitor = require('./middleware/apiMonitor');
 const ApiError = require('./utils/ApiError');
 const logger = require('./utils/logger');
 const helmet = require('helmet');
@@ -35,6 +36,7 @@ const swaggerDocument = YAML.load(path.join(__dirname, 'openapi.yaml'));
 // Middlewares
 app.use(helmet());
 app.use(morgan('combined', { stream: logger.stream }));
+app.use(apiMonitor);
 
 // Rate limiting (disabled in development)
 const limiter = rateLimit({

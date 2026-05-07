@@ -35,7 +35,10 @@
     "pm2:monit": "pm2 monit",
     "pm2:logs": "pm2 logs",
     "pm2:logs:clear": "node scripts/clearPm2Logs.js",
-    "lint": "eslint . --ext .js"
+    "lint": "eslint . --ext .js",
+    "monitor:api": "bash scripts/monitor-api.sh",
+    "monitor:errors": "tail -f logs/combined.log | grep -i error",
+    "monitor:status": "tail -f logs/combined.log | grep -E '\\[[0-9]{3}\\]'"
   },
   "keywords": [
     "poultry",
