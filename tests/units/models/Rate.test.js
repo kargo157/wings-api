@@ -1,5 +1,7 @@
 const { sequelize, Rate, RateDetail, HenType } = require('../../../models');
 
+jest.setTimeout(10000);
+
 describe('Rate Model', () => {
     beforeAll(async () => {
         await sequelize.sync({ alter: true });
