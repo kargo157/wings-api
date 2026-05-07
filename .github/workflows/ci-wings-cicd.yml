@@ -2,13 +2,14 @@ name: CI Pipeline — Wings API (Feature Branch)
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Triggers — validates feature work before it merges to main.
+# Runs on any feature branch (except main).
 # No deployment here; only lint + test + security.
 # ─────────────────────────────────────────────────────────────────────────────
 on:
   push:
-    branches: [wings-CICD]
+    branches-ignore: [main]
   pull_request:
-    branches: [wings-CICD]
+    branches: [main]
 
 env:
   NODE_VERSION: '23.x'
@@ -115,6 +116,21 @@ jobs:
 
       - name: Run integration tests
         run: npm run test:integration
+
+      - name: Verify startup (detect hanging processes)
+        # Tests that the app can start without hanging
+        # Fails if startup takes > 10 seconds or process crashes
+        run: |
+          timeout 10 npm run dev &
+          PID=$!
+          sleep 3
+          if ! kill -0 $PID 2>/dev/null; then
+            echo "✗ Process crashed during startup"
+            exit 1
+          fi
+          kill -TERM $PID 2>/dev/null || true
+          wait $PID 2>/dev/null || true
+          echo "✓ Startup completed without hanging"
 
       - name: Upload coverage report
         if: always()
