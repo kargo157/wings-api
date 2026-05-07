@@ -30,8 +30,14 @@ const rateRoutes = require('./routes/rateRoutes');
 
 const app = express();
 
-// Load Swagger Doc
-const swaggerDocument = YAML.load(path.join(__dirname, 'openapi.yaml'));
+// Lazy-load Swagger Doc (loaded only when /api-docs is first accessed)
+let swaggerDocument = null;
+const loadSwagger = () => {
+    if (!swaggerDocument) {
+        swaggerDocument = YAML.load(path.join(__dirname, 'openapi.yaml'));
+    }
+    return swaggerDocument;
+};
 
 // Middlewares
 app.use(helmet());
@@ -68,10 +74,12 @@ app.get('/', (req, res) => {
     });
 });
 
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument, {
-    customCss: '.swagger-ui .topbar { display: none }',
-    customSiteTitle: 'Wings API Documentation',
-}));
+app.use('/api-docs', swaggerUi.serve, (req, res, next) => {
+    swaggerUi.setup(loadSwagger(), {
+        customCss: '.swagger-ui .topbar { display: none }',
+        customSiteTitle: 'Wings API Documentation',
+    })(req, res, next);
+});
 
 app.use('/api/users', userRoutes);
 app.use('/api/vehicles', vehicleRoutes);
