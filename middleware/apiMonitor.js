@@ -8,14 +8,12 @@ const apiMonitor = (req, res, next) => {
         const statusCode = res.statusCode;
         const method = req.method;
         const url = req.url;
-        const isError = statusCode >= 400;
 
         const logData = {
             method,
             url,
             statusCode,
             duration: `${duration}ms`,
-            ip: req.ip,
         };
 
         if (statusCode >= 500) {
