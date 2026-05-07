@@ -1,12 +1,5 @@
 'use strict';
 
-/**
- * Migration: 009-create-collections
- *
- * Creates the `collections` table with all columns inline — including
- * orderId, driverId, and billNumber (previously added via migrations 011, 012, 013).
- */
-
 module.exports = {
     async up(queryInterface, Sequelize) {
         await queryInterface.createTable('collections', {
@@ -16,9 +9,6 @@ module.exports = {
                 primaryKey: true,
                 allowNull: false,
             },
-
-            // --- Core References ---
-
             shopId: {
                 type: Sequelize.INTEGER,
                 allowNull: false,
@@ -27,7 +17,6 @@ module.exports = {
                 onDelete: 'CASCADE',
                 comment: 'The shop the payment was collected from',
             },
-
             orderId: {
                 type: Sequelize.UUID,
                 allowNull: true,
@@ -36,9 +25,6 @@ module.exports = {
                 onDelete: 'SET NULL',
                 comment: 'The specific shop order this collection is for',
             },
-
-            // --- Collection Agent ---
-
             collectedById: {
                 type: Sequelize.INTEGER,
                 allowNull: true,
@@ -47,9 +33,6 @@ module.exports = {
                 onDelete: 'SET NULL',
                 comment: 'User (collection agent) who collected this payment',
             },
-
-            // --- Driver who handed over money ---
-
             driverId: {
                 type: Sequelize.INTEGER,
                 allowNull: true,
@@ -58,9 +41,6 @@ module.exports = {
                 onDelete: 'SET NULL',
                 comment: 'Driver who handed over the collected amount',
             },
-
-            // --- Vehicle Reference (when collected from driver) ---
-
             vehicleId: {
                 type: Sequelize.INTEGER,
                 allowNull: true,
@@ -69,64 +49,46 @@ module.exports = {
                 onDelete: 'SET NULL',
                 comment: 'Vehicle whose driver handed over the collection',
             },
-
-            // --- Payment Details ---
-
             amountCollected: {
                 type: Sequelize.DECIMAL(10, 2),
                 allowNull: false,
                 defaultValue: 0.00,
                 comment: 'Amount actually collected in this transaction',
             },
-
             paymentMode: {
                 type: Sequelize.ENUM('Cash', 'UPI', 'Bank Transfer', 'Cheque', 'NEFT', 'RTGS', 'Other'),
                 allowNull: false,
                 defaultValue: 'Cash',
                 comment: 'How the payment was made',
             },
-
-            // --- Collection Source ---
-
             source: {
                 type: Sequelize.ENUM('Shop', 'Vehicle'),
                 allowNull: false,
                 defaultValue: 'Shop',
                 comment: 'Shop = collected directly from shop, Vehicle = collected from vehicle driver',
             },
-
-            // --- Status ---
-
             status: {
                 type: Sequelize.ENUM('Pending', 'Collected', 'Verified', 'Cancelled'),
                 allowNull: false,
                 defaultValue: 'Collected',
                 comment: 'Collected=received, Verified=confirmed by manager, Cancelled=reversed',
             },
-
-            // --- Additional Info ---
-
             collectedAt: {
                 type: Sequelize.DATE,
                 allowNull: false,
                 defaultValue: Sequelize.literal('CURRENT_TIMESTAMP'),
                 comment: 'When the collection was made',
             },
-
             notes: {
                 type: Sequelize.TEXT,
                 allowNull: true,
                 comment: 'Any remarks about this collection',
             },
-
             billNumber: {
                 type: Sequelize.STRING(100),
                 allowNull: true,
                 comment: 'Bill/receipt number, cheque number, UPI transaction ID, bank ref, etc.',
             },
-
-            // --- Audit Timestamps ---
-
             createdAt: {
                 type: Sequelize.DATE,
                 allowNull: false,
