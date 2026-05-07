@@ -9,11 +9,6 @@ module.exports = {
                 autoIncrement: true,
                 allowNull: false
             },
-            username: {
-                type: Sequelize.STRING(50),
-                allowNull: false,
-                unique: true
-            },
             firstName: {
                 type: Sequelize.STRING(100),
                 allowNull: false
@@ -32,7 +27,7 @@ module.exports = {
                 allowNull: true
             },
             role: {
-                type: Sequelize.ENUM('admin', 'driver', 'manager', 'user'),
+                type: Sequelize.ENUM('admin', 'owner', 'driver', 'shop', 'collection', 'manager'),
                 allowNull: false,
                 defaultValue: 'driver'
             },
@@ -58,7 +53,6 @@ module.exports = {
         });
 
         await queryInterface.addIndex('users', ['email'], { unique: true });
-        await queryInterface.addIndex('users', ['username'], { unique: true });
         await queryInterface.addIndex('users', ['status']);
     },
 

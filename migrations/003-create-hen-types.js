@@ -22,11 +22,6 @@ module.exports = {
                 type: Sequelize.TEXT,
                 allowNull: true
             },
-            avgWeightPerHen: {
-                type: Sequelize.DECIMAL(5, 2),
-                allowNull: true,
-                comment: 'Average weight per hen in kg'
-            },
             createdAt: {
                 type: Sequelize.DATE,
                 allowNull: false,

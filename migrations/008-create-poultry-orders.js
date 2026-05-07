@@ -75,7 +75,6 @@ module.exports = {
                 type: Sequelize.STRING(100),
                 allowNull: true
             },
-
             birds: {
                 type: Sequelize.INTEGER,
                 allowNull: false
@@ -101,7 +100,6 @@ module.exports = {
                 allowNull: false,
                 defaultValue: 'Loaded'
             },
-
             createdAt: {
                 type: Sequelize.DATE,
                 allowNull: false,

@@ -29,7 +29,7 @@ module.exports = {
             status: {
                 type: Sequelize.STRING(50),
                 allowNull: false,
-                defaultValue: 'Ordered'
+                defaultValue: 'Approve'
             },
             orderDate: {
                 type: Sequelize.DATE,
@@ -60,7 +60,6 @@ module.exports = {
                 type: Sequelize.DATE,
                 allowNull: true
             },
-
             shopId: {
                 type: Sequelize.INTEGER,
                 allowNull: true,
@@ -76,7 +75,31 @@ module.exports = {
                 allowNull: true,
                 defaultValue: 0.00
             },
-
+            // Rate & Hen Type Links
+            rateId: {
+                type: Sequelize.INTEGER,
+                allowNull: true,
+                references: {
+                    model: 'rates',
+                    key: 'id'
+                },
+                onUpdate: 'CASCADE',
+                onDelete: 'SET NULL'
+            },
+            henTypeId: {
+                type: Sequelize.INTEGER,
+                allowNull: true,
+                references: {
+                    model: 'hen_types',
+                    key: 'id'
+                },
+                onUpdate: 'CASCADE',
+                onDelete: 'SET NULL'
+            },
+            birdCount: {
+                type: Sequelize.INTEGER,
+                allowNull: true
+            },
             orderDetails: {
                 type: Sequelize.JSON,
                 allowNull: true,
@@ -100,8 +123,9 @@ module.exports = {
 
         await queryInterface.addIndex('shop_orders', ['orderCode'], { unique: true });
         await queryInterface.addIndex('shop_orders', ['shopId']);
-
         await queryInterface.addIndex('shop_orders', ['assignedVehicleId']);
+        await queryInterface.addIndex('shop_orders', ['rateId'], { name: 'shop_orders_rate_id_idx' });
+        await queryInterface.addIndex('shop_orders', ['henTypeId'], { name: 'shop_orders_hen_type_id_idx' });
     },
 
     async down(queryInterface, Sequelize) {
