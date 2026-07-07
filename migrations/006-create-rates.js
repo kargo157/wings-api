@@ -14,18 +14,6 @@ module.exports = {
                 type: Sequelize.DATE,
                 allowNull: false,
             },
-            vencob: {
-                type: Sequelize.DECIMAL(10, 2),
-                allowNull: false
-            },
-            ctbta: {
-                type: Sequelize.DECIMAL(10, 2),
-                allowNull: false
-            },
-            cpwa: {
-                type: Sequelize.DECIMAL(10, 2),
-                allowNull: false
-            },
             createdAt: {
                 type: Sequelize.DATE,
                 allowNull: false,
@@ -80,6 +68,18 @@ module.exports = {
             avgWeightPerHen: {
                 type: Sequelize.DECIMAL(10, 2),
                 allowNull: false
+            },
+            vencob: {
+                type: Sequelize.DECIMAL(10, 2),
+                allowNull: true
+            },
+            ctbta: {
+                type: Sequelize.DECIMAL(10, 2),
+                allowNull: true
+            },
+            cpwa: {
+                type: Sequelize.DECIMAL(10, 2),
+                allowNull: true
             },
             createdAt: {
                 type: Sequelize.DATE,

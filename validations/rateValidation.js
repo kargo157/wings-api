@@ -4,14 +4,14 @@ const rateDetailSchema = Joi.object().keys({
     henTypeId: Joi.number().integer().required(),
     tentativeRate: Joi.number().required(),
     avgWeightPerHen: Joi.number().required(),
+    vencob: Joi.number().optional().allow(null),
+    ctbta: Joi.number().optional().allow(null),
+    cpwa: Joi.number().optional().allow(null),
 });
 
 const createRate = {
     body: Joi.object().keys({
         date: Joi.date().required(),
-        vencob: Joi.number().required(),
-        ctbta: Joi.number().required(),
-        cpwa: Joi.number().required(),
         rateDetails: Joi.array().items(rateDetailSchema).min(1).required(),
     }),
 };
@@ -23,9 +23,6 @@ const updateRate = {
     body: Joi.object()
         .keys({
             date: Joi.date(),
-            vencob: Joi.number(),
-            ctbta: Joi.number(),
-            cpwa: Joi.number(),
             rateDetails: Joi.array().items(rateDetailSchema).min(1),
         })
         .min(1),
