@@ -1,6 +1,7 @@
 const { PoultryOrder, PoultryFarm, Vehicle, HenType, DeliveryExpense, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
+const { buildDateRange, buildPagination } = require('../utils/queryHelpers');
 
 /**
  * Helper to transform DB poultry order object to API response format
@@ -163,12 +164,22 @@ const createPoultryOrder = catchAsync(async (req, res) => {
  * Get all poultry orders with eager loading
  */
 const getAllPoultryOrders = catchAsync(async (req, res) => {
+    const { startDate, endDate, page, limit } = req.query;
+
+    const where = {};
+    const dateRange = buildDateRange(startDate, endDate);
+    if (dateRange) where.date = dateRange;
+
+    const pagination = buildPagination(page, limit);
+
     const orders = await PoultryOrder.findAll({
+        where,
         include: [{
             model: DeliveryExpense,
             as: 'expense',
         }],
         order: [['date', 'DESC']],
+        ...(pagination ? { limit: pagination.limit, offset: pagination.offset } : {}),
     });
 
     const { ShopOrder } = require('../models');
@@ -197,10 +208,102 @@ const getAllPoultryOrders = catchAsync(async (req, res) => {
         return transformed;
     });
 
+    if (pagination) {
+        const total = await PoultryOrder.count({ where });
+        return res.status(200).json({
+            success: true,
+            count: transformedOrders.length,
+            total,
+            page: pagination.page,
+            totalPages: Math.ceil(total / pagination.limit),
+            data: transformedOrders,
+        });
+    }
+
     res.status(200).json({
         success: true,
         count: transformedOrders.length,
         data: transformedOrders,
+    });
+});
+
+/**
+ * GET /api/poultry-orders/reconciliation?startDate=&endDate=
+ * Bird-count reconciliation: birds loaded on each poultry order vs birds
+ * accounted for by linked shop orders (matched on poultryOrderCode).
+ */
+const getReconciliation = catchAsync(async (req, res) => {
+    const { startDate, endDate } = req.query;
+    const { ShopOrder } = require('../models');
+
+    const where = {};
+    const dateRange = buildDateRange(startDate, endDate);
+    if (dateRange) where.date = dateRange;
+
+    const orders = await PoultryOrder.findAll({
+        where,
+        order: [['date', 'DESC']],
+    });
+
+    const codes = orders.map((o) => o.poultryOrderCode).filter(Boolean);
+
+    const shopOrderRows = codes.length > 0 ? await ShopOrder.findAll({
+        where: { poultryOrderCode: codes },
+        attributes: [
+            'poultryOrderCode',
+            [sequelize.fn('COUNT', sequelize.col('orderId')), 'shopOrderCount'],
+            [sequelize.fn('SUM', sequelize.col('birdCount')), 'birdsSold'],
+            [sequelize.fn('SUM', sequelize.col('amount')), 'salesAmount'],
+        ],
+        group: ['poultryOrderCode'],
+        raw: true,
+    }) : [];
+
+    const soldMap = {};
+    shopOrderRows.forEach((r) => {
+        soldMap[r.poultryOrderCode] = {
+            shopOrderCount: parseInt(r.shopOrderCount) || 0,
+            birdsSold: parseInt(r.birdsSold) || 0,
+            salesAmount: parseFloat(r.salesAmount) || 0,
+        };
+    });
+
+    const rows = orders.map((order) => {
+        const o = order.get({ plain: true });
+        const sold = soldMap[o.poultryOrderCode] || { shopOrderCount: 0, birdsSold: 0, salesAmount: 0 };
+        const birdsLoaded = o.birds || 0;
+        return {
+            poultryOrderId: o.id,
+            poultryOrderCode: o.poultryOrderCode,
+            date: o.date,
+            poultryFarmName: o.poultryFarmName,
+            registrationNumber: o.registrationNumber,
+            driverName: o.driverName,
+            henTypeName: o.henTypeName,
+            birdsLoaded,
+            birdsSold: sold.birdsSold,
+            birdsUnaccounted: birdsLoaded - sold.birdsSold,
+            shopOrderCount: sold.shopOrderCount,
+            totalWeight: parseFloat(o.totalWeight) || 0,
+            deliveredWeight: parseFloat(o.deliveredWeight) || 0,
+            sinkagePercent: o.sinkagePercent !== null && o.sinkagePercent !== undefined ? parseFloat(o.sinkagePercent) : null,
+            salesAmount: sold.salesAmount,
+            status: o.status,
+        };
+    });
+
+    const totals = rows.reduce((acc, r) => {
+        acc.birdsLoaded += r.birdsLoaded;
+        acc.birdsSold += r.birdsSold;
+        acc.birdsUnaccounted += r.birdsUnaccounted;
+        return acc;
+    }, { birdsLoaded: 0, birdsSold: 0, birdsUnaccounted: 0 });
+
+    res.status(200).json({
+        success: true,
+        count: rows.length,
+        totals,
+        data: rows,
     });
 });
 
@@ -346,4 +449,5 @@ module.exports = {
     getPoultryOrderById,
     updatePoultryOrder,
     deletePoultryOrder,
+    getReconciliation,
 };

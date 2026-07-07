@@ -4,6 +4,7 @@ const ApiError = require('../utils/ApiError');
 const logger = require('../utils/logger');
 const { updatePoultryOrderDeliveredWeight, updatePoultryOrderStatus } = require('../utils/poultryCalculations');
 const { updateOrderAmount } = require('../utils/priceCalculations');
+const { buildDateRange, buildPagination } = require('../utils/queryHelpers');
 
 /**
  * Valid status transitions — only these moves are permitted via updateOrder.
@@ -185,7 +186,17 @@ const createOrder = catchAsync(async (req, res) => {
  * Get all orders with eager loading
  */
 const getAllOrders = catchAsync(async (req, res) => {
-  const orders = await ShopOrder.findAll({
+  const { startDate, endDate, status, page, limit } = req.query;
+
+  const where = {};
+  const dateRange = buildDateRange(startDate, endDate);
+  if (dateRange) where.orderDate = dateRange;
+  if (status) where.status = status;
+
+  const pagination = buildPagination(page, limit);
+
+  const queryOptions = {
+    where,
     include: [
       { model: Delivery, as: 'delivery' },
       { model: Vehicle, as: 'vehicle' },
@@ -193,7 +204,27 @@ const getAllOrders = catchAsync(async (req, res) => {
       rateInclude,
     ],
     order: [['orderDate', 'DESC']],
-  });
+  };
+
+  if (pagination) {
+    const { rows, count } = await ShopOrder.findAndCountAll({
+      ...queryOptions,
+      limit: pagination.limit,
+      offset: pagination.offset,
+      distinct: true,
+    });
+
+    return res.status(200).json({
+      success: true,
+      count: rows.length,
+      total: count,
+      page: pagination.page,
+      totalPages: Math.ceil(count / pagination.limit),
+      data: rows.map((order) => transformOrderResponse(order)),
+    });
+  }
+
+  const orders = await ShopOrder.findAll(queryOptions);
 
   const transformedOrders = orders.map((order) =>
     transformOrderResponse(order)

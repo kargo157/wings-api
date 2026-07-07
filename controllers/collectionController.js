@@ -1,7 +1,8 @@
-const { Collection, ShopOrder, Shop, Vehicle, User, Delivery, sequelize } = require('../models');
+const { Collection, ShopOrder, Shop, Vehicle, User, Delivery, DriverSettlement, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
 const { Op } = require('sequelize');
+const { buildDateRange, toLocalDateString } = require('../utils/queryHelpers');
 
 // Standard includes for collection queries
 const collectionIncludes = [
@@ -350,6 +351,245 @@ const cancelCollection = catchAsync(async (req, res) => {
     res.status(200).json({ success: true, message: 'Collection cancelled successfully' });
 });
 
+/**
+ * GET /api/collections/aging
+ * Receivables aging per shop. Collections are applied FIFO against the
+ * shop's orders (oldest first); whatever remains unpaid on each order is
+ * bucketed by how old that order is. Opening balance is reported separately
+ * and included in the total outstanding.
+ */
+const getAging = catchAsync(async (req, res) => {
+    const shops = await Shop.findAll({
+        include: [
+            {
+                model: Collection,
+                as: 'collections',
+                required: false,
+                where: { status: { [Op.ne]: 'Cancelled' } },
+                attributes: ['amountCollected'],
+            },
+            {
+                model: ShopOrder,
+                as: 'orders',
+                required: false,
+                attributes: ['orderId', 'orderCode', 'amount', 'orderDate', 'status'],
+            },
+        ],
+    });
+
+    const now = new Date();
+    const dayMs = 24 * 60 * 60 * 1000;
+
+    const rows = shops.map((shop) => {
+        const s = shop.toJSON();
+        const openingBalance = parseFloat(s.openingBalance) || 0;
+        const orders = (s.orders || [])
+            .slice()
+            .sort((a, b) => new Date(a.orderDate) - new Date(b.orderDate));
+
+        let available = (s.collections || [])
+            .reduce((sum, c) => sum + (parseFloat(c.amountCollected) || 0), 0);
+
+        // Payments clear the opening balance first, then orders oldest-first
+        const openingUnpaid = Math.max(0, openingBalance - available);
+        available = Math.max(0, available - openingBalance);
+
+        const buckets = { current: 0, days31to60: 0, days61to90: 0, over90: 0 };
+        let totalUnpaid = 0;
+
+        orders.forEach((o) => {
+            const amount = parseFloat(o.amount) || 0;
+            const applied = Math.min(available, amount);
+            available -= applied;
+            const unpaid = amount - applied;
+            if (unpaid <= 0) return;
+
+            totalUnpaid += unpaid;
+            const ageDays = Math.floor((now - new Date(o.orderDate)) / dayMs);
+            if (ageDays <= 30) buckets.current += unpaid;
+            else if (ageDays <= 60) buckets.days31to60 += unpaid;
+            else if (ageDays <= 90) buckets.days61to90 += unpaid;
+            else buckets.over90 += unpaid;
+        });
+
+        const totalOutstanding = Number((totalUnpaid + openingUnpaid).toFixed(2));
+        const creditLimit = s.creditLimit !== null && s.creditLimit !== undefined
+            ? parseFloat(s.creditLimit)
+            : null;
+
+        return {
+            shopId: s.id,
+            shopCode: s.code,
+            shopName: s.name,
+            owner: s.owner,
+            phone: s.phone || null,
+            openingBalance: Number(openingUnpaid.toFixed(2)),
+            current: Number(buckets.current.toFixed(2)),
+            days31to60: Number(buckets.days31to60.toFixed(2)),
+            days61to90: Number(buckets.days61to90.toFixed(2)),
+            over90: Number(buckets.over90.toFixed(2)),
+            totalOutstanding,
+            creditLimit,
+            overCreditLimit: creditLimit !== null && totalOutstanding > creditLimit,
+        };
+    }).filter((r) => r.totalOutstanding > 0)
+        .sort((a, b) => b.totalOutstanding - a.totalOutstanding);
+
+    const totals = rows.reduce((acc, r) => {
+        acc.openingBalance += r.openingBalance;
+        acc.current += r.current;
+        acc.days31to60 += r.days31to60;
+        acc.days61to90 += r.days61to90;
+        acc.over90 += r.over90;
+        acc.totalOutstanding += r.totalOutstanding;
+        return acc;
+    }, { openingBalance: 0, current: 0, days31to60: 0, days61to90: 0, over90: 0, totalOutstanding: 0 });
+
+    Object.keys(totals).forEach((k) => { totals[k] = Number(totals[k].toFixed(2)); });
+
+    res.status(200).json({ success: true, count: rows.length, totals, data: rows });
+});
+
+/**
+ * GET /api/collections/driver-settlement?startDate=&endDate=
+ * Day-end cash reconciliation per driver: what they collected from shops
+ * (source = Vehicle) in the period, what they handed over, and their
+ * all-time balance in hand.
+ */
+const getDriverSettlements = catchAsync(async (req, res) => {
+    const today = toLocalDateString(new Date());
+    const startDate = req.query.startDate || today;
+    const endDate = req.query.endDate || startDate;
+
+    const collectedAtRange = buildDateRange(startDate, endDate);
+    const settlementDateRange = buildDateRange(startDate, endDate, { dateOnly: true });
+
+    const [periodCollections, periodSettlements, allCollections, allSettlements, drivers] = await Promise.all([
+        Collection.findAll({
+            where: {
+                source: 'Vehicle',
+                status: { [Op.ne]: 'Cancelled' },
+                driverId: { [Op.ne]: null },
+                collectedAt: collectedAtRange,
+            },
+            attributes: [
+                'driverId',
+                'paymentMode',
+                [sequelize.fn('SUM', sequelize.col('amountCollected')), 'amount'],
+                [sequelize.fn('COUNT', sequelize.col('id')), 'count'],
+            ],
+            group: ['driverId', 'paymentMode'],
+            raw: true,
+        }),
+        DriverSettlement.findAll({
+            where: { settlementDate: settlementDateRange },
+            attributes: [
+                'driverId',
+                [sequelize.fn('SUM', sequelize.col('amountSettled')), 'amount'],
+            ],
+            group: ['driverId'],
+            raw: true,
+        }),
+        Collection.findAll({
+            where: {
+                source: 'Vehicle',
+                status: { [Op.ne]: 'Cancelled' },
+                driverId: { [Op.ne]: null },
+            },
+            attributes: [
+                'driverId',
+                [sequelize.fn('SUM', sequelize.col('amountCollected')), 'amount'],
+            ],
+            group: ['driverId'],
+            raw: true,
+        }),
+        DriverSettlement.findAll({
+            attributes: [
+                'driverId',
+                [sequelize.fn('SUM', sequelize.col('amountSettled')), 'amount'],
+            ],
+            group: ['driverId'],
+            raw: true,
+        }),
+        User.findAll({ attributes: ['id', 'firstName', 'lastName', 'phone'], raw: true }),
+    ]);
+
+    const driverMap = {};
+    drivers.forEach((d) => { driverMap[d.id] = d; });
+
+    const rows = {};
+    const ensureRow = (driverId) => {
+        if (!rows[driverId]) {
+            const d = driverMap[driverId] || {};
+            rows[driverId] = {
+                driverId,
+                driverName: [d.firstName, d.lastName].filter(Boolean).join(' ') || `Driver #${driverId}`,
+                phone: d.phone || null,
+                periodCollected: 0,
+                periodCash: 0,
+                periodCount: 0,
+                periodSettled: 0,
+                totalCollected: 0,
+                totalSettled: 0,
+                balanceInHand: 0,
+            };
+        }
+        return rows[driverId];
+    };
+
+    periodCollections.forEach((r) => {
+        const row = ensureRow(r.driverId);
+        const amount = parseFloat(r.amount) || 0;
+        row.periodCollected += amount;
+        row.periodCount += parseInt(r.count) || 0;
+        if (r.paymentMode === 'Cash') row.periodCash += amount;
+    });
+    periodSettlements.forEach((r) => {
+        ensureRow(r.driverId).periodSettled = parseFloat(r.amount) || 0;
+    });
+    allCollections.forEach((r) => {
+        ensureRow(r.driverId).totalCollected = parseFloat(r.amount) || 0;
+    });
+    allSettlements.forEach((r) => {
+        ensureRow(r.driverId).totalSettled = parseFloat(r.amount) || 0;
+    });
+
+    const data = Object.values(rows).map((r) => ({
+        ...r,
+        periodCollected: Number(r.periodCollected.toFixed(2)),
+        periodCash: Number(r.periodCash.toFixed(2)),
+        periodSettled: Number(r.periodSettled.toFixed(2)),
+        totalCollected: Number(r.totalCollected.toFixed(2)),
+        totalSettled: Number(r.totalSettled.toFixed(2)),
+        balanceInHand: Number((r.totalCollected - r.totalSettled).toFixed(2)),
+    })).filter((r) => r.periodCollected > 0 || r.periodSettled > 0 || r.balanceInHand !== 0)
+        .sort((a, b) => b.balanceInHand - a.balanceInHand);
+
+    res.status(200).json({ success: true, count: data.length, startDate, endDate, data });
+});
+
+/**
+ * POST /api/collections/driver-settlement
+ * Record a cash handover from a driver.
+ */
+const createDriverSettlement = catchAsync(async (req, res) => {
+    const { driverId, amountSettled, settlementDate, notes } = req.body;
+
+    const driver = await User.findByPk(driverId);
+    if (!driver) {
+        throw new ApiError(404, 'Driver not found');
+    }
+
+    const settlement = await DriverSettlement.create({
+        driverId,
+        amountSettled,
+        settlementDate: settlementDate || toLocalDateString(new Date()),
+        notes: notes || null,
+    });
+
+    res.status(201).json({ success: true, data: settlement });
+});
+
 module.exports = {
     getAllCollections,
     getCollectionsByShop,
@@ -358,4 +598,7 @@ module.exports = {
     createCollection,
     updateCollection,
     cancelCollection,
+    getAging,
+    getDriverSettlements,
+    createDriverSettlement,
 };

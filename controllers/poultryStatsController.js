@@ -1,8 +1,21 @@
-const { PoultryOrder, DeliveryExpense, sequelize } = require('../models');
+const { PoultryOrder, DeliveryExpense, ShopOrder, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
+const { buildDateRange } = require('../utils/queryHelpers');
 
 const getPoultryStats = catchAsync(async (req, res) => {
+    const { startDate, endDate } = req.query;
+
+    const poultryDateRange = buildDateRange(startDate, endDate);
+    const poultryWhere = poultryDateRange ? { date: poultryDateRange } : {};
+
+    const expenseDateRange = buildDateRange(startDate, endDate, { dateOnly: true });
+    const expenseWhere = expenseDateRange ? { expenseDate: expenseDateRange } : {};
+
+    const orderDateRange = buildDateRange(startDate, endDate);
+    const orderWhere = orderDateRange ? { orderDate: orderDateRange } : {};
+
     const stats = await PoultryOrder.findAll({
+        where: poultryWhere,
         attributes: [
             [sequelize.fn('COUNT', sequelize.col('id')), 'totalOrders'],
             [sequelize.fn('SUM', sequelize.col('birds')), 'totalBirds'],
@@ -23,15 +36,15 @@ const getPoultryStats = catchAsync(async (req, res) => {
     const totalBillingAmount = parseFloat(rawData.totalBillingAmount) || 0;
 
     const expenseStats = await DeliveryExpense.findAll({
+        where: expenseWhere,
         attributes: [
             [sequelize.literal(`SUM(COALESCE("tiffin", 0) + COALESCE("lunch", 0) + COALESCE("dinner", 0) + COALESCE("tea", 0) + COALESCE("fine", 0) + COALESCE("extraCharges", 0))`), 'totalExpenseAmount']
         ]
     });
 
-    const { ShopOrder } = require('../models');
-
     // Fetch total realized shop sales (accounting for discounts)
     const shopSales = await ShopOrder.findAll({
+        where: orderWhere,
         attributes: [
             [sequelize.fn('SUM', sequelize.col('amount')), 'totalActualSales']
         ],

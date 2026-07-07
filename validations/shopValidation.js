@@ -13,6 +13,9 @@ const pricingFields = {
   discountPrice: Joi.number().min(0),
   additionalPrice: Joi.number().min(0),
   choosePrice: Joi.string().valid('CTBTA', 'CPWA').allow('', null),
+  phone: Joi.string().max(20).allow('', null),
+  openingBalance: Joi.number(),
+  creditLimit: Joi.number().min(0).allow(null),
 };
 
 const createShop = {

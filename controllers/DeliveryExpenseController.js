@@ -1,6 +1,7 @@
 const { DeliveryExpense, PoultryOrder, Vehicle, User, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
+const { buildDateRange, buildPagination } = require('../utils/queryHelpers');
 
 const expenseIncludes = [
     {
@@ -28,9 +29,19 @@ const expenseIncludes = [
  * List all delivery expenses with related data
  */
 const getAllDeliveryExpenses = catchAsync(async (req, res) => {
+    const { startDate, endDate, page, limit } = req.query;
+
+    const where = {};
+    const dateRange = buildDateRange(startDate, endDate, { dateOnly: true });
+    if (dateRange) where.expenseDate = dateRange;
+
+    const pagination = buildPagination(page, limit);
+
     const expenses = await DeliveryExpense.findAll({
+        where,
         include: expenseIncludes,
         order: [['expenseDate', 'DESC'], ['createdAt', 'DESC']],
+        ...(pagination ? { limit: pagination.limit, offset: pagination.offset } : {}),
     });
 
     res.status(200).json({
