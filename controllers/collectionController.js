@@ -320,6 +320,25 @@ const updateCollection = catchAsync(async (req, res) => {
         throw new ApiError(400, 'A verified collection can only be cancelled, not edited');
     }
 
+    // Changing the amount must respect what is still owed on the order,
+    // exactly as at creation time (excluding this record's own current amount).
+    if (amountCollected !== undefined && collection.orderId && status !== 'Cancelled') {
+        const order = await ShopOrder.findByPk(collection.orderId);
+        if (order) {
+            const otherCollected = await Collection.sum('amountCollected', {
+                where: {
+                    orderId: collection.orderId,
+                    status: { [Op.ne]: 'Cancelled' },
+                    id: { [Op.ne]: collection.id },
+                },
+            });
+            const remaining = parseFloat(order.amount || 0) - (otherCollected || 0);
+            if (parseFloat(amountCollected) > remaining + 0.01) {
+                throw new ApiError(400, `Amount exceeds order balance: ₹${remaining.toFixed(2)} remaining on ${order.orderCode}`);
+            }
+        }
+    }
+
     // Determine agent and role for validation.
     // Only look up the new agent if collectedById is explicitly being changed in this request.
     const isChangingCollector = collectedById !== undefined;
@@ -362,9 +381,8 @@ const cancelCollection = catchAsync(async (req, res) => {
     const { id } = req.params;
     const collection = await Collection.findByPk(id);
     if (!collection) throw new ApiError(404, 'Collection record not found');
-    if (collection.status === 'Verified') {
-        throw new ApiError(400, 'Cannot cancel a verified collection. Contact a manager.');
-    }
+    // Verified collections may be cancelled (a wrong entry must be reversible)
+    // but never edited — same rule the update path enforces.
     await collection.update({ status: 'Cancelled' });
     res.status(200).json({ success: true, message: 'Collection cancelled successfully' });
 });

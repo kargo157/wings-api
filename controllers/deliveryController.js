@@ -296,6 +296,20 @@ const deleteDelivery = catchAsync(async (req, res) => {
         const order = await ShopOrder.findByPk(delivery.orderId);
         const poultryCode = order ? order.poultryOrderCode : null;
 
+        // Payments were collected against this delivered order — deleting the
+        // delivery would leave collections on an undelivered order.
+        if (order) {
+            const activeCollections = await Collection.count({
+                where: { orderId: order.orderId, status: { [Op.ne]: 'Cancelled' } },
+            });
+            if (activeCollections > 0) {
+                throw new ApiError(
+                    400,
+                    `Cannot delete delivery: ${activeCollections} payment(s) recorded against ${order.orderCode}. Cancel them first.`
+                );
+            }
+        }
+
         if (order) {
             await order.update({
                 status: order.poultryOrderCode ? 'Out For Delivery' : 'Ordered',

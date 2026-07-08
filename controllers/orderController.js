@@ -1,4 +1,5 @@
-const { ShopOrder, Shop, Vehicle, Delivery, PoultryOrder, Rate, RateDetail, HenType, sequelize } = require('../models');
+const { ShopOrder, Shop, Vehicle, Delivery, PoultryOrder, Rate, RateDetail, HenType, Collection, sequelize } = require('../models');
+const { Op } = require('sequelize');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
 const logger = require('../utils/logger');
@@ -407,6 +408,25 @@ const deleteOrder = catchAsync(async (req, res) => {
 
   if (!order) {
     throw new ApiError(404, 'Order not found');
+  }
+
+  // Money already collected against this order would be orphaned
+  const activeCollections = await Collection.count({
+    where: { orderId: order.orderId, status: { [Op.ne]: 'Cancelled' } },
+  });
+  if (activeCollections > 0) {
+    throw new ApiError(
+      400,
+      `Cannot delete: ${activeCollections} payment(s) recorded against ${order.orderCode}. Cancel them first.`
+    );
+  }
+
+  // A delivered order is a financial fact; remove its delivery first
+  if (order.status === 'Delivered') {
+    throw new ApiError(
+      400,
+      `Cannot delete a delivered order. Delete its delivery record first to revert ${order.orderCode}.`
+    );
   }
 
   const poultryOrderCode = order.poultryOrderCode;

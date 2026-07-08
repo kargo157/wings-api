@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { PoultryOrder, PoultryFarm, Vehicle, HenType, DeliveryExpense, sequelize } = require('../models');
+const { PoultryOrder, PoultryFarm, Vehicle, HenType, DeliveryExpense, ShopOrder, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
 const { buildDateRange, buildPagination, sumOrderDetailsBirds } = require('../utils/queryHelpers');
@@ -432,6 +432,17 @@ const deletePoultryOrder = catchAsync(async (req, res) => {
 
     if (!order) {
         throw new ApiError(404, 'Poultry order not found');
+    }
+
+    // Deleting a purchase that shop orders were loaded from would orphan them
+    const linkedOrders = await ShopOrder.count({
+        where: { poultryOrderCode: order.poultryOrderCode },
+    });
+    if (linkedOrders > 0) {
+        throw new ApiError(
+            400,
+            `Cannot delete: ${linkedOrders} shop order(s) are linked to ${order.poultryOrderCode}. Remove or reassign them first.`
+        );
     }
 
     await order.destroy();

@@ -39,12 +39,17 @@ app.use(helmet());
 app.use(morgan('combined', { stream: logger.stream }));
 app.use(apiMonitor);
 
-// Rate limiting (disabled in development)
+// Rate limiting (enforced only in production; NODE_ENV is often unset locally)
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
     max: 100, // Limit each IP to 100 requests per windowMs
-    message: 'Too many requests from this IP, please try again after 15 minutes',
-    skip: (req) => process.env.NODE_ENV === 'development' // Skip rate limiting in development
+    // Keep the JSON error contract even when rate-limited
+    message: {
+        success: false,
+        error: 'TooManyRequests',
+        message: 'Too many requests from this IP, please try again after 15 minutes',
+    },
+    skip: (req) => process.env.NODE_ENV !== 'production'
 });
 app.use('/api/', limiter);
 
