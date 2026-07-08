@@ -247,6 +247,8 @@ function buildTimeline() {
                 registrationNumber: VEHICLES[truck.vehicleId],
                 driverId: truck.driverId,
                 driverName: DRIVERS[truck.driverId],
+                henTypeId: 1, // Broiler
+                henTypeName: 'Broiler',
                 birds: loadedBirds,
                 totalWeight: loadedBirds.toFixed(2),
                 deliveredWeight: deliveredWeight.toFixed(2),
