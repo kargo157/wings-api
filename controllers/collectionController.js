@@ -220,6 +220,24 @@ const createCollection = catchAsync(async (req, res) => {
     });
     if (!shop) throw new ApiError(404, 'Shop not found');
 
+    // Payment against a specific order must follow the delivery flow:
+    // the order has to belong to this shop, be delivered, and the amount
+    // cannot exceed what is still owed on it.
+    if (orderId) {
+        const order = (shop.orders || []).find((o) => o.orderId === orderId);
+        if (!order) throw new ApiError(400, 'Order does not belong to this shop');
+        if (order.status !== 'Delivered') {
+            throw new ApiError(400, `Cannot collect payment: order ${order.orderCode} has not been delivered yet`);
+        }
+        const alreadyCollected = await Collection.sum('amountCollected', {
+            where: { orderId, status: { [Op.ne]: 'Cancelled' } },
+        });
+        const remaining = parseFloat(order.amount || 0) - (alreadyCollected || 0);
+        if (parseFloat(amountCollected) > remaining + 0.01) {
+            throw new ApiError(400, `Amount exceeds order balance: ₹${remaining.toFixed(2)} remaining on ${order.orderCode}`);
+        }
+    }
+
     if (vehicleId) {
         const vehicle = await Vehicle.findByPk(vehicleId);
         if (!vehicle) throw new ApiError(404, 'Vehicle not found');

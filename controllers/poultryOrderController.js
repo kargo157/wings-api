@@ -1,7 +1,8 @@
+const { Op } = require('sequelize');
 const { PoultryOrder, PoultryFarm, Vehicle, HenType, DeliveryExpense, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
-const { buildDateRange, buildPagination } = require('../utils/queryHelpers');
+const { buildDateRange, buildPagination, sumOrderDetailsBirds } = require('../utils/queryHelpers');
 
 /**
  * Helper to transform DB poultry order object to API response format
@@ -247,25 +248,23 @@ const getReconciliation = catchAsync(async (req, res) => {
 
     const codes = orders.map((o) => o.poultryOrderCode).filter(Boolean);
 
+    // Birds live inside the orderDetails JSON (the birdCount column is never
+    // populated by the order flow), so aggregate in JS rather than SUM() it.
     const shopOrderRows = codes.length > 0 ? await ShopOrder.findAll({
-        where: { poultryOrderCode: codes },
-        attributes: [
-            'poultryOrderCode',
-            [sequelize.fn('COUNT', sequelize.col('orderId')), 'shopOrderCount'],
-            [sequelize.fn('SUM', sequelize.col('birdCount')), 'birdsSold'],
-            [sequelize.fn('SUM', sequelize.col('amount')), 'salesAmount'],
-        ],
-        group: ['poultryOrderCode'],
+        where: {
+            poultryOrderCode: codes,
+            status: { [Op.ne]: 'Cancelled' },
+        },
+        attributes: ['poultryOrderCode', 'amount', 'orderDetails'],
         raw: true,
     }) : [];
 
     const soldMap = {};
     shopOrderRows.forEach((r) => {
-        soldMap[r.poultryOrderCode] = {
-            shopOrderCount: parseInt(r.shopOrderCount) || 0,
-            birdsSold: parseInt(r.birdsSold) || 0,
-            salesAmount: parseFloat(r.salesAmount) || 0,
-        };
+        const entry = soldMap[r.poultryOrderCode] ||= { shopOrderCount: 0, birdsSold: 0, salesAmount: 0 };
+        entry.shopOrderCount += 1;
+        entry.birdsSold += sumOrderDetailsBirds(r.orderDetails);
+        entry.salesAmount += parseFloat(r.amount) || 0;
     });
 
     const rows = orders.map((order) => {

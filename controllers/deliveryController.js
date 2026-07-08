@@ -109,6 +109,26 @@ const createDelivery = catchAsync(async (req, res) => {
             throw new ApiError(400, 'Order ID is required');
         }
 
+        // A delivery can only happen for birds that were actually purchased:
+        // the order must be linked to a poultry order that has been loaded.
+        const order = await ShopOrder.findOne({ where: { orderId }, transaction: t });
+        if (!order) {
+            throw new ApiError(404, 'Shop order not found');
+        }
+        if (!order.poultryOrderCode) {
+            throw new ApiError(400, 'Cannot record delivery: no poultry order is assigned to this order. Assign birds from a farm purchase first.');
+        }
+        const parentPoultryOrder = await PoultryOrder.findOne({
+            where: { poultryOrderCode: order.poultryOrderCode },
+            transaction: t,
+        });
+        if (!parentPoultryOrder) {
+            throw new ApiError(400, `Cannot record delivery: poultry order ${order.poultryOrderCode} does not exist`);
+        }
+        if (parentPoultryOrder.status === 'Pending') {
+            throw new ApiError(400, `Cannot record delivery: birds for ${order.poultryOrderCode} have not been loaded yet`);
+        }
+
         // Check if a delivery already exists for this order
         let delivery = await Delivery.findOne({ where: { orderId: orderId }, transaction: t });
 

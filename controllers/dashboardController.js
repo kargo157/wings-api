@@ -1,7 +1,7 @@
 const { PoultryOrder, ShopOrder, Collection, DeliveryExpense, Shop, Vehicle, sequelize } = require('../models');
 const { Op } = require('sequelize');
 const catchAsync = require('../utils/catchAsync');
-const { buildDateRange, toLocalDateString } = require('../utils/queryHelpers');
+const { buildDateRange, toLocalDateString, sumOrderDetailsBirds } = require('../utils/queryHelpers');
 
 const VEHICLE_DOC_FIELDS = [
     { field: 'serviceDate', label: 'Service' },
@@ -81,17 +81,18 @@ const getDashboardSummary = catchAsync(async (req, res) => {
     });
     const p = purchaseRows[0] || {};
 
-    // Today's sales (shop orders)
-    const salesRows = await ShopOrder.findAll({
+    // Today's sales (shop orders). Birds are counted from the orderDetails
+    // JSON — the birdCount column is never populated by the order flow.
+    const salesOrders = await ShopOrder.findAll({
         where: { orderDate: dayRange },
-        attributes: [
-            [sequelize.fn('COUNT', sequelize.col('orderId')), 'orders'],
-            [sequelize.fn('SUM', sequelize.col('amount')), 'amount'],
-            [sequelize.fn('SUM', sequelize.col('birdCount')), 'birds'],
-        ],
+        attributes: ['amount', 'orderDetails'],
         raw: true,
     });
-    const s = salesRows[0] || {};
+    const s = {
+        orders: salesOrders.length,
+        amount: salesOrders.reduce((sum, o) => sum + (parseFloat(o.amount) || 0), 0),
+        birds: salesOrders.reduce((sum, o) => sum + sumOrderDetailsBirds(o.orderDetails), 0),
+    };
 
     // Today's collections, broken down by payment mode
     const collectionRows = await Collection.findAll({

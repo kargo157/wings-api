@@ -41,4 +41,18 @@ const toLocalDateString = (d) => {
     return `${yyyy}-${mm}-${dd}`;
 };
 
-module.exports = { buildDateRange, buildPagination, toLocalDateString };
+/**
+ * Total bird count from a ShopOrder.orderDetails value.
+ * Birds only live inside this JSON — the shop_orders.birdCount column is
+ * never populated by the order flow, so never SUM() it in queries.
+ */
+const sumOrderDetailsBirds = (orderDetails) => {
+    let parsed = orderDetails;
+    if (typeof parsed === 'string') {
+        try { parsed = JSON.parse(parsed); } catch { parsed = []; }
+    }
+    if (!Array.isArray(parsed)) return 0;
+    return parsed.reduce((sum, d) => sum + (parseInt(d.birdCount) || 0), 0);
+};
+
+module.exports = { buildDateRange, buildPagination, toLocalDateString, sumOrderDetailsBirds };
