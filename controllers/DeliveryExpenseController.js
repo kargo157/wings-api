@@ -20,7 +20,7 @@ const expenseIncludes = [
         model: User,
         as: 'driver',
         required: false,
-        attributes: ['id', 'firstName', 'lastName', 'username'],
+        attributes: ['id', 'firstName', 'lastName'],
     },
 ];
 
