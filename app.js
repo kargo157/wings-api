@@ -26,6 +26,7 @@ const collectionRoutes = require('./routes/collectionRoutes');
 const deliveryExpenseRoutes = require('./routes/deliveryExpenseRoutes');
 const poultryStatsRoutes = require('./routes/poultryStatsRoutes');
 const rateRoutes = require('./routes/rateRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
 
 
 const app = express();
@@ -44,12 +45,17 @@ app.use(helmet());
 app.use(morgan('combined', { stream: logger.stream }));
 app.use(apiMonitor);
 
-// Rate limiting (disabled in development)
+// Rate limiting (enforced only in production; NODE_ENV is often unset locally)
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
     max: 100, // Limit each IP to 100 requests per windowMs
-    message: 'Too many requests from this IP, please try again after 15 minutes',
-    skip: (req) => process.env.NODE_ENV === 'development' // Skip rate limiting in development
+    // Keep the JSON error contract even when rate-limited
+    message: {
+        success: false,
+        error: 'TooManyRequests',
+        message: 'Too many requests from this IP, please try again after 15 minutes',
+    },
+    skip: (req) => process.env.NODE_ENV !== 'production'
 });
 app.use('/api/', limiter);
 
@@ -94,6 +100,7 @@ app.use('/api/collections', collectionRoutes);
 app.use('/api/delivery-expenses', deliveryExpenseRoutes);
 app.use('/api/poultry-stats', poultryStatsRoutes);
 app.use('/api/rates', rateRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 
 // send back a 404 error for any unknown api request

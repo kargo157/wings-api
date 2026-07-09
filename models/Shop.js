@@ -84,6 +84,24 @@ const Shop = sequelize.define(
       type: DataTypes.ENUM("CTBTA", "CPWA"),
       allowNull: true,
     },
+
+    phone: {
+      type: DataTypes.STRING(20),
+      allowNull: true,
+    },
+
+    openingBalance: {
+      type: DataTypes.DECIMAL(12, 2),
+      allowNull: false,
+      defaultValue: 0,
+      comment: "Amount the shop owed before this system went live",
+    },
+
+    creditLimit: {
+      type: DataTypes.DECIMAL(12, 2),
+      allowNull: true,
+      comment: "Warn when outstanding exceeds this amount",
+    },
   },
   {
     tableName: "shops",

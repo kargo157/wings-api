@@ -9,6 +9,9 @@ const {
     createCollection,
     updateCollection,
     cancelCollection,
+    getAging,
+    getDriverSettlements,
+    createDriverSettlement,
 } = require('../controllers/collectionController');
 
 const router = express.Router();
@@ -19,6 +22,13 @@ router.get('/', getAllCollections);
 // Grouped views
 router.get('/by-shop', getCollectionsByShop);
 router.get('/by-vehicle', getCollectionsByVehicle);
+
+// Receivables aging per shop
+router.get('/aging', getAging);
+
+// Driver day-end cash settlement
+router.get('/driver-settlement', getDriverSettlements);
+router.post('/driver-settlement', validate(collectionValidation.createDriverSettlement), createDriverSettlement);
 
 // Collections for a specific order
 router.get('/order/:orderId', getCollectionsByOrder);

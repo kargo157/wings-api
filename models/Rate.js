@@ -10,18 +10,6 @@ const Rate = sequelize.define('Rate', {
     date: {
         type: DataTypes.DATE,
         allowNull: false
-    },
-    vencob: {
-        type: DataTypes.DECIMAL(10, 2),
-        allowNull: false
-    },
-    ctbta: {
-        type: DataTypes.DECIMAL(10, 2),
-        allowNull: false
-    },
-    cpwa: {
-        type: DataTypes.DECIMAL(10, 2),
-        allowNull: false
     }
 }, {
     tableName: 'rates',

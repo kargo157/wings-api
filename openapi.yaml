@@ -613,7 +613,28 @@ paths:
       tags:
         - Orders
       summary: Get all orders
-      description: Retrieve all orders with shop, vehicle, order details, and delivery data map
+      description: Retrieve all orders with shop, vehicle, order details, and delivery data map. Supports optional date filtering and pagination.
+      parameters:
+        - name: startDate
+          in: query
+          schema: { type: string, format: date }
+          description: Filter orders on/after this date (YYYY-MM-DD)
+        - name: endDate
+          in: query
+          schema: { type: string, format: date }
+          description: Filter orders on/before this date (YYYY-MM-DD)
+        - name: status
+          in: query
+          schema: { type: string }
+          description: Filter by order status
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1 }
+          description: Page number (enables pagination)
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500 }
+          description: Page size (enables pagination)
       responses:
         "200":
           description: Successful response
@@ -626,6 +647,15 @@ paths:
                     type: boolean
                   count:
                     type: integer
+                  total:
+                    type: integer
+                    description: Total matching rows (present when paginated)
+                  page:
+                    type: integer
+                    description: Current page (present when paginated)
+                  totalPages:
+                    type: integer
+                    description: Total pages (present when paginated)
                   data:
                     type: array
                     items:
@@ -1057,7 +1087,20 @@ paths:
       tags:
         - Poultry Orders
       summary: Get all poultry orders
-      description: Retrieve all poultry orders with denormalized farm and vehicle data
+      description: Retrieve all poultry orders with denormalized farm and vehicle data. Supports optional date filtering and pagination.
+      parameters:
+        - name: startDate
+          in: query
+          schema: { type: string, format: date }
+        - name: endDate
+          in: query
+          schema: { type: string, format: date }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500 }
       responses:
         "200":
           description: Successful response
@@ -1192,7 +1235,16 @@ paths:
       tags:
         - Poultry Stats
       summary: Get all KPI stats for poultry orders
-      description: Returns aggregated key performance indicators such as total birds, total billing amounts, profits, etc.
+      description: Returns aggregated key performance indicators such as total birds, total billing amounts, profits, etc. Optionally filtered to a date range.
+      parameters:
+        - name: startDate
+          in: query
+          schema: { type: string, format: date }
+          description: Include records on/after this date (YYYY-MM-DD)
+        - name: endDate
+          in: query
+          schema: { type: string, format: date }
+          description: Include records on/before this date (YYYY-MM-DD)
       responses:
         "200":
           description: Successful stats retrieval
@@ -1205,6 +1257,212 @@ paths:
                     type: boolean
                   data:
                     $ref: "#/components/schemas/PoultryStats"
+
+  /api/dashboard/summary:
+    get:
+      tags:
+        - Dashboard
+      summary: Owner's daily snapshot
+      description: Purchases, sales, collections and expenses for a given day, plus all-time outstanding receivables and expiring vehicle documents.
+      parameters:
+        - name: date
+          in: query
+          schema: { type: string, format: date }
+          description: The day to summarise (YYYY-MM-DD). Defaults to today.
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/DashboardSummary"
+
+  /api/poultry-orders/reconciliation:
+    get:
+      tags:
+        - Poultry Orders
+      summary: Bird-count reconciliation
+      description: Per poultry order — birds loaded vs birds accounted for by linked shop orders (matched on poultryOrderCode), plus weight sinkage.
+      parameters:
+        - name: startDate
+          in: query
+          schema: { type: string, format: date }
+        - name: endDate
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  totals:
+                    type: object
+                    properties:
+                      birdsLoaded: { type: integer }
+                      birdsSold: { type: integer }
+                      birdsUnaccounted: { type: integer }
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ReconciliationRow"
+
+  /api/shops/{id}/ledger:
+    get:
+      tags:
+        - Shops
+      summary: Shop ledger / statement
+      description: Chronological orders (debits) and payments (credits) for a shop with running balance. Opening balance includes the shop's pre-system dues plus any activity before startDate.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: startDate
+          in: query
+          schema: { type: string, format: date }
+        - name: endDate
+          in: query
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/ShopLedger"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/collections/aging:
+    get:
+      tags:
+        - Collections
+      summary: Receivables aging report
+      description: Outstanding amount per shop bucketed by age (0-30, 31-60, 61-90, 90+ days). Collections are applied FIFO against oldest orders.
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  totals:
+                    $ref: "#/components/schemas/AgingTotals"
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AgingRow"
+
+  /api/collections/driver-settlement:
+    get:
+      tags:
+        - Collections
+      summary: Driver day-end cash settlement
+      description: Per driver — amount collected from shops via vehicle in the period, amount handed over, and all-time balance in hand.
+      parameters:
+        - name: startDate
+          in: query
+          schema: { type: string, format: date }
+          description: Defaults to today
+        - name: endDate
+          in: query
+          schema: { type: string, format: date }
+          description: Defaults to startDate
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  startDate:
+                    type: string
+                  endDate:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/DriverSettlementRow"
+    post:
+      tags:
+        - Collections
+      summary: Record a driver cash handover
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DriverSettlementInput"
+      responses:
+        "201":
+          description: Settlement recorded
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    $ref: "#/components/schemas/DriverSettlementRecord"
+        "400":
+          $ref: "#/components/responses/ValidationError"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /api/vehicles/expiring-documents:
+    get:
+      tags:
+        - Vehicles
+      summary: Expiring vehicle documents
+      description: Compliance documents (service, insurance, FC, tax, permit, pollution, state permits) already expired or expiring within the given days.
+      parameters:
+        - name: days
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 365, default: 30 }
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  count:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ExpiringDocument"
 
   /api/collections:
     get:
@@ -1446,6 +1704,11 @@ paths:
       tags:
         - Rates
       summary: Create a new rate with rate details
+      description: |
+        Create a rate with pricing details for one or more hen types. The vencob, ctbta, cpwa fields
+        in each rate detail are optional and should be included/omitted based on the hen type's
+        configured rates (henType.rates). For example, Broiler includes all three; Layer includes none.
+        Date must be unique (no other rate for that date can exist).
       requestBody:
         required: true
         content:
@@ -1495,6 +1758,10 @@ paths:
       tags:
         - Rates
       summary: Update rate and rate details
+      description: |
+        Update an existing rate's date and/or rate details. If changing the date, the new date
+        must be unique (no other rate for that date). Rate details (vencob, ctbta, cpwa) should
+        be included/omitted based on the hen type's configured rates (henType.rates).
       parameters:
         - $ref: "#/components/parameters/RateId"
       requestBody:
@@ -1951,6 +2218,15 @@ components:
           type: string
         description:
           type: string
+        rates:
+          type: array
+          items:
+            type: string
+          description: |
+            List of rate pricing fields applicable to this hen type. Controls which fields
+            (vencob, ctbta, cpwa) are expected when creating/editing rates for this hen type.
+            Example: Broiler has [vencob, CTBTA, CPWA, Tentative Price]; Layer has [Tentative Price] only.
+            Keys may be mixed-case but are normalized to lowercase in API requests.
         createdAt:
           type: string
           format: date-time
@@ -1970,6 +2246,15 @@ components:
           type: string
         description:
           type: string
+        rates:
+          type: array
+          items:
+            type: string
+          description: |
+            List of rate pricing fields applicable to this hen type. Controls which fields
+            (vencob, ctbta, cpwa) are expected when creating/editing rates for this hen type.
+            Example: Broiler has [vencob, CTBTA, CPWA, Tentative Price]; Layer has [Tentative Price] only.
+            Keys may be mixed-case but are normalized to lowercase in API requests.
 
     Shop:
       type: object
@@ -2015,6 +2300,17 @@ components:
           enum: [CTBTA, CPWA]
           nullable: true
           description: Selected price type from Rates model
+        phone:
+          type: string
+          nullable: true
+          description: Shop contact number (used for WhatsApp share)
+        openingBalance:
+          type: number
+          description: Amount the shop owed before this system went live
+        creditLimit:
+          type: number
+          nullable: true
+          description: Warn when outstanding exceeds this amount
         createdAt:
           type: string
           format: date-time
@@ -2073,6 +2369,197 @@ components:
           type: string
           enum: [CTBTA, CPWA]
           description: Selected price type from Rates model
+        phone:
+          type: string
+          nullable: true
+          description: Shop contact number (used for WhatsApp share)
+        openingBalance:
+          type: number
+          description: Amount the shop owed before this system went live
+        creditLimit:
+          type: number
+          nullable: true
+          description: Warn when outstanding exceeds this amount
+
+    DashboardSummary:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        purchases:
+          type: object
+          properties:
+            orders: { type: integer }
+            birds: { type: integer }
+            weight: { type: number }
+            tentativeAmount: { type: number }
+        sales:
+          type: object
+          properties:
+            orders: { type: integer }
+            birds: { type: integer }
+            amount: { type: number }
+        collections:
+          type: object
+          properties:
+            total: { type: number }
+            byMode:
+              type: array
+              items:
+                type: object
+                properties:
+                  paymentMode: { type: string }
+                  count: { type: integer }
+                  amount: { type: number }
+        expenses:
+          type: object
+          properties:
+            total: { type: number }
+        outstanding:
+          type: object
+          properties:
+            totalBilled: { type: number }
+            totalCollected: { type: number }
+            totalOpening: { type: number }
+            totalOutstanding: { type: number }
+        expiringDocuments:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExpiringDocument"
+
+    ExpiringDocument:
+      type: object
+      properties:
+        vehicleId: { type: integer }
+        registrationNumber: { type: string }
+        docType: { type: string }
+        dueDate: { type: string, format: date }
+        daysLeft:
+          type: integer
+          description: Negative when already expired
+
+    ReconciliationRow:
+      type: object
+      properties:
+        poultryOrderId: { type: integer }
+        poultryOrderCode: { type: string }
+        date: { type: string, format: date-time }
+        poultryFarmName: { type: string }
+        registrationNumber: { type: string, nullable: true }
+        driverName: { type: string, nullable: true }
+        henTypeName: { type: string, nullable: true }
+        birdsLoaded: { type: integer }
+        birdsSold: { type: integer }
+        birdsUnaccounted: { type: integer }
+        shopOrderCount: { type: integer }
+        totalWeight: { type: number }
+        deliveredWeight: { type: number }
+        sinkagePercent: { type: number, nullable: true }
+        salesAmount: { type: number }
+        status: { type: string }
+
+    ShopLedger:
+      type: object
+      properties:
+        shop:
+          type: object
+          properties:
+            id: { type: integer }
+            code: { type: string }
+            name: { type: string }
+            owner: { type: string, nullable: true }
+            phone: { type: string, nullable: true }
+            creditLimit: { type: number, nullable: true }
+        openingBalance: { type: number }
+        closingBalance: { type: number }
+        totalDebits: { type: number }
+        totalCredits: { type: number }
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/ShopLedgerEntry"
+
+    ShopLedgerEntry:
+      type: object
+      properties:
+        date: { type: string, format: date-time }
+        type:
+          type: string
+          enum: [order, collection]
+        reference: { type: string, nullable: true }
+        description: { type: string }
+        debit: { type: number }
+        credit: { type: number }
+        balance: { type: number }
+
+    AgingTotals:
+      type: object
+      properties:
+        openingBalance: { type: number }
+        current: { type: number }
+        days31to60: { type: number }
+        days61to90: { type: number }
+        over90: { type: number }
+        totalOutstanding: { type: number }
+
+    AgingRow:
+      type: object
+      properties:
+        shopId: { type: integer }
+        shopCode: { type: string }
+        shopName: { type: string }
+        owner: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        openingBalance: { type: number }
+        current: { type: number }
+        days31to60: { type: number }
+        days61to90: { type: number }
+        over90: { type: number }
+        totalOutstanding: { type: number }
+        creditLimit: { type: number, nullable: true }
+        overCreditLimit: { type: boolean }
+
+    DriverSettlementRow:
+      type: object
+      properties:
+        driverId: { type: integer }
+        driverName: { type: string }
+        phone: { type: string, nullable: true }
+        periodCollected: { type: number }
+        periodCash: { type: number }
+        periodCount: { type: integer }
+        periodSettled: { type: number }
+        totalCollected: { type: number }
+        totalSettled: { type: number }
+        balanceInHand: { type: number }
+
+    DriverSettlementInput:
+      type: object
+      required:
+        - driverId
+        - amountSettled
+      properties:
+        driverId: { type: integer }
+        amountSettled:
+          type: number
+          minimum: 0.01
+        settlementDate:
+          type: string
+          format: date
+          description: Defaults to today
+        notes: { type: string, nullable: true }
+
+    DriverSettlementRecord:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        driverId: { type: integer }
+        settlementDate: { type: string, format: date }
+        amountSettled: { type: string }
+        notes: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
 
     ShopOrder:
       type: object
@@ -2765,15 +3252,6 @@ components:
         date:
           type: string
           format: date-time
-        vencob:
-          type: number
-          format: float
-        ctbta:
-          type: number
-          format: float
-        cpwa:
-          type: number
-          format: float
         rateDetails:
           type: array
           items:
@@ -2791,7 +3269,10 @@ components:
 
     RateDetail:
       type: object
-      description: Hen type specific rate details
+      description: |
+        Hen type specific rate details. The vencob, ctbta, cpwa fields are optional and typically set to null
+        for hen types not configured with them. The henType.rates array controls which pricing fields are expected
+        for each hen type (e.g. Broiler: [vencob, CTBTA, CPWA]; Layer: [Tentative Price] only).
       properties:
         id:
           type: integer
@@ -2805,6 +3286,18 @@ components:
         avgWeightPerHen:
           type: number
           format: float
+        vencob:
+          type: number
+          format: float
+          nullable: true
+        ctbta:
+          type: number
+          format: float
+          nullable: true
+        cpwa:
+          type: number
+          format: float
+          nullable: true
         henType:
           type: object
           properties:
@@ -2817,6 +3310,10 @@ components:
             description:
               type: string
               nullable: true
+            rates:
+              type: array
+              items:
+                type: string
         createdAt:
           type: string
           format: date-time
@@ -2829,23 +3326,11 @@ components:
       description: Input for creating a new rate with details
       required:
         - date
-        - vencob
-        - ctbta
-        - cpwa
         - rateDetails
       properties:
         date:
           type: string
           format: date
-        vencob:
-          type: number
-          format: float
-        ctbta:
-          type: number
-          format: float
-        cpwa:
-          type: number
-          format: float
         rateDetails:
           type: array
           items:
@@ -2853,7 +3338,12 @@ components:
 
     RateDetailInput:
       type: object
-      description: Hen type rate details for input
+      description: |
+        Hen type rate details for input. vencob, ctbta, cpwa are optional fields (can be null).
+        Include them only if configured in the hen type's rates array. Note: although HenType.rates
+        may use mixed-case keys (e.g. "CTBTA", "CPWA"), request bodies normalize them to lowercase
+        (vencob, ctbta, cpwa). Example: Broiler (rates: [vencob, CTBTA, CPWA]) should include all three;
+        Layer (rates: [Tentative Price]) should omit them or set to null.
       required:
         - henTypeId
         - tentativeRate
@@ -2867,6 +3357,18 @@ components:
         avgWeightPerHen:
           type: number
           format: float
+        vencob:
+          type: number
+          format: float
+          nullable: true
+        ctbta:
+          type: number
+          format: float
+          nullable: true
+        cpwa:
+          type: number
+          format: float
+          nullable: true
 
     RateUpdateInput:
       type: object
@@ -2875,15 +3377,6 @@ components:
         date:
           type: string
           format: date
-        vencob:
-          type: number
-          format: float
-        ctbta:
-          type: number
-          format: float
-        cpwa:
-          type: number
-          format: float
         rateDetails:
           type: array
           items:

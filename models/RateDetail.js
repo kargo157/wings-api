@@ -30,6 +30,18 @@ const RateDetail = sequelize.define('RateDetail', {
     avgWeightPerHen: {
         type: DataTypes.DECIMAL(10, 2),
         allowNull: false
+    },
+    vencob: {
+        type: DataTypes.DECIMAL(10, 2),
+        allowNull: true
+    },
+    ctbta: {
+        type: DataTypes.DECIMAL(10, 2),
+        allowNull: true
+    },
+    cpwa: {
+        type: DataTypes.DECIMAL(10, 2),
+        allowNull: true
     }
 }, {
     tableName: 'rate_details',

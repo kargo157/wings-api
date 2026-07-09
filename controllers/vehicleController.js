@@ -77,10 +77,31 @@ const deleteVehicle = catchAsync(async (req, res) => {
     });
 });
 
+/**
+ * GET /api/vehicles/expiring-documents?days=30
+ * Vehicle compliance documents (service, insurance, FC, tax, permit,
+ * pollution, state permits) already expired or expiring within `days`.
+ */
+const getExpiringDocuments = catchAsync(async (req, res) => {
+    const { Op } = require('sequelize');
+    const { collectExpiringDocuments } = require('./dashboardController');
+
+    const days = Math.min(Math.max(parseInt(req.query.days, 10) || 30, 1), 365);
+    const vehicles = await Vehicle.findAll({ where: { status: { [Op.ne]: 'Inactive' } } });
+    const documents = collectExpiringDocuments(vehicles, days);
+
+    res.status(200).json({
+        success: true,
+        count: documents.length,
+        data: documents,
+    });
+});
+
 module.exports = {
     createVehicle,
     getAllVehicles,
     getVehicleById,
     updateVehicle,
     deleteVehicle,
+    getExpiringDocuments,
 };

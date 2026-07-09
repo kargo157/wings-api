@@ -37,7 +37,17 @@ const updateCollection = {
     .min(1),
 };
 
+const createDriverSettlement = {
+  body: Joi.object().keys({
+    driverId: Joi.number().integer().required(),
+    amountSettled: Joi.number().required().min(0.01),
+    settlementDate: Joi.string().pattern(/^\d{4}-\d{2}-\d{2}$/).allow('', null),
+    notes: Joi.string().allow('', null),
+  }),
+};
+
 module.exports = {
   createCollection,
   updateCollection,
+  createDriverSettlement,
 };

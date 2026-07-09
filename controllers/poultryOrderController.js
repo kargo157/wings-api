@@ -1,6 +1,8 @@
-const { PoultryOrder, PoultryFarm, Vehicle, HenType, DeliveryExpense, sequelize } = require('../models');
+const { Op } = require('sequelize');
+const { PoultryOrder, PoultryFarm, Vehicle, HenType, DeliveryExpense, ShopOrder, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
+const { buildDateRange, buildPagination, sumOrderDetailsBirds } = require('../utils/queryHelpers');
 
 /**
  * Helper to transform DB poultry order object to API response format
@@ -163,12 +165,22 @@ const createPoultryOrder = catchAsync(async (req, res) => {
  * Get all poultry orders with eager loading
  */
 const getAllPoultryOrders = catchAsync(async (req, res) => {
+    const { startDate, endDate, page, limit } = req.query;
+
+    const where = {};
+    const dateRange = buildDateRange(startDate, endDate);
+    if (dateRange) where.date = dateRange;
+
+    const pagination = buildPagination(page, limit);
+
     const orders = await PoultryOrder.findAll({
+        where,
         include: [{
             model: DeliveryExpense,
             as: 'expense',
         }],
         order: [['date', 'DESC']],
+        ...(pagination ? { limit: pagination.limit, offset: pagination.offset } : {}),
     });
 
     const { ShopOrder } = require('../models');
@@ -197,10 +209,100 @@ const getAllPoultryOrders = catchAsync(async (req, res) => {
         return transformed;
     });
 
+    if (pagination) {
+        const total = await PoultryOrder.count({ where });
+        return res.status(200).json({
+            success: true,
+            count: transformedOrders.length,
+            total,
+            page: pagination.page,
+            totalPages: Math.ceil(total / pagination.limit),
+            data: transformedOrders,
+        });
+    }
+
     res.status(200).json({
         success: true,
         count: transformedOrders.length,
         data: transformedOrders,
+    });
+});
+
+/**
+ * GET /api/poultry-orders/reconciliation?startDate=&endDate=
+ * Bird-count reconciliation: birds loaded on each poultry order vs birds
+ * accounted for by linked shop orders (matched on poultryOrderCode).
+ */
+const getReconciliation = catchAsync(async (req, res) => {
+    const { startDate, endDate } = req.query;
+    const { ShopOrder } = require('../models');
+
+    const where = {};
+    const dateRange = buildDateRange(startDate, endDate);
+    if (dateRange) where.date = dateRange;
+
+    const orders = await PoultryOrder.findAll({
+        where,
+        order: [['date', 'DESC']],
+    });
+
+    const codes = orders.map((o) => o.poultryOrderCode).filter(Boolean);
+
+    // Birds live inside the orderDetails JSON (the birdCount column is never
+    // populated by the order flow), so aggregate in JS rather than SUM() it.
+    const shopOrderRows = codes.length > 0 ? await ShopOrder.findAll({
+        where: {
+            poultryOrderCode: codes,
+            status: { [Op.ne]: 'Cancelled' },
+        },
+        attributes: ['poultryOrderCode', 'amount', 'orderDetails'],
+        raw: true,
+    }) : [];
+
+    const soldMap = {};
+    shopOrderRows.forEach((r) => {
+        const entry = soldMap[r.poultryOrderCode] ||= { shopOrderCount: 0, birdsSold: 0, salesAmount: 0 };
+        entry.shopOrderCount += 1;
+        entry.birdsSold += sumOrderDetailsBirds(r.orderDetails);
+        entry.salesAmount += parseFloat(r.amount) || 0;
+    });
+
+    const rows = orders.map((order) => {
+        const o = order.get({ plain: true });
+        const sold = soldMap[o.poultryOrderCode] || { shopOrderCount: 0, birdsSold: 0, salesAmount: 0 };
+        const birdsLoaded = o.birds || 0;
+        return {
+            poultryOrderId: o.id,
+            poultryOrderCode: o.poultryOrderCode,
+            date: o.date,
+            poultryFarmName: o.poultryFarmName,
+            registrationNumber: o.registrationNumber,
+            driverName: o.driverName,
+            henTypeName: o.henTypeName,
+            birdsLoaded,
+            birdsSold: sold.birdsSold,
+            birdsUnaccounted: birdsLoaded - sold.birdsSold,
+            shopOrderCount: sold.shopOrderCount,
+            totalWeight: parseFloat(o.totalWeight) || 0,
+            deliveredWeight: parseFloat(o.deliveredWeight) || 0,
+            sinkagePercent: o.sinkagePercent !== null && o.sinkagePercent !== undefined ? parseFloat(o.sinkagePercent) : null,
+            salesAmount: sold.salesAmount,
+            status: o.status,
+        };
+    });
+
+    const totals = rows.reduce((acc, r) => {
+        acc.birdsLoaded += r.birdsLoaded;
+        acc.birdsSold += r.birdsSold;
+        acc.birdsUnaccounted += r.birdsUnaccounted;
+        return acc;
+    }, { birdsLoaded: 0, birdsSold: 0, birdsUnaccounted: 0 });
+
+    res.status(200).json({
+        success: true,
+        count: rows.length,
+        totals,
+        data: rows,
     });
 });
 
@@ -332,6 +434,17 @@ const deletePoultryOrder = catchAsync(async (req, res) => {
         throw new ApiError(404, 'Poultry order not found');
     }
 
+    // Deleting a purchase that shop orders were loaded from would orphan them
+    const linkedOrders = await ShopOrder.count({
+        where: { poultryOrderCode: order.poultryOrderCode },
+    });
+    if (linkedOrders > 0) {
+        throw new ApiError(
+            400,
+            `Cannot delete: ${linkedOrders} shop order(s) are linked to ${order.poultryOrderCode}. Remove or reassign them first.`
+        );
+    }
+
     await order.destroy();
 
     res.status(200).json({
@@ -346,4 +459,5 @@ module.exports = {
     getPoultryOrderById,
     updatePoultryOrder,
     deletePoultryOrder,
+    getReconciliation,
 };
