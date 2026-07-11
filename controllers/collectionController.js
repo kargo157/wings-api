@@ -243,10 +243,10 @@ const createCollection = catchAsync(async (req, res) => {
         if (!vehicle) throw new ApiError(404, 'Vehicle not found');
     }
 
-    // Single lookup: find the collecting agent (or fall back to any admin/manager)
+    // Single lookup: find the collecting agent (or fall back to any admin/manager/collection agent)
     let agent = collectedById
         ? await User.findByPk(collectedById)
-        : await User.findOne({ where: { role: { [Op.in]: ['admin', 'manager'] } } });
+        : await User.findOne({ where: { role: { [Op.in]: ['admin', 'manager', 'collection'] } } });
 
     if (!agent) throw new ApiError(404, 'No valid collection agent found');
     const activeCollectedById = agent.id;
