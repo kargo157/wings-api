@@ -1,14 +1,49 @@
-const { Shop, ShopOrder, PoultryOrder, Delivery, Rate, HenType, sequelize } = require('../models');
+const { Shop, ShopOrder, PoultryOrder, Delivery, Rate, RateDetail, HenType, sequelize } = require('../models');
+
+/**
+ * Sums delivered weight (kg) from a delivery's henDeliveries JSON.
+ */
+const getDeliveredWeightKg = (delivery) => {
+    if (!delivery || !delivery.henDeliveries) return 0;
+
+    let deliveries = delivery.henDeliveries;
+    if (typeof deliveries === 'string') {
+        try {
+            deliveries = JSON.parse(deliveries);
+        } catch (e) {
+            deliveries = [];
+        }
+    }
+
+    let totalWeightKg = 0;
+    if (Array.isArray(deliveries)) {
+        deliveries.forEach((d) => {
+            const weight = parseFloat(d.totalWeightKg || d.weight || d.weightKg || 0);
+            if (!isNaN(weight)) totalWeightKg += weight;
+        });
+    } else if (typeof deliveries === 'object' && deliveries !== null) {
+        const weight = parseFloat(deliveries.totalWeightKg || deliveries.weight || deliveries.weightKg || 0);
+        if (!isNaN(weight)) totalWeightKg += weight;
+    }
+    return totalWeightKg;
+};
 
 /**
  * Calculates and updates the amount for a given ShopOrder.
  *
- * When a rateId is set on the order:
- *   Amount = (Rate[shop.choosePrice] - shop.discountPrice + shop.additionalPrice) × totalBirdWeightKg
- *   where totalBirdWeightKg = birdCount × HenType.avgWeightPerHen
+ * Price selection rules:
+ *   Rate-based (order has rateId — CTBTA/CPWA/VENCOB from the daily Rate):
+ *     - price = Rate[shop.choosePrice]
+ *     - absent or zero → amount is N/A (stored as null, no calculation)
+ *     - Amount = (price + shop.additionalPrice − shop.discountPrice) × delivered kg
+ *       (falls back to birdCount × avgWeightPerHen estimate before delivery)
  *
- * Otherwise falls back to legacy PoultryOrder-based calculation:
- *   Amount = (PoultryOrder.billingPrice - shop.discountPrice) × Delivery.totalWeightKg
+ *   PoultryOrder-based (legacy):
+ *     - price = PoultryOrder.billingPrice if set (> 0), else tentativePrice
+ *     - both missing or zero → amount is N/A (stored as null)
+ *     - Amount = (price − shop.discountPrice) × delivered kg
+ *
+ * Amounts are clamped at 0 — a discount can never drive them negative.
  *
  * @param {string} orderId - The UUID of the ShopOrder to update
  */
@@ -28,39 +63,94 @@ const updateOrderAmount = async (orderId) => {
 
         const discountPrice = parseFloat(order.shop ? (order.shop.discountPrice || 0) : 0);
         const additionalPrice = parseFloat(order.shop ? (order.shop.additionalPrice || 0) : 0);
+        const deliveredKg = getDeliveredWeightKg(order.delivery);
+        const choosePrice = order.shop ? order.shop.choosePrice : null;
+        const wantsChosenRate = choosePrice === 'CTBTA' || choosePrice === 'CPWA';
 
-        let billingPrice = 0;
-        let totalWeightKg = 0;
+        // ── Priority 1: shop's chosen CTBTA/CPWA rate ───────────────────────
+        // Rate comes from the order's explicit rateId, or the Rate published
+        // for the order's date when the shop prices by CTBTA/CPWA
+        const rateInclude = [{
+            model: RateDetail,
+            as: 'rateDetails',
+            include: [{ model: HenType, as: 'henType' }],
+        }];
 
+        let rate = null;
         if (order.rateId) {
-            // Rate-based pricing
-            const rate = await Rate.findByPk(order.rateId);
-            if (!rate) return;
+            rate = await Rate.findByPk(order.rateId, { include: rateInclude });
+        } else if (wantsChosenRate) {
+            rate = await Rate.findOne({
+                where: sequelize.where(
+                    sequelize.fn('DATE', sequelize.col('date')),
+                    '=',
+                    sequelize.fn('DATE', order.orderDate || new Date()),
+                ),
+                include: rateInclude,
+            });
+        }
 
-            // Select price field based on shop.choosePrice preference
-            const choosePrice = order.shop ? order.shop.choosePrice : null;
-            if (choosePrice === 'CTBTA') {
-                billingPrice = parseFloat(rate.ctbta || 0);
-            } else if (choosePrice === 'CPWA') {
-                billingPrice = parseFloat(rate.cpwa || 0);
-            } else {
-                billingPrice = parseFloat(rate.vencob || 0);
+        if (rate) {
+            // CTBTA/CPWA/VENCOB live on the RateDetail for the order's hen type.
+            // Match by henTypeId, else by the hen type named in orderDetails,
+            // else use the rate's only detail.
+            const details = rate.rateDetails || [];
+            const orderedHenNames = (Array.isArray(order.orderDetails) ? order.orderDetails : [])
+                .map(d => (d.henType || '').toUpperCase())
+                .filter(Boolean);
+            let detail = null;
+            if (order.henTypeId) {
+                detail = details.find(rd => rd.henTypeId === order.henTypeId);
+            }
+            if (!detail && orderedHenNames.length > 0) {
+                detail = details.find(rd => {
+                    const code = (rd.henType?.code || '').toUpperCase();
+                    const name = (rd.henType?.name || '').toUpperCase();
+                    return orderedHenNames.includes(code) || orderedHenNames.includes(name);
+                });
+            }
+            if (!detail && details.length === 1) {
+                detail = details[0];
             }
 
-            // Weight = birdCount × avgWeightPerHen from the linked RateDetail
-            if (order.birdCount && order.rate?.rateDetails) {
-                const detail = order.rate.rateDetails.find(rd => rd.henTypeId === order.henTypeId);
-                if (detail) {
-                    totalWeightKg = order.birdCount * parseFloat(detail.avgWeightPerHen || 0);
+            let price = 0;
+            if (detail) {
+                if (choosePrice === 'CTBTA') {
+                    price = parseFloat(detail.ctbta || 0);
+                } else if (choosePrice === 'CPWA') {
+                    price = parseFloat(detail.cpwa || 0);
+                } else {
+                    price = parseFloat(detail.vencob || 0);
                 }
             }
 
-            const amount = ((billingPrice - discountPrice + additionalPrice) * totalWeightKg).toFixed(2);
-            await order.update({ amount });
-            return amount;
+            if (price > 0) {
+                // Prefer actual delivered weight; before delivery, estimate from
+                // birdCount × avgWeightPerHen on the matched RateDetail
+                let totalWeightKg = deliveredKg;
+                if (totalWeightKg <= 0 && order.birdCount && detail) {
+                    totalWeightKg = order.birdCount * parseFloat(detail.avgWeightPerHen || 0);
+                }
+
+                if (totalWeightKg > 0) {
+                    // One formula or the other — additional charge takes the
+                    // slot when set, else the discount applies
+                    const effective = additionalPrice > 0
+                        ? price + additionalPrice
+                        : price - discountPrice;
+                    const amount = Math.max(0, effective * totalWeightKg).toFixed(2);
+                    await order.update({ amount });
+                    return amount;
+                }
+            } else if (order.rateId) {
+                // Explicitly rate-priced order whose chosen rate is absent/zero → N/A
+                await order.update({ amount: null });
+                return null;
+            }
+            // Chosen-rate path unavailable → fall through to poultry order pricing
         }
 
-        // Legacy: PoultryOrder-based calculation
+        // ── PoultryOrder-based calculation (legacy) ─────────────────────────
         if (!order.delivery || !order.poultryOrderCode) return;
 
         const poultryOrder = await PoultryOrder.findOne({
@@ -72,31 +162,17 @@ const updateOrderAmount = async (orderId) => {
             return;
         }
 
-        billingPrice = parseFloat(poultryOrder.billingPrice || 0);
+        // Billing price if set, else tentative price; both missing/zero → N/A
+        const billing = parseFloat(poultryOrder.billingPrice || 0);
+        const tentative = parseFloat(poultryOrder.tentativePrice || 0);
+        const price = billing > 0 ? billing : tentative;
 
-        if (order.delivery.henDeliveries) {
-            let deliveries = order.delivery.henDeliveries;
-
-            if (typeof deliveries === 'string') {
-                try {
-                    deliveries = JSON.parse(deliveries);
-                } catch (e) {
-                    deliveries = [];
-                }
-            }
-
-            if (Array.isArray(deliveries)) {
-                deliveries.forEach((d) => {
-                    const weight = parseFloat(d.totalWeightKg || d.weight || d.weightKg || 0);
-                    if (!isNaN(weight)) totalWeightKg += weight;
-                });
-            } else if (typeof deliveries === 'object' && deliveries !== null) {
-                const weight = parseFloat(deliveries.totalWeightKg || deliveries.weight || deliveries.weightKg || 0);
-                if (!isNaN(weight)) totalWeightKg += weight;
-            }
+        if (price <= 0) {
+            await order.update({ amount: null });
+            return null;
         }
 
-        const amount = ((billingPrice - discountPrice) * totalWeightKg).toFixed(2);
+        const amount = Math.max(0, (price - discountPrice) * deliveredKg).toFixed(2);
         await order.update({ amount });
         return amount;
 

@@ -2844,16 +2844,19 @@ components:
           type: number
           format: float
           minimum: 0
+          nullable: true
         billingAmount:
           type: number
           format: float
           readOnly: true
-          description: Calculated as totalWeight * billingPrice
+          nullable: true
+          description: Calculated as totalWeight * billingPrice; null until billingPrice is set
         difference:
           type: number
           format: float
           readOnly: true
-          description: Calculated as billingAmount - tentativeAmount
+          nullable: true
+          description: Calculated as billingAmount - tentativeAmount; null until billingPrice is set
         status:
           type: string
           enum: [Pending, Loaded, In Transit, Completed]
@@ -2875,21 +2878,37 @@ components:
       type: object
       required:
         - poultryFarmId
+        - poultryFarmName
         - birds
         - totalWeight
         - tentativePrice
-        - billingPrice
       properties:
         poultryFarmId:
           type: integer
+        poultryFarmName:
+          type: string
         vehicleId:
           type: integer
           nullable: true
           description: ID of the vehicle assigned to this order
+        registrationNumber:
+          type: string
+          nullable: true
+          description: Registration number of the assigned vehicle
         driverId:
           type: integer
           nullable: true
           description: ID of the driver (user) assigned to this route
+        driverName:
+          type: string
+          nullable: true
+          description: Name of the assigned driver
+        henTypeId:
+          type: integer
+          nullable: true
+        henTypeName:
+          type: string
+          nullable: true
         date:
           type: string
           format: date-time
@@ -2915,6 +2934,8 @@ components:
           type: number
           format: float
           minimum: 0
+          nullable: true
+          description: Optional — can be set later via edit; difference is not calculated until provided
 
     Error:
       type: object

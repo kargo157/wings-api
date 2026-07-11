@@ -59,9 +59,7 @@ const approveOrder = {
   params: Joi.object().keys({
     id: Joi.string().guid({ version: ['uuidv4'] }).required(),
   }),
-  body: Joi.object().keys({
-    poultryOrderCode: Joi.string().required(),
-  }),
+  body: Joi.object().keys({}).unknown(false).optional(),
 };
 
 module.exports = {

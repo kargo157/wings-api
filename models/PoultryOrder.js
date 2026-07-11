@@ -144,7 +144,7 @@ const PoultryOrder = sequelize.define('PoultryOrder', {
   },
   billingPrice: {
     type: DataTypes.DECIMAL(10, 2),
-    allowNull: false,
+    allowNull: true,
     validate: {
       min: 0,
     },
@@ -165,7 +165,9 @@ const PoultryOrder = sequelize.define('PoultryOrder', {
     get() {
       const tentativeAmount = this.get('tentativeAmount');
       const billingAmount = this.get('billingAmount');
-      if (tentativeAmount !== null && billingAmount !== null) {
+      const billingPrice = this.getDataValue('billingPrice');
+      // Only calculate difference if billingPrice is provided and > 0
+      if (billingPrice && parseFloat(billingPrice) > 0 && tentativeAmount !== null && billingAmount !== null) {
         return (parseFloat(billingAmount) - parseFloat(tentativeAmount)).toFixed(2);
       }
       return null;
