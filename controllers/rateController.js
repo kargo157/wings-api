@@ -23,18 +23,31 @@ const createRateDetails = async (rateId, rateDetails, transaction) => {
         throw new ApiError(404, `Hen type with ID ${missingId} not found`);
     }
 
-    await RateDetail.bulkCreate(
-        rateDetails.map((d) => ({
-            rateId,
-            henTypeId: d.henTypeId,
-            tentativeRate: d.tentativeRate,
-            avgWeightPerHen: d.avgWeightPerHen,
-            vencob: d.vencob ?? null,
-            ctbta: d.ctbta ?? null,
-            cpwa: d.cpwa ?? null,
-        })),
-        { transaction }
-    );
+    const henTypeById = new Map(foundHenTypes.map((h) => [h.id, h]));
+
+    // Store values keyed by the hen type's canonical rate names; reject
+    // keys that are not configured on the hen type (match is case-insensitive)
+    const rows = rateDetails.map((d) => {
+        const henType = henTypeById.get(d.henTypeId);
+        const rateNames = Array.isArray(henType.rates) ? henType.rates : [];
+        const canonicalByLower = new Map(rateNames.map((n) => [String(n).toLowerCase(), n]));
+
+        const values = {};
+        for (const [key, value] of Object.entries(d.values || {})) {
+            const canonical = canonicalByLower.get(key.toLowerCase());
+            if (!canonical) {
+                throw new ApiError(
+                    400,
+                    `'${key}' is not a configured rate name for hen type '${henType.name}'. Allowed: ${rateNames.join(', ')}`
+                );
+            }
+            values[canonical] = value;
+        }
+
+        return { rateId, henTypeId: d.henTypeId, values };
+    });
+
+    await RateDetail.bulkCreate(rows, { transaction });
 };
 
 const assertDateUnique = async (date, excludeId = null) => {

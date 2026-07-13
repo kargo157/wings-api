@@ -113,23 +113,31 @@ const updateOrderAmount = async (orderId) => {
                 detail = details[0];
             }
 
+            // Rate values live in detail.values keyed by the hen type's
+            // configured rate names; match keys case-insensitively
+            const getRateValue = (rd, name) => {
+                const values = rd?.values || {};
+                const match = Object.keys(values).find((k) => k.toLowerCase() === name.toLowerCase());
+                return match ? parseFloat(values[match] || 0) : 0;
+            };
+
             let price = 0;
             if (detail) {
                 if (choosePrice === 'CTBTA') {
-                    price = parseFloat(detail.ctbta || 0);
+                    price = getRateValue(detail, 'ctbta');
                 } else if (choosePrice === 'CPWA') {
-                    price = parseFloat(detail.cpwa || 0);
+                    price = getRateValue(detail, 'cpwa');
                 } else {
-                    price = parseFloat(detail.vencob || 0);
+                    price = getRateValue(detail, 'vencob');
                 }
             }
 
             if (price > 0) {
                 // Prefer actual delivered weight; before delivery, estimate from
-                // birdCount × avgWeightPerHen on the matched RateDetail
+                // birdCount × an "Avg Weight Per Hen" value if the hen type defines one
                 let totalWeightKg = deliveredKg;
                 if (totalWeightKg <= 0 && order.birdCount && detail) {
-                    totalWeightKg = order.birdCount * parseFloat(detail.avgWeightPerHen || 0);
+                    totalWeightKg = order.birdCount * getRateValue(detail, 'avg weight per hen');
                 }
 
                 if (totalWeightKg > 0) {

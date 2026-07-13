@@ -1,7 +1,19 @@
 'use strict';
 
-// Broiler (henTypeId:1) has vencob/ctbta/cpwa rates per its hen type config
-// Layer (henTypeId:2) and Country (henTypeId:3) only have tentativeRate + avgWeightPerHen
+// Rate values are keyed by each hen type's configured rate names (HenType.rates):
+//   Broiler (henTypeId:1) → vencob, CTBTA, CPWA, Tentative Price, Billing Price
+//   Sussex  (henTypeId:2) → Tentative Price, Billing Price
+//   Layer   (henTypeId:3) → Tentative Price, Billing Price
+//   Country (henTypeId:4) → Tentative Price, Billing Price
+
+const detail = (id, rateId, henTypeId, values, ts) => ({
+  id,
+  rateId,
+  henTypeId,
+  values: JSON.stringify(values),
+  createdAt: ts,
+  updatedAt: ts,
+});
 
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
@@ -9,25 +21,30 @@ module.exports = {
     await queryInterface.bulkDelete('rate_details', null, {});
     await queryInterface.bulkInsert('rate_details', [
       // Rate 1 - 2026-05-08
-      { "id": 1,  "rateId": 1, "henTypeId": 1, "tentativeRate": 120.50, "avgWeightPerHen": 2.5, "vencob": 120.50, "ctbta": 95.25,  "cpwa": 110.75, "createdAt": "2026-05-08T10:00:00.000Z", "updatedAt": "2026-05-08T10:00:00.000Z" },
-      { "id": 2,  "rateId": 1, "henTypeId": 2, "tentativeRate": 95.25,  "avgWeightPerHen": 1.8, "vencob": null,   "ctbta": null,    "cpwa": null,   "createdAt": "2026-05-08T10:00:00.000Z", "updatedAt": "2026-05-08T10:00:00.000Z" },
-      { "id": 3,  "rateId": 1, "henTypeId": 3, "tentativeRate": 110.75, "avgWeightPerHen": 2.0, "vencob": null,   "ctbta": null,    "cpwa": null,   "createdAt": "2026-05-08T10:00:00.000Z", "updatedAt": "2026-05-08T10:00:00.000Z" },
+      detail(1, 1, 1, { 'vencob': 120.50, 'CTBTA': 95.25, 'CPWA': 110.75, 'Tentative Price': 120.50, 'Billing Price': 118.00 }, '2026-05-08T10:00:00.000Z'),
+      detail(2, 1, 2, { 'Tentative Price': 105.00, 'Billing Price': 103.50 }, '2026-05-08T10:00:00.000Z'),
+      detail(3, 1, 3, { 'Tentative Price': 95.25, 'Billing Price': 94.00 }, '2026-05-08T10:00:00.000Z'),
+      detail(4, 1, 4, { 'Tentative Price': 110.75, 'Billing Price': 109.25 }, '2026-05-08T10:00:00.000Z'),
       // Rate 2 - 2026-05-09
-      { "id": 4,  "rateId": 2, "henTypeId": 1, "tentativeRate": 125.00, "avgWeightPerHen": 2.5, "vencob": 125.00, "ctbta": 98.50,  "cpwa": 115.00, "createdAt": "2026-05-09T10:00:00.000Z", "updatedAt": "2026-05-09T10:00:00.000Z" },
-      { "id": 5,  "rateId": 2, "henTypeId": 2, "tentativeRate": 98.50,  "avgWeightPerHen": 1.8, "vencob": null,   "ctbta": null,    "cpwa": null,   "createdAt": "2026-05-09T10:00:00.000Z", "updatedAt": "2026-05-09T10:00:00.000Z" },
-      { "id": 6,  "rateId": 2, "henTypeId": 3, "tentativeRate": 115.00, "avgWeightPerHen": 2.0, "vencob": null,   "ctbta": null,    "cpwa": null,   "createdAt": "2026-05-09T10:00:00.000Z", "updatedAt": "2026-05-09T10:00:00.000Z" },
+      detail(5, 2, 1, { 'vencob': 125.00, 'CTBTA': 98.50, 'CPWA': 115.00, 'Tentative Price': 125.00, 'Billing Price': 122.50 }, '2026-05-09T10:00:00.000Z'),
+      detail(6, 2, 2, { 'Tentative Price': 107.25, 'Billing Price': 105.75 }, '2026-05-09T10:00:00.000Z'),
+      detail(7, 2, 3, { 'Tentative Price': 98.50, 'Billing Price': 97.00 }, '2026-05-09T10:00:00.000Z'),
+      detail(8, 2, 4, { 'Tentative Price': 115.00, 'Billing Price': 113.50 }, '2026-05-09T10:00:00.000Z'),
       // Rate 3 - 2026-05-10
-      { "id": 7,  "rateId": 3, "henTypeId": 1, "tentativeRate": 118.75, "avgWeightPerHen": 2.5, "vencob": 118.75, "ctbta": 93.00,  "cpwa": 108.50, "createdAt": "2026-05-10T10:00:00.000Z", "updatedAt": "2026-05-10T10:00:00.000Z" },
-      { "id": 8,  "rateId": 3, "henTypeId": 2, "tentativeRate": 93.00,  "avgWeightPerHen": 1.8, "vencob": null,   "ctbta": null,    "cpwa": null,   "createdAt": "2026-05-10T10:00:00.000Z", "updatedAt": "2026-05-10T10:00:00.000Z" },
-      { "id": 9,  "rateId": 3, "henTypeId": 3, "tentativeRate": 108.50, "avgWeightPerHen": 2.0, "vencob": null,   "ctbta": null,    "cpwa": null,   "createdAt": "2026-05-10T10:00:00.000Z", "updatedAt": "2026-05-10T10:00:00.000Z" },
+      detail(9, 3, 1, { 'vencob': 118.75, 'CTBTA': 93.00, 'CPWA': 108.50, 'Tentative Price': 118.75, 'Billing Price': 116.25 }, '2026-05-10T10:00:00.000Z'),
+      detail(10, 3, 2, { 'Tentative Price': 103.50, 'Billing Price': 102.00 }, '2026-05-10T10:00:00.000Z'),
+      detail(11, 3, 3, { 'Tentative Price': 93.00, 'Billing Price': 91.75 }, '2026-05-10T10:00:00.000Z'),
+      detail(12, 3, 4, { 'Tentative Price': 108.50, 'Billing Price': 107.00 }, '2026-05-10T10:00:00.000Z'),
       // Rate 4 - 2026-05-11
-      { "id": 10, "rateId": 4, "henTypeId": 1, "tentativeRate": 130.00, "avgWeightPerHen": 2.5, "vencob": 130.00, "ctbta": 102.00, "cpwa": 120.00, "createdAt": "2026-05-11T10:00:00.000Z", "updatedAt": "2026-05-11T10:00:00.000Z" },
-      { "id": 11, "rateId": 4, "henTypeId": 2, "tentativeRate": 102.00, "avgWeightPerHen": 1.8, "vencob": null,   "ctbta": null,    "cpwa": null,   "createdAt": "2026-05-11T10:00:00.000Z", "updatedAt": "2026-05-11T10:00:00.000Z" },
-      { "id": 12, "rateId": 4, "henTypeId": 3, "tentativeRate": 120.00, "avgWeightPerHen": 2.0, "vencob": null,   "ctbta": null,    "cpwa": null,   "createdAt": "2026-05-11T10:00:00.000Z", "updatedAt": "2026-05-11T10:00:00.000Z" },
+      detail(13, 4, 1, { 'vencob': 130.00, 'CTBTA': 102.00, 'CPWA': 120.00, 'Tentative Price': 130.00, 'Billing Price': 127.50 }, '2026-05-11T10:00:00.000Z'),
+      detail(14, 4, 2, { 'Tentative Price': 111.00, 'Billing Price': 109.50 }, '2026-05-11T10:00:00.000Z'),
+      detail(15, 4, 3, { 'Tentative Price': 102.00, 'Billing Price': 100.50 }, '2026-05-11T10:00:00.000Z'),
+      detail(16, 4, 4, { 'Tentative Price': 120.00, 'Billing Price': 118.50 }, '2026-05-11T10:00:00.000Z'),
       // Rate 5 - 2026-05-12
-      { "id": 13, "rateId": 5, "henTypeId": 1, "tentativeRate": 128.50, "avgWeightPerHen": 2.5, "vencob": 128.50, "ctbta": 100.75, "cpwa": 118.25, "createdAt": "2026-05-12T10:00:00.000Z", "updatedAt": "2026-05-12T10:00:00.000Z" },
-      { "id": 14, "rateId": 5, "henTypeId": 2, "tentativeRate": 100.75, "avgWeightPerHen": 1.8, "vencob": null,   "ctbta": null,    "cpwa": null,   "createdAt": "2026-05-12T10:00:00.000Z", "updatedAt": "2026-05-12T10:00:00.000Z" },
-      { "id": 15, "rateId": 5, "henTypeId": 3, "tentativeRate": 118.25, "avgWeightPerHen": 2.0, "vencob": null,   "ctbta": null,    "cpwa": null,   "createdAt": "2026-05-12T10:00:00.000Z", "updatedAt": "2026-05-12T10:00:00.000Z" }
+      detail(17, 5, 1, { 'vencob': 128.50, 'CTBTA': 100.75, 'CPWA': 118.25, 'Tentative Price': 128.50, 'Billing Price': 126.00 }, '2026-05-12T10:00:00.000Z'),
+      detail(18, 5, 2, { 'Tentative Price': 109.75, 'Billing Price': 108.25 }, '2026-05-12T10:00:00.000Z'),
+      detail(19, 5, 3, { 'Tentative Price': 100.75, 'Billing Price': 99.25 }, '2026-05-12T10:00:00.000Z'),
+      detail(20, 5, 4, { 'Tentative Price': 118.25, 'Billing Price': 116.75 }, '2026-05-12T10:00:00.000Z')
     ]);
 
     await queryInterface.sequelize.query(
