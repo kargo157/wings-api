@@ -23,20 +23,6 @@ const HenType = sequelize.define('HenType', {
         type: DataTypes.TEXT,
         allowNull: true,
     },
-    tentativePrice: {
-        type: DataTypes.DECIMAL(10, 2),
-        allowNull: true,
-        validate: {
-            min: 0,
-        },
-    },
-    billingPrice: {
-        type: DataTypes.DECIMAL(10, 2),
-        allowNull: true,
-        validate: {
-            min: 0,
-        },
-    },
     rates: {
         type: DataTypes.JSON,
         allowNull: false,
