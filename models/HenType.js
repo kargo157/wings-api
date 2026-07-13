@@ -40,7 +40,7 @@ const HenType = sequelize.define('HenType', {
     rates: {
         type: DataTypes.JSON,
         allowNull: false,
-        defaultValue: ['Tentative Price'],
+        defaultValue: ['Tentative Price', 'Billing Price'],
     },
 }, {
     tableName: 'hen_types',
