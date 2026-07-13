@@ -39,3 +39,6 @@ temp/
 coverage/
 
 graphify-out/
+
+# Claude Code personal settings (machine-specific)
+.claude/settings.local.json
