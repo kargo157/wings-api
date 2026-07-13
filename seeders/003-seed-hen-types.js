@@ -10,25 +10,34 @@ module.exports = {
     code: "BROILER",
     name: "Broiler",
     description: "Fast-growing meat breed",
-    rates: JSON.stringify(["vencob", "CTBTA", "CPWA", "Tentative Price"]),
+    rates: JSON.stringify(["vencob", "CTBTA", "CPWA", "Tentative Price", "Billing Price"]),
     createdAt: new Date("2026-03-04T15:21:01.177Z"),
     updatedAt: new Date("2026-03-04T15:21:01.177Z")
   },
   {
     id: 2,
+    code: "SUSSEX",
+    name: "Sussex Chicken",
+    description: "Sussex breed",
+    rates: JSON.stringify(["Tentative Price", "Billing Price"]),
+    createdAt: new Date("2026-07-09T18:22:59.225Z"),
+    updatedAt: new Date("2026-07-09T18:22:59.225Z")
+  },
+  {
+    id: 3,
     code: "LAYER",
     name: "Layer",
     description: "Egg-laying breed",
-    rates: JSON.stringify(["Tentative Price"]),
+    rates: JSON.stringify(["Tentative Price", "Billing Price"]),
     createdAt: new Date("2026-03-04T15:21:01.177Z"),
     updatedAt: new Date("2026-03-04T15:21:01.177Z")
   },
   {
-    id: 3,
+    id: 4,
     code: "COUNTRY",
     name: "Country",
     description: "Native / desi breed",
-    rates: JSON.stringify(["Tentative Price"]),
+    rates: JSON.stringify(["Tentative Price", "Billing Price"]),
     createdAt: new Date("2026-03-04T15:21:01.177Z"),
     updatedAt: new Date("2026-03-04T15:21:01.177Z")
   }
