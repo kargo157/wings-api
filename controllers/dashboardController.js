@@ -76,6 +76,10 @@ const getDashboardSummary = catchAsync(async (req, res) => {
             [sequelize.fn('SUM', sequelize.col('birds')), 'birds'],
             [sequelize.fn('SUM', sequelize.col('totalWeight')), 'weight'],
             [sequelize.literal('SUM("totalWeight" * "tentativePrice")'), 'tentativeAmount'],
+            [sequelize.literal('SUM("totalWeight" * "billingPrice")'), 'billingAmount'],
+            // Purchase cost: billing price per order when available, else
+            // its tentative price (same fallback as the poultry orders list)
+            [sequelize.literal('SUM("totalWeight" * COALESCE(NULLIF("billingPrice", 0), "tentativePrice"))'), 'amount'],
         ],
         raw: true,
     });
@@ -180,6 +184,8 @@ const getDashboardSummary = catchAsync(async (req, res) => {
                 birds: parseInt(p.birds) || 0,
                 weight: parseFloat(p.weight) || 0,
                 tentativeAmount: parseFloat(p.tentativeAmount) || 0,
+                billingAmount: parseFloat(p.billingAmount) || 0,
+                amount: parseFloat(p.amount) || 0,
             },
             sales: {
                 orders: parseInt(s.orders) || 0,

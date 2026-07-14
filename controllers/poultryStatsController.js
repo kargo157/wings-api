@@ -22,7 +22,10 @@ const getPoultryStats = catchAsync(async (req, res) => {
             [sequelize.fn('SUM', sequelize.col('totalWeight')), 'totalWeight'],
             [sequelize.fn('SUM', sequelize.col('deliveredWeight')), 'totalDeliveredWeight'],
             [sequelize.literal('SUM("totalWeight" * "tentativePrice")'), 'totalTentativeAmount'],
-            [sequelize.literal('SUM("totalWeight" * "billingPrice")'), 'totalBillingAmount']
+            [sequelize.literal('SUM("totalWeight" * "billingPrice")'), 'totalBillingAmount'],
+            // Purchase cost basis: billing price per order when available,
+            // else its tentative price (same fallback as the orders list)
+            [sequelize.literal('SUM("totalWeight" * COALESCE(NULLIF("billingPrice", 0), "tentativePrice"))'), 'totalCostAmount']
         ]
     });
 
@@ -34,6 +37,7 @@ const getPoultryStats = catchAsync(async (req, res) => {
     const totalDeliveredWeight = parseFloat(rawData.totalDeliveredWeight) || 0;
     const totalTentativeAmount = parseFloat(rawData.totalTentativeAmount) || 0;
     const totalBillingAmount = parseFloat(rawData.totalBillingAmount) || 0;
+    const totalCostAmount = parseFloat(rawData.totalCostAmount) || 0;
 
     const expenseStats = await DeliveryExpense.findAll({
         where: expenseWhere,
@@ -55,9 +59,13 @@ const getPoultryStats = catchAsync(async (req, res) => {
     const totalExpenseAmount = parseFloat(expenseStats[0].get('totalExpenseAmount')) || 0;
     const averageBirdWeight = totalBirds > 0 ? Number((totalWeight / totalBirds).toFixed(2)) : 0;
 
-    // Revenue is actual sales if available, fallback to theoretical billing amount if none exist
-    const finalRevenue = totalActualSales > 0 ? totalActualSales : totalBillingAmount;
-    const differenceAmount = Number((finalRevenue - totalTentativeAmount - totalExpenseAmount).toFixed(2));
+    // Gross difference = realized shop sales − purchase cost − expenses,
+    // where each order's cost uses its billing price when available and
+    // falls back to its tentative price otherwise
+    const totalRevenue = totalActualSales;
+    const differenceAmount = totalRevenue > 0
+        ? Number((totalRevenue - totalCostAmount - totalExpenseAmount).toFixed(2))
+        : 0;
 
     res.status(200).json({
         success: true,
@@ -68,7 +76,9 @@ const getPoultryStats = catchAsync(async (req, res) => {
             totalDeliveredWeight,
             averageBirdWeight,
             totalTentativeAmount,
-            totalBillingAmount: finalRevenue,
+            totalBillingAmount,
+            totalCostAmount,
+            totalRevenue,
             totalExpenseAmount,
             differenceAmount
         }
