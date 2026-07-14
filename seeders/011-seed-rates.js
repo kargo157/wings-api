@@ -1,53 +1,26 @@
 'use strict';
 
-/** @type {import('sequelize-cli').Migration} */
-module.exports = {
-  async up(queryInterface, Sequelize) {
-    await queryInterface.bulkDelete('rates', null, {});
-    await queryInterface.bulkInsert('rates', [
-      {
-        "id": 1,
-        "date": "2026-05-08",
-        "createdAt": "2026-05-08T10:00:00.000Z",
-        "updatedAt": "2026-05-08T10:00:00.000Z",
-        "deletedAt": null
-      },
-      {
-        "id": 2,
-        "date": "2026-05-09",
-        "createdAt": "2026-05-09T10:00:00.000Z",
-        "updatedAt": "2026-05-09T10:00:00.000Z",
-        "deletedAt": null
-      },
-      {
-        "id": 3,
-        "date": "2026-05-10",
-        "createdAt": "2026-05-10T10:00:00.000Z",
-        "updatedAt": "2026-05-10T10:00:00.000Z",
-        "deletedAt": null
-      },
-      {
-        "id": 4,
-        "date": "2026-05-11",
-        "createdAt": "2026-05-11T10:00:00.000Z",
-        "updatedAt": "2026-05-11T10:00:00.000Z",
-        "deletedAt": null
-      },
-      {
-        "id": 5,
-        "date": "2026-05-12",
-        "createdAt": "2026-05-12T10:00:00.000Z",
-        "updatedAt": "2026-05-12T10:00:00.000Z",
-        "deletedAt": null
-      }
-    ]);
+const { buildTimeline } = require('./lib/demoTimeline');
 
+/**
+ * Daily rates — one per trading day of the demo timeline (last 5 days,
+ * including today), published each morning before the trucks roll out.
+ * Shop bills are priced from these rates, never from the poultry order.
+ *
+ * @type {import('sequelize-cli').Migration}
+ */
+module.exports = {
+  async up(queryInterface) {
+    const { rates } = buildTimeline();
+    await queryInterface.bulkDelete('rate_details', null, {});
+    await queryInterface.bulkDelete('rates', null, {});
+    await queryInterface.bulkInsert('rates', rates);
     await queryInterface.sequelize.query(
-      `SELECT setval('rates_id_seq', (SELECT MAX(id) FROM rates));`
+      `SELECT setval('rates_id_seq', (SELECT COALESCE(MAX(id), 0) FROM rates));`
     );
   },
 
-  async down(queryInterface, Sequelize) {
+  async down(queryInterface) {
     await queryInterface.bulkDelete('rates', null, {});
   }
 };

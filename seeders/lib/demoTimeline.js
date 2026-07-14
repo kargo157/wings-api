@@ -2,20 +2,22 @@
 
 /**
  * Coherent demo timeline generator — single source of truth for the
- * transactional seeders (006–010, 013).
+ * transactional seeders (006–012, 013).
  *
  * Generates the last 5 days (including today) so demo data is always
  * fresh, with the real business flow enforced end to end:
  *
- *   morning   → poultry order purchased at the farm (birds loaded)
+ *   morning   → daily rates published; poultry order purchased (birds loaded)
  *   afternoon → shop orders delivered by the same vehicle/driver
  *   evening   → collections recorded (some via driver), expenses logged
  *
  * Invariants guaranteed by construction:
+ *   - Every trading day has a published Rate (bills price from rates).
  *   - No delivery or collection exists on a day without a poultry purchase.
  *   - A collection never predates its order's delivery.
- *   - ShopOrder.amount = (billingPrice − shop.discountPrice) × weightKg
- *     (same formula as utils/priceCalculations.js).
+ *   - ShopOrder.amount = (day's CTBTA rate + shop.additionalPrice) × weightKg
+ *     — every timeline shop prices by its chosen CTBTA rate, matching
+ *     utils/priceCalculations.js; undelivered orders carry no amount (null).
  *   - Birds loaded = birds sold + small shrinkage (reconciliation shows
  *     a realistic unaccounted count, not garbage).
  *   - Vehicles, drivers and farms reference real seeded rows.
@@ -43,14 +45,53 @@ const DRIVERS = {
 };
 const OFFICE_STAFF = [3, 4]; // Kiran Rao (owner), Meena Iyer (manager)
 
-// Active shops on the delivery routes (id/discount from 005-seed-shops)
+// Active shops on the delivery routes (id/pricing from 005-seed-shops).
+// All five price by their chosen CTBTA rate with an additional charge,
+// so effective ₹/kg = day's CTBTA + additional (additional takes the
+// slot over discount, same as utils/priceCalculations.js).
 const SHOPS = {
-    APV001: { id: 1, name: 'Vizag Chicken House', discount: 5.0 },
-    APJ001: { id: 5, name: 'Krishna Chicken Center', discount: 6.0 },
-    APT001: { id: 8, name: 'Tirupati Chicken Store', discount: 5.5 },
-    TNC001: { id: 10, name: 'Chennai Chicken Mart', discount: 6.0 },
-    TNM001: { id: 17, name: 'Madurai Chicken Shop', discount: 5.0 },
+    APV001: { id: 1, name: 'Vizag Chicken House', discount: 5.0, additional: 2.0 },
+    APJ001: { id: 5, name: 'Krishna Chicken Center', discount: 6.0, additional: 2.5 },
+    APT001: { id: 8, name: 'Tirupati Chicken Store', discount: 5.5, additional: 2.5 },
+    TNC001: { id: 10, name: 'Chennai Chicken Mart', discount: 6.0, additional: 3.0 },
+    TNM001: { id: 17, name: 'Madurai Chicken Shop', discount: 5.0, additional: 2.0 },
 };
+
+// Daily published rates per hen type (henTypeId → values). Broiler carries
+// the CTBTA/CPWA/vencob trade rates; the others just tentative/billing.
+// Broiler CTBTA is the price every timeline shop bills at.
+const RATE_PLAN = [
+    {
+        1: { 'vencob': 120.50, 'CTBTA': 95.25, 'CPWA': 110.75, 'Tentative Price': 120.50, 'Billing Price': 118.00 },
+        2: { 'Tentative Price': 105.00, 'Billing Price': 103.50 },
+        3: { 'Tentative Price': 95.25, 'Billing Price': 94.00 },
+        4: { 'Tentative Price': 110.75, 'Billing Price': 109.25 },
+    },
+    {
+        1: { 'vencob': 125.00, 'CTBTA': 98.50, 'CPWA': 115.00, 'Tentative Price': 125.00, 'Billing Price': 122.50 },
+        2: { 'Tentative Price': 107.25, 'Billing Price': 105.75 },
+        3: { 'Tentative Price': 98.50, 'Billing Price': 97.00 },
+        4: { 'Tentative Price': 115.00, 'Billing Price': 113.50 },
+    },
+    {
+        1: { 'vencob': 118.75, 'CTBTA': 93.00, 'CPWA': 108.50, 'Tentative Price': 118.75, 'Billing Price': 116.25 },
+        2: { 'Tentative Price': 103.50, 'Billing Price': 102.00 },
+        3: { 'Tentative Price': 93.00, 'Billing Price': 91.75 },
+        4: { 'Tentative Price': 108.50, 'Billing Price': 107.00 },
+    },
+    {
+        1: { 'vencob': 130.00, 'CTBTA': 102.00, 'CPWA': 120.00, 'Tentative Price': 130.00, 'Billing Price': 127.50 },
+        2: { 'Tentative Price': 111.00, 'Billing Price': 109.50 },
+        3: { 'Tentative Price': 102.00, 'Billing Price': 100.50 },
+        4: { 'Tentative Price': 120.00, 'Billing Price': 118.50 },
+    },
+    {
+        1: { 'vencob': 128.50, 'CTBTA': 100.75, 'CPWA': 118.25, 'Tentative Price': 128.50, 'Billing Price': 126.00 },
+        2: { 'Tentative Price': 109.75, 'Billing Price': 108.25 },
+        3: { 'Tentative Price': 100.75, 'Billing Price': 99.25 },
+        4: { 'Tentative Price': 118.25, 'Billing Price': 116.75 },
+    },
+];
 
 // Per-day plan. billing = farm billing price ₹/kg; birds sold per shop.
 const DAY_PLAN = [
@@ -115,6 +156,8 @@ function buildTimeline() {
     const deliveries = [];
     const collections = [];
     const expenses = [];
+    const rates = [];
+    const rateDetails = [];
 
     // driverId → [{ day, amount }] for settlement generation
     const driverCash = {};
@@ -123,6 +166,7 @@ function buildTimeline() {
     let collectionSeq = 0;
     let expenseSeq = 0;
     let upiSeq = 0;
+    let rateDetailSeq = 0;
     const kmSoFar = { ...KM_BASE };
 
     const days = [];
@@ -132,6 +176,28 @@ function buildTimeline() {
     days.forEach((day, dayIdx) => {
         const plan = DAY_PLAN[dayIdx];
         const token = codeToken(day);
+
+        // ── Daily rates published in the morning ────────────────────────
+        const rateId = dayIdx + 1;
+        const ratePublishedAt = at(day, '02:30'); // ~08:00 IST
+        rates.push({
+            id: rateId,
+            date: day,
+            createdAt: ratePublishedAt,
+            updatedAt: ratePublishedAt,
+            deletedAt: null,
+        });
+        Object.entries(RATE_PLAN[dayIdx]).forEach(([henTypeId, values]) => {
+            rateDetailSeq += 1;
+            rateDetails.push({
+                id: rateDetailSeq,
+                rateId,
+                henTypeId: Number(henTypeId),
+                values: JSON.stringify(values),
+                createdAt: ratePublishedAt,
+                updatedAt: ratePublishedAt,
+            });
+        });
 
         const trucks = [
             {
@@ -158,7 +224,11 @@ function buildTimeline() {
                 const shop = SHOPS[shopCode];
                 const birds = plan.birds[shopCode];
                 const weight = birds; // ~1 kg/bird, matching farm weights
-                const unitPrice = truck.plan.billing - shop.discount;
+                // Bill from the day's published rates: the shop's chosen
+                // CTBTA rate plus its additional charge (never the poultry
+                // order's purchase price) — mirrors utils/priceCalculations.js
+                const ctbta = RATE_PLAN[dayIdx][1]['CTBTA'];
+                const unitPrice = ctbta + shop.additional;
                 const amount = unitPrice * weight;
 
                 // Today's last stop on truck 2 is still on the road
@@ -180,7 +250,9 @@ function buildTimeline() {
                     driverId: truck.driverId,
                     deliveredAt: stillOnRoad ? null : deliveryTime,
                     shopId: shop.id,
-                    amount: amount.toFixed(2),
+                    // Not yet delivered → nothing billed yet (the app
+                    // computes the amount from delivered weight)
+                    amount: stillOnRoad ? null : amount.toFixed(2),
                     orderDetails: JSON.stringify([{ henType: 'Broiler', birdCount: birds, weightKg: weight }]),
                     createdAt: orderTime,
                     updatedAt: stillOnRoad ? orderTime : deliveryTime,
@@ -322,7 +394,7 @@ function buildTimeline() {
     }
     // Dinesh (7) has not settled yet — full route cash still in hand.
 
-    return { poultryOrders, shopOrders, deliveries, collections, expenses, settlements };
+    return { poultryOrders, shopOrders, deliveries, collections, expenses, settlements, rates, rateDetails };
 }
 
 module.exports = { buildTimeline };

@@ -1,4 +1,5 @@
 const { Shop, ShopOrder, PoultryOrder, Delivery, Rate, RateDetail, HenType, sequelize } = require('../models');
+const { Op } = require('sequelize');
 
 /**
  * Sums delivered weight (kg) from a delivery's henDeliveries JSON.
@@ -28,22 +29,79 @@ const getDeliveredWeightKg = (delivery) => {
     return totalWeightKg;
 };
 
+const rateInclude = [{
+    model: RateDetail,
+    as: 'rateDetails',
+    include: [{ model: HenType, as: 'henType' }],
+}];
+
+/**
+ * Rate values live in detail.values keyed by the hen type's configured
+ * rate names; match keys case-insensitively.
+ */
+const getRateValue = (rd, name) => {
+    const values = rd?.values || {};
+    const match = Object.keys(values).find((k) => k.toLowerCase() === name.toLowerCase());
+    return match ? parseFloat(values[match] || 0) : 0;
+};
+
+/**
+ * Finds the Rate published for a calendar date (time component ignored).
+ */
+const findRateForDate = (date) => Rate.findOne({
+    where: sequelize.where(
+        sequelize.fn('DATE', sequelize.col('date')),
+        '=',
+        sequelize.fn('DATE', date),
+    ),
+    include: rateInclude,
+});
+
+/**
+ * Picks the RateDetail matching the order's hen type: by henTypeId, else by
+ * the hen type named in orderDetails, else the rate's only detail.
+ */
+const findDetailForOrder = (rate, order) => {
+    const details = rate.rateDetails || [];
+    if (order.henTypeId) {
+        const byId = details.find((rd) => rd.henTypeId === order.henTypeId);
+        if (byId) return byId;
+    }
+    const orderedHenNames = (Array.isArray(order.orderDetails) ? order.orderDetails : [])
+        .map((d) => (d.henType || '').toUpperCase())
+        .filter(Boolean);
+    if (orderedHenNames.length > 0) {
+        const byName = details.find((rd) => {
+            const code = (rd.henType?.code || '').toUpperCase();
+            const name = (rd.henType?.name || '').toUpperCase();
+            return orderedHenNames.includes(code) || orderedHenNames.includes(name);
+        });
+        if (byName) return byName;
+    }
+    return details.length === 1 ? details[0] : null;
+};
+
 /**
  * Calculates and updates the amount for a given ShopOrder.
  *
- * Price selection rules:
- *   Rate-based (order has rateId — CTBTA/CPWA/VENCOB from the daily Rate):
- *     - price = Rate[shop.choosePrice]
- *     - absent or zero → amount is N/A (stored as null, no calculation)
- *     - Amount = (price + shop.additionalPrice − shop.discountPrice) × delivered kg
- *       (falls back to birdCount × avgWeightPerHen estimate before delivery)
+ * The bill is ALWAYS priced from the daily Rates sheet — never from the
+ * poultry order's purchase prices:
  *
- *   PoultryOrder-based (legacy):
- *     - price = PoultryOrder.billingPrice if set (> 0), else tentativePrice
- *     - both missing or zero → amount is N/A (stored as null)
- *     - Amount = (price − shop.discountPrice) × delivered kg
+ *   1. Resolve the rate day: the order's explicit rateId wins; otherwise
+ *      the linked poultry order's date; otherwise the shop order's own date.
+ *   2. Find that day's RateDetail for the order's hen type.
+ *   3. Pick the price:
+ *        - shop has a chosen/special price (choosePrice = CTBTA/CPWA)
+ *          → use that value from the day's rates
+ *        - otherwise → the standard 'Billing Price' (falls back to
+ *          'Tentative Price' while billing is not yet entered for the day)
+ *   4. Amount = effective price × delivered kg
+ *      (before delivery: birdCount × 'Avg Weight Per Hen' estimate)
+ *      where effective = price + shop.additionalPrice when set,
+ *      else price − shop.discountPrice; clamped at 0.
  *
- * Amounts are clamped at 0 — a discount can never drive them negative.
+ *   No rate published for the day, no detail for the hen type, or a zero
+ *   price → amount is N/A (stored as null, nothing billed).
  *
  * @param {string} orderId - The UUID of the ShopOrder to update
  */
@@ -65,122 +123,68 @@ const updateOrderAmount = async (orderId) => {
         const additionalPrice = parseFloat(order.shop ? (order.shop.additionalPrice || 0) : 0);
         const deliveredKg = getDeliveredWeightKg(order.delivery);
         const choosePrice = order.shop ? order.shop.choosePrice : null;
-        const wantsChosenRate = choosePrice === 'CTBTA' || choosePrice === 'CPWA';
 
-        // ── Priority 1: shop's chosen CTBTA/CPWA rate ───────────────────────
-        // Rate comes from the order's explicit rateId, or the Rate published
-        // for the order's date when the shop prices by CTBTA/CPWA
-        const rateInclude = [{
-            model: RateDetail,
-            as: 'rateDetails',
-            include: [{ model: HenType, as: 'henType' }],
-        }];
-
+        // ── Resolve the day's Rate ──────────────────────────────────────────
         let rate = null;
         if (order.rateId) {
             rate = await Rate.findByPk(order.rateId, { include: rateInclude });
-        } else if (wantsChosenRate) {
-            rate = await Rate.findOne({
-                where: sequelize.where(
-                    sequelize.fn('DATE', sequelize.col('date')),
-                    '=',
-                    sequelize.fn('DATE', order.orderDate || new Date()),
-                ),
-                include: rateInclude,
-            });
         }
-
-        if (rate) {
-            // CTBTA/CPWA/VENCOB live on the RateDetail for the order's hen type.
-            // Match by henTypeId, else by the hen type named in orderDetails,
-            // else use the rate's only detail.
-            const details = rate.rateDetails || [];
-            const orderedHenNames = (Array.isArray(order.orderDetails) ? order.orderDetails : [])
-                .map(d => (d.henType || '').toUpperCase())
-                .filter(Boolean);
-            let detail = null;
-            if (order.henTypeId) {
-                detail = details.find(rd => rd.henTypeId === order.henTypeId);
-            }
-            if (!detail && orderedHenNames.length > 0) {
-                detail = details.find(rd => {
-                    const code = (rd.henType?.code || '').toUpperCase();
-                    const name = (rd.henType?.name || '').toUpperCase();
-                    return orderedHenNames.includes(code) || orderedHenNames.includes(name);
+        if (!rate) {
+            let pricingDate = order.orderDate || new Date();
+            if (order.poultryOrderCode) {
+                const poultryOrder = await PoultryOrder.findOne({
+                    where: { poultryOrderCode: order.poultryOrderCode },
+                    attributes: ['date'],
                 });
+                if (poultryOrder && poultryOrder.date) pricingDate = poultryOrder.date;
             }
-            if (!detail && details.length === 1) {
-                detail = details[0];
-            }
-
-            // Rate values live in detail.values keyed by the hen type's
-            // configured rate names; match keys case-insensitively
-            const getRateValue = (rd, name) => {
-                const values = rd?.values || {};
-                const match = Object.keys(values).find((k) => k.toLowerCase() === name.toLowerCase());
-                return match ? parseFloat(values[match] || 0) : 0;
-            };
-
-            let price = 0;
-            if (detail) {
-                if (choosePrice === 'CTBTA') {
-                    price = getRateValue(detail, 'ctbta');
-                } else if (choosePrice === 'CPWA') {
-                    price = getRateValue(detail, 'cpwa');
-                } else {
-                    price = getRateValue(detail, 'vencob');
-                }
-            }
-
-            if (price > 0) {
-                // Prefer actual delivered weight; before delivery, estimate from
-                // birdCount × an "Avg Weight Per Hen" value if the hen type defines one
-                let totalWeightKg = deliveredKg;
-                if (totalWeightKg <= 0 && order.birdCount && detail) {
-                    totalWeightKg = order.birdCount * getRateValue(detail, 'avg weight per hen');
-                }
-
-                if (totalWeightKg > 0) {
-                    // One formula or the other — additional charge takes the
-                    // slot when set, else the discount applies
-                    const effective = additionalPrice > 0
-                        ? price + additionalPrice
-                        : price - discountPrice;
-                    const amount = Math.max(0, effective * totalWeightKg).toFixed(2);
-                    await order.update({ amount });
-                    return amount;
-                }
-            } else if (order.rateId) {
-                // Explicitly rate-priced order whose chosen rate is absent/zero → N/A
-                await order.update({ amount: null });
-                return null;
-            }
-            // Chosen-rate path unavailable → fall through to poultry order pricing
+            rate = await findRateForDate(pricingDate);
         }
 
-        // ── PoultryOrder-based calculation (legacy) ─────────────────────────
-        if (!order.delivery || !order.poultryOrderCode) return;
-
-        const poultryOrder = await PoultryOrder.findOne({
-            where: { poultryOrderCode: order.poultryOrderCode },
-        });
-
-        if (!poultryOrder) {
-            console.warn(`Poultry Order ${order.poultryOrderCode} not found for ShopOrder ${orderId}`);
-            return;
+        if (!rate) {
+            // No rates entered for the day yet → nothing to bill
+            await order.update({ amount: null });
+            return null;
         }
 
-        // Billing price if set, else tentative price; both missing/zero → N/A
-        const billing = parseFloat(poultryOrder.billingPrice || 0);
-        const tentative = parseFloat(poultryOrder.tentativePrice || 0);
-        const price = billing > 0 ? billing : tentative;
+        const detail = findDetailForOrder(rate, order);
+        if (!detail) {
+            await order.update({ amount: null });
+            return null;
+        }
+
+        // ── Pick the price: shop's chosen rate, else standard billing ──────
+        let price = 0;
+        if (choosePrice) {
+            price = getRateValue(detail, choosePrice);
+        } else {
+            price = getRateValue(detail, 'billing price');
+            if (price <= 0) price = getRateValue(detail, 'tentative price');
+        }
 
         if (price <= 0) {
             await order.update({ amount: null });
             return null;
         }
 
-        const amount = Math.max(0, (price - discountPrice) * deliveredKg).toFixed(2);
+        // Prefer actual delivered weight; before delivery, estimate from
+        // birdCount × an "Avg Weight Per Hen" value if the hen type defines one
+        let totalWeightKg = deliveredKg;
+        if (totalWeightKg <= 0 && order.birdCount) {
+            totalWeightKg = order.birdCount * getRateValue(detail, 'avg weight per hen');
+        }
+
+        if (totalWeightKg <= 0) {
+            await order.update({ amount: null });
+            return null;
+        }
+
+        // One formula or the other — additional charge takes the
+        // slot when set, else the discount applies
+        const effective = additionalPrice > 0
+            ? price + additionalPrice
+            : price - discountPrice;
+        const amount = Math.max(0, effective * totalWeightKg).toFixed(2);
         await order.update({ amount });
         return amount;
 
@@ -190,4 +194,46 @@ const updateOrderAmount = async (orderId) => {
     }
 };
 
-module.exports = { updateOrderAmount };
+/**
+ * Recalculates amounts for every ShopOrder priced by the given calendar
+ * date — called when a Rate is created, updated, or deleted so bills stay
+ * in sync with the day's rates. Covers orders placed on that date and
+ * orders linked to poultry orders of that date.
+ *
+ * @param {Date|string} date - The rate's calendar date
+ */
+const recalcOrderAmountsForDate = async (date) => {
+    if (!date) return;
+
+    try {
+        const poultryOrders = await PoultryOrder.findAll({
+            where: sequelize.where(
+                sequelize.fn('DATE', sequelize.col('date')),
+                '=',
+                sequelize.fn('DATE', new Date(date)),
+            ),
+            attributes: ['poultryOrderCode'],
+        });
+        const codes = poultryOrders.map((po) => po.poultryOrderCode).filter(Boolean);
+
+        const orderWhere = {
+            [Op.or]: [
+                sequelize.where(
+                    sequelize.fn('DATE', sequelize.col('orderDate')),
+                    '=',
+                    sequelize.fn('DATE', new Date(date)),
+                ),
+                ...(codes.length > 0 ? [{ poultryOrderCode: { [Op.in]: codes } }] : []),
+            ],
+        };
+
+        const orders = await ShopOrder.findAll({ where: orderWhere, attributes: ['orderId'] });
+        for (const order of orders) {
+            await updateOrderAmount(order.orderId);
+        }
+    } catch (error) {
+        console.error(`Error recalculating order amounts for date ${date}:`, error);
+    }
+};
+
+module.exports = { updateOrderAmount, recalcOrderAmountsForDate };

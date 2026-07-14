@@ -2,6 +2,7 @@ const { Rate, RateDetail, HenType, sequelize } = require('../models');
 const { Op } = require('sequelize');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
+const { recalcOrderAmountsForDate } = require('../utils/priceCalculations');
 
 const rateDetailInclude = {
     model: RateDetail,
@@ -77,6 +78,9 @@ const createRate = catchAsync(async (req, res) => {
         await createRateDetails(rate.id, rateDetails, t);
         await t.commit();
 
+        // Bills are priced from the day's rates — sync existing orders
+        await recalcOrderAmountsForDate(rate.date);
+
         const created = await Rate.findByPk(rate.id, { include: rateDetailInclude });
         res.status(201).json({ success: true, data: created });
     } catch (error) {
@@ -111,6 +115,8 @@ const updateRate = catchAsync(async (req, res) => {
 
     if (date !== undefined) await assertDateUnique(date, id);
 
+    const previousDate = rate.date;
+
     const t = await sequelize.transaction();
     try {
         if (date !== undefined) {
@@ -123,6 +129,13 @@ const updateRate = catchAsync(async (req, res) => {
         }
 
         await t.commit();
+
+        // Re-price orders on the rate's day; when the date moved, the old
+        // day's orders must also be re-priced (their rate is gone)
+        await recalcOrderAmountsForDate(rate.date);
+        if (date !== undefined && new Date(previousDate).toDateString() !== new Date(rate.date).toDateString()) {
+            await recalcOrderAmountsForDate(previousDate);
+        }
 
         const updated = await Rate.findByPk(id, { include: rateDetailInclude });
         res.status(200).json({ success: true, data: updated });
@@ -154,6 +167,9 @@ const deleteRate = catchAsync(async (req, res) => {
     if (!rate) throw new ApiError(404, 'Rate not found');
 
     await rate.destroy();
+
+    // The day lost its rates — orders on it revert to N/A
+    await recalcOrderAmountsForDate(rate.date);
 
     res.status(200).json({ success: true, message: 'Rate deleted successfully' });
 });
