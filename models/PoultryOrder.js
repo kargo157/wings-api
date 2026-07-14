@@ -160,19 +160,9 @@ const PoultryOrder = sequelize.define('PoultryOrder', {
       return null;
     },
   },
-  difference: {
-    type: DataTypes.VIRTUAL,
-    get() {
-      const tentativeAmount = this.get('tentativeAmount');
-      const billingAmount = this.get('billingAmount');
-      const billingPrice = this.getDataValue('billingPrice');
-      // Only calculate difference if billingPrice is provided and > 0
-      if (billingPrice && parseFloat(billingPrice) > 0 && tentativeAmount !== null && billingAmount !== null) {
-        return (parseFloat(billingAmount) - parseFloat(tentativeAmount)).toFixed(2);
-      }
-      return null;
-    },
-  },
+  // Gross difference (shop sales revenue − billingAmount, tentative fallback)
+  // is computed in poultryOrderController — it needs shop sales, which the
+  // model can't see.
   status: {
     type: DataTypes.STRING,
     allowNull: false,

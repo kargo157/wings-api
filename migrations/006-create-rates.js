@@ -61,25 +61,13 @@ module.exports = {
                 onUpdate: 'CASCADE',
                 onDelete: 'RESTRICT'
             },
-            tentativeRate: {
-                type: Sequelize.DECIMAL(10, 2),
-                allowNull: false
-            },
-            avgWeightPerHen: {
-                type: Sequelize.DECIMAL(10, 2),
-                allowNull: false
-            },
-            vencob: {
-                type: Sequelize.DECIMAL(10, 2),
-                allowNull: true
-            },
-            ctbta: {
-                type: Sequelize.DECIMAL(10, 2),
-                allowNull: true
-            },
-            cpwa: {
-                type: Sequelize.DECIMAL(10, 2),
-                allowNull: true
+            // Rate values keyed by the hen type's configured rate names,
+            // e.g. { "CTBTA": 95.25, "CPWA": 110.75 } for Broiler or
+            // { "Tentative Price": 100.75, "Billing Price": 98.5 } for Layer
+            values: {
+                type: Sequelize.JSONB,
+                allowNull: false,
+                defaultValue: {}
             },
             createdAt: {
                 type: Sequelize.DATE,

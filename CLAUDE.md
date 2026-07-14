@@ -231,7 +231,7 @@ wings-api/
 │   ├── logger.js             # Winston logger (files + console)
 │   ├── modelHelpers.js       # Enum normalization utilities
 │   ├── poultryCalculations.js # Weight aggregation + order status updates
-│   └── priceCalculations.js  # Order amount = (billing - discount) × weight
+│   └── priceCalculations.js  # Order amount from daily Rates (chosen rate or Billing Price) × weight
 ├── scripts/
 │   ├── force-db-reset.js     # Full DB wipe → migrate → seed
 │   ├── downloadRdsCertificate.js
@@ -462,10 +462,23 @@ The frontend displays vehicle compliance dates with improved formatting and colo
 ## Key Business Logic
 
 ### Order Amount Calculation (`priceCalculations.js`)
+
+Bills are priced from the **daily Rates sheet** — never from the poultry order's purchase prices:
+
 ```
-ShopOrder.amount = (PoultryOrder.billingPrice - Shop.discountPrice) × totalDeliveredWeightKg
+price = Rate(day)[henType][Shop.choosePrice]        # shop's chosen CTBTA/CPWA rate
+      | Rate(day)[henType]['Billing Price']          # standard billing price otherwise
+        (falls back to 'Tentative Price' while billing is not yet entered)
+
+effective = price + Shop.additionalPrice             # when additionalPrice > 0
+          | price − Shop.discountPrice               # otherwise
+
+ShopOrder.amount = effective × totalDeliveredWeightKg   (clamped at 0)
 ```
-Triggered automatically when a Delivery is created/updated.
+
+- The rate day is the order's explicit `rateId`, else the linked poultry order's date, else the shop order's own `orderDate`.
+- No rate published for the day / no detail for the hen type / zero price → `amount = null` (N/A — nothing billed).
+- Triggered automatically when a Delivery is created/updated, and re-run for a whole day's orders whenever that day's Rate is created, updated, or deleted (`recalcOrderAmountsForDate`).
 
 ### Poultry Order Status Flow
 ```

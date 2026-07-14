@@ -2,7 +2,12 @@ const { Sequelize } = require('sequelize');
 const fs = require('fs');
 const path = require('path');
 const logger = require('../utils/logger');
-require('dotenv').config();
+// Tests read their DB config from .env.test (jest sets NODE_ENV=test)
+require('dotenv').config({
+  path: process.env.NODE_ENV === 'test'
+    ? path.resolve(__dirname, '../.env.test')
+    : path.resolve(__dirname, '../.env'),
+});
 
 /**
  * AWS Aurora PostgreSQL Database Configuration

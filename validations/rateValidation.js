@@ -2,11 +2,12 @@ const Joi = require('joi');
 
 const rateDetailSchema = Joi.object().keys({
     henTypeId: Joi.number().integer().required(),
-    tentativeRate: Joi.number().required(),
-    avgWeightPerHen: Joi.number().required(),
-    vencob: Joi.number().optional().allow(null),
-    ctbta: Joi.number().optional().allow(null),
-    cpwa: Joi.number().optional().allow(null),
+    // Values keyed by the hen type's configured rate names,
+    // e.g. { "CTBTA": 95.25, "CPWA": 110.75 }
+    values: Joi.object()
+        .pattern(Joi.string().trim().min(1), Joi.number().min(0).allow(null))
+        .min(1)
+        .required(),
 });
 
 const createRate = {

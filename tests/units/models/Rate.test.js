@@ -18,89 +18,38 @@ describe('Rate Model', () => {
 
     describe('Rate Creation', () => {
         it('should create a rate with valid data', async () => {
-            const rate = await Rate.create({
-                date: new Date('2026-03-14'),
-                vencob: 45.50,
-                ctbta: 12.75,
-                cpwa: 8.25,
-            });
+            const rate = await Rate.create({ date: new Date('2026-03-14') });
 
             expect(rate).toBeDefined();
             expect(rate.id).toBeDefined();
             expect(rate.date).toBeDefined();
-            expect(Number(rate.vencob)).toBe(45.50);
-            expect(Number(rate.ctbta)).toBe(12.75);
-            expect(Number(rate.cpwa)).toBe(8.25);
             expect(rate.deletedAt).toBeNull();
         });
 
         it('should fail to create rate without date', async () => {
             try {
-                await Rate.create({
-                    vencob: 45.50,
-                    ctbta: 12.75,
-                    cpwa: 8.25,
-                });
+                await Rate.create({});
                 throw new Error('Should have thrown validation error');
             } catch (error) {
                 expect(error.name).toBe('SequelizeValidationError');
             }
-        });
-
-        it('should fail to create rate without vencob', async () => {
-            try {
-                await Rate.create({
-                    date: new Date('2026-03-14'),
-                    ctbta: 12.75,
-                    cpwa: 8.25,
-                });
-                throw new Error('Should have thrown validation error');
-            } catch (error) {
-                expect(error.name).toBe('SequelizeValidationError');
-            }
-        });
-
-        it('should allow multiple rates with the same date', async () => {
-            const date = new Date('2026-03-14');
-
-            const rate1 = await Rate.create({
-                date,
-                vencob: 45.50,
-                ctbta: 12.75,
-                cpwa: 8.25,
-            });
-
-            const rate2 = await Rate.create({
-                date,
-                vencob: 50.00,
-                ctbta: 15.00,
-                cpwa: 10.00,
-            });
-
-            expect(rate1.id).not.toBe(rate2.id);
-            expect(rate2.vencob).toBeDefined();
         });
     });
 
     describe('Rate Associations', () => {
-        it('should have many RateDetails', async () => {
+        it('should have many RateDetails with values keyed by rate names', async () => {
             const henType = await HenType.create({
                 code: 'broiler',
                 name: 'Broiler',
+                rates: ['vencob', 'CTBTA', 'CPWA', 'Tentative Price', 'Billing Price'],
             });
 
-            const rate = await Rate.create({
-                date: new Date('2026-03-14'),
-                vencob: 45.50,
-                ctbta: 12.75,
-                cpwa: 8.25,
-            });
+            const rate = await Rate.create({ date: new Date('2026-03-14') });
 
             const rateDetail = await RateDetail.create({
                 rateId: rate.id,
                 henTypeId: henType.id,
-                tentativeRate: 120.00,
-                avgWeightPerHen: 2.50,
+                values: { 'CTBTA': 95.25, 'CPWA': 110.75, 'Tentative Price': 120.0 },
             });
 
             const rateWithDetails = await Rate.findByPk(rate.id, {
@@ -113,17 +62,26 @@ describe('Rate Model', () => {
             expect(rateWithDetails.rateDetails).toBeDefined();
             expect(rateWithDetails.rateDetails.length).toBe(1);
             expect(rateWithDetails.rateDetails[0].id).toBe(rateDetail.id);
+            expect(rateWithDetails.rateDetails[0].values['CTBTA']).toBe(95.25);
+            expect(rateWithDetails.rateDetails[0].values['Tentative Price']).toBe(120.0);
+        });
+
+        it('should default values to an empty object', async () => {
+            const henType = await HenType.create({ code: 'layer', name: 'Layer' });
+            const rate = await Rate.create({ date: new Date('2026-03-14') });
+
+            const rateDetail = await RateDetail.create({
+                rateId: rate.id,
+                henTypeId: henType.id,
+            });
+
+            expect(rateDetail.values).toEqual({});
         });
     });
 
     describe('Soft Deletes', () => {
         it('should soft delete a rate', async () => {
-            const rate = await Rate.create({
-                date: new Date('2026-03-14'),
-                vencob: 45.50,
-                ctbta: 12.75,
-                cpwa: 8.25,
-            });
+            const rate = await Rate.create({ date: new Date('2026-03-14') });
 
             await rate.destroy();
 
@@ -136,20 +94,9 @@ describe('Rate Model', () => {
         });
 
         it('should exclude soft deleted rates from normal queries', async () => {
-            await Rate.create({
-                date: new Date('2026-03-14'),
-                vencob: 45.50,
-                ctbta: 12.75,
-                cpwa: 8.25,
-            });
+            await Rate.create({ date: new Date('2026-03-14') });
 
-            const rate2 = await Rate.create({
-                date: new Date('2026-03-15'),
-                vencob: 50.00,
-                ctbta: 15.00,
-                cpwa: 10.00,
-            });
-
+            const rate2 = await Rate.create({ date: new Date('2026-03-15') });
             await rate2.destroy();
 
             const activeRates = await Rate.findAll();
@@ -160,22 +107,12 @@ describe('Rate Model', () => {
     });
 
     describe('Rate Updates', () => {
-        it('should update rate fields', async () => {
-            const rate = await Rate.create({
-                date: new Date('2026-03-14'),
-                vencob: 45.50,
-                ctbta: 12.75,
-                cpwa: 8.25,
-            });
+        it('should update the rate date', async () => {
+            const rate = await Rate.create({ date: new Date('2026-03-14') });
 
-            await rate.update({
-                vencob: 50.00,
-                ctbta: 15.00,
-            });
+            await rate.update({ date: new Date('2026-03-20') });
 
-            expect(Number(rate.vencob)).toBe(50.00);
-            expect(Number(rate.ctbta)).toBe(15.00);
-            expect(Number(rate.cpwa)).toBe(8.25); // unchanged
+            expect(rate.date).toEqual(new Date('2026-03-20'));
         });
     });
 });

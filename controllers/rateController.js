@@ -2,6 +2,7 @@ const { Rate, RateDetail, HenType, sequelize } = require('../models');
 const { Op } = require('sequelize');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
+const { recalcOrderAmountsForDate } = require('../utils/priceCalculations');
 
 const rateDetailInclude = {
     model: RateDetail,
@@ -23,18 +24,31 @@ const createRateDetails = async (rateId, rateDetails, transaction) => {
         throw new ApiError(404, `Hen type with ID ${missingId} not found`);
     }
 
-    await RateDetail.bulkCreate(
-        rateDetails.map((d) => ({
-            rateId,
-            henTypeId: d.henTypeId,
-            tentativeRate: d.tentativeRate,
-            avgWeightPerHen: d.avgWeightPerHen,
-            vencob: d.vencob ?? null,
-            ctbta: d.ctbta ?? null,
-            cpwa: d.cpwa ?? null,
-        })),
-        { transaction }
-    );
+    const henTypeById = new Map(foundHenTypes.map((h) => [h.id, h]));
+
+    // Store values keyed by the hen type's canonical rate names; reject
+    // keys that are not configured on the hen type (match is case-insensitive)
+    const rows = rateDetails.map((d) => {
+        const henType = henTypeById.get(d.henTypeId);
+        const rateNames = Array.isArray(henType.rates) ? henType.rates : [];
+        const canonicalByLower = new Map(rateNames.map((n) => [String(n).toLowerCase(), n]));
+
+        const values = {};
+        for (const [key, value] of Object.entries(d.values || {})) {
+            const canonical = canonicalByLower.get(key.toLowerCase());
+            if (!canonical) {
+                throw new ApiError(
+                    400,
+                    `'${key}' is not a configured rate name for hen type '${henType.name}'. Allowed: ${rateNames.join(', ')}`
+                );
+            }
+            values[canonical] = value;
+        }
+
+        return { rateId, henTypeId: d.henTypeId, values };
+    });
+
+    await RateDetail.bulkCreate(rows, { transaction });
 };
 
 const assertDateUnique = async (date, excludeId = null) => {
@@ -63,6 +77,9 @@ const createRate = catchAsync(async (req, res) => {
 
         await createRateDetails(rate.id, rateDetails, t);
         await t.commit();
+
+        // Bills are priced from the day's rates — sync existing orders
+        await recalcOrderAmountsForDate(rate.date);
 
         const created = await Rate.findByPk(rate.id, { include: rateDetailInclude });
         res.status(201).json({ success: true, data: created });
@@ -98,6 +115,8 @@ const updateRate = catchAsync(async (req, res) => {
 
     if (date !== undefined) await assertDateUnique(date, id);
 
+    const previousDate = rate.date;
+
     const t = await sequelize.transaction();
     try {
         if (date !== undefined) {
@@ -110,6 +129,13 @@ const updateRate = catchAsync(async (req, res) => {
         }
 
         await t.commit();
+
+        // Re-price orders on the rate's day; when the date moved, the old
+        // day's orders must also be re-priced (their rate is gone)
+        await recalcOrderAmountsForDate(rate.date);
+        if (date !== undefined && new Date(previousDate).toDateString() !== new Date(rate.date).toDateString()) {
+            await recalcOrderAmountsForDate(previousDate);
+        }
 
         const updated = await Rate.findByPk(id, { include: rateDetailInclude });
         res.status(200).json({ success: true, data: updated });
@@ -141,6 +167,9 @@ const deleteRate = catchAsync(async (req, res) => {
     if (!rate) throw new ApiError(404, 'Rate not found');
 
     await rate.destroy();
+
+    // The day lost its rates — orders on it revert to N/A
+    await recalcOrderAmountsForDate(rate.date);
 
     res.status(200).json({ success: true, message: 'Rate deleted successfully' });
 });

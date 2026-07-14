@@ -5,10 +5,25 @@ const ApiError = require('../utils/ApiError');
 const { buildDateRange, buildPagination, sumOrderDetailsBirds } = require('../utils/queryHelpers');
 
 /**
- * Helper to transform DB poultry order object to API response format
+ * Helper to transform DB poultry order object to API response format.
+ *
+ * billingAmount is the farm's bill: totalWeight × billingPrice — computed
+ * the same manner as tentativeAmount, never from shop sales. totalRevenue
+ * carries the realized shop sales for this order. Gross difference =
+ * totalRevenue − billingAmount; while the billing rate isn't available
+ * yet, the tentative amount stands in as the cost basis.
  */
-const transformPoultryOrderResponse = (order) => {
+const transformPoultryOrderResponse = (order, actualSales = 0) => {
     const plainOrder = order.get({ plain: true });
+
+    const totalExpense = plainOrder.expense ? parseFloat(plainOrder.expense.totalExpense) || 0 : 0;
+    const totalRevenue = Number((parseFloat(actualSales) || 0).toFixed(2));
+
+    const costBasis = plainOrder.billingAmount !== null && plainOrder.billingAmount !== undefined
+        ? parseFloat(plainOrder.billingAmount)
+        : parseFloat(plainOrder.tentativeAmount) || 0;
+
+    const difference = totalRevenue > 0 ? Number((totalRevenue - costBasis).toFixed(2)) : null;
 
     return {
         id: plainOrder.id,
@@ -32,10 +47,11 @@ const transformPoultryOrderResponse = (order) => {
         sinkageAmount: plainOrder.sinkageAmount,
         billingPrice: plainOrder.billingPrice,
         billingAmount: plainOrder.billingAmount,
-        difference: plainOrder.difference,
+        totalRevenue,
+        difference,
         status: plainOrder.status,
-        totalExpense: plainOrder.expense ? plainOrder.expense.totalExpense : 0,
-        netMargin: (plainOrder.difference || 0) - (plainOrder.expense ? plainOrder.expense.totalExpense : 0),
+        totalExpense,
+        netMargin: Number(((difference || 0) - totalExpense).toFixed(2)),
         expense: plainOrder.expense,
         createdAt: plainOrder.createdAt,
         updatedAt: plainOrder.updatedAt,
@@ -196,18 +212,8 @@ const getAllPoultryOrders = catchAsync(async (req, res) => {
         salesMap[so.poultryOrderCode] = parseFloat(so.totalSales) || 0;
     });
 
-    const transformedOrders = orders.map((order) => {
-        const transformed = transformPoultryOrderResponse(order);
-        const actualSales = salesMap[order.poultryOrderCode] || 0;
-
-        if (actualSales > 0) {
-            transformed.billingAmount = actualSales.toFixed(2);
-            transformed.difference = Number((actualSales - parseFloat(transformed.tentativeAmount)).toFixed(2));
-            transformed.netMargin = Number((transformed.difference - parseFloat(transformed.totalExpense)).toFixed(2));
-        }
-
-        return transformed;
-    });
+    const transformedOrders = orders.map((order) =>
+        transformPoultryOrderResponse(order, salesMap[order.poultryOrderCode] || 0));
 
     if (pagination) {
         const total = await PoultryOrder.count({ where });
@@ -329,13 +335,7 @@ const getPoultryOrderById = catchAsync(async (req, res) => {
     });
 
     const actualSales = parseFloat(shopSales[0]?.totalSales) || 0;
-    const transformed = transformPoultryOrderResponse(order);
-
-    if (actualSales > 0) {
-        transformed.billingAmount = actualSales.toFixed(2);
-        transformed.difference = Number((actualSales - parseFloat(transformed.tentativeAmount)).toFixed(2));
-        transformed.netMargin = Number((transformed.difference - parseFloat(transformed.totalExpense)).toFixed(2));
-    }
+    const transformed = transformPoultryOrderResponse(order, actualSales);
 
     res.status(200).json({
         success: true,

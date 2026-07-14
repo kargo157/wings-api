@@ -23,25 +23,12 @@ const RateDetail = sequelize.define('RateDetail', {
             key: 'id'
         }
     },
-    tentativeRate: {
-        type: DataTypes.DECIMAL(10, 2),
-        allowNull: false
-    },
-    avgWeightPerHen: {
-        type: DataTypes.DECIMAL(10, 2),
-        allowNull: false
-    },
-    vencob: {
-        type: DataTypes.DECIMAL(10, 2),
-        allowNull: true
-    },
-    ctbta: {
-        type: DataTypes.DECIMAL(10, 2),
-        allowNull: true
-    },
-    cpwa: {
-        type: DataTypes.DECIMAL(10, 2),
-        allowNull: true
+    // Rate values keyed by the hen type's configured rate names
+    // (HenType.rates), e.g. { "CTBTA": 95.25, "CPWA": 110.75 }
+    values: {
+        type: DataTypes.JSONB,
+        allowNull: false,
+        defaultValue: {}
     }
 }, {
     tableName: 'rate_details',

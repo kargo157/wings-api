@@ -5,7 +5,7 @@ const createHenType = {
         code: Joi.string().uppercase().trim().required(),
         name: Joi.string().trim().required(),
         description: Joi.string().allow('', null),
-        rates: Joi.array().items(Joi.string().trim()).default(['Tentative Price']),
+        rates: Joi.array().items(Joi.string().trim()).default(['Tentative Price', 'Billing Price']),
     }),
 };
 
