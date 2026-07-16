@@ -25,7 +25,7 @@ module.exports = {
             rates: {
                 type: Sequelize.JSON,
                 allowNull: false,
-                defaultValue: ['Tentative Price']
+                defaultValue: ['Tentative Price', 'Billing Price']
             },
             createdAt: {
                 type: Sequelize.DATE,

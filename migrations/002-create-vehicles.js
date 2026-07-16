@@ -15,7 +15,7 @@ module.exports = {
                 unique: true
             },
             vehicleType: {
-                type: Sequelize.ENUM('truck', 'van', 'pickup'),
+                type: Sequelize.STRING,
                 allowNull: false,
                 defaultValue: 'pickup'
             },

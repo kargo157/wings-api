@@ -103,7 +103,7 @@ module.exports = {
             orderDetails: {
                 type: Sequelize.JSON,
                 allowNull: true,
-                defaultValue: '[]'
+                defaultValue: []
             },
             createdAt: {
                 type: Sequelize.DATE,

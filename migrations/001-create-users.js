@@ -24,10 +24,10 @@ module.exports = {
             },
             phone: {
                 type: Sequelize.STRING(20),
-                allowNull: true
+                allowNull: false
             },
             role: {
-                type: Sequelize.ENUM('admin', 'owner', 'driver', 'shop', 'collection', 'manager'),
+                type: Sequelize.STRING,
                 allowNull: false,
                 defaultValue: 'driver'
             },

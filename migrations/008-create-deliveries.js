@@ -22,7 +22,7 @@ module.exports = {
             henDeliveries: {
                 type: Sequelize.JSON,
                 allowNull: true,
-                defaultValue: '[]'
+                defaultValue: []
             },
             deliveryDate: {
                 type: Sequelize.DATE,
