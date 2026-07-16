@@ -1,12 +1,14 @@
 const { HenType } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
+const { syncRateNames } = require('./rateNameController');
 
 /**
  * Create a new hen type
  */
 const createHenType = catchAsync(async (req, res) => {
     const henType = await HenType.create(req.body);
+    await syncRateNames(henType.rates);
     res.status(201).json({
         success: true,
         data: henType,
@@ -52,6 +54,7 @@ const updateHenType = catchAsync(async (req, res) => {
     }
 
     await henType.update(req.body);
+    await syncRateNames(henType.rates);
 
     res.status(200).json({
         success: true,

@@ -1,4 +1,4 @@
-const { Shop, ShopOrder, PoultryOrder, Delivery, Rate, RateDetail, HenType, sequelize } = require('../models');
+const { Shop, ShopOrder, PoultryOrder, Delivery, Rate, RateDetail, HenType, RateName, sequelize } = require('../models');
 const { Op } = require('sequelize');
 
 /**
@@ -43,6 +43,39 @@ const getRateValue = (rd, name) => {
     const values = rd?.values || {};
     const match = Object.keys(values).find((k) => k.toLowerCase() === name.toLowerCase());
     return match ? parseFloat(values[match] || 0) : 0;
+};
+
+/**
+ * Builds a value lookup that also resolves through the rate-name registry's
+ * aliases. A renamed rate keeps its old key on historical rate_details rows,
+ * so every spelling the name has ever had must find the value — this is what
+ * makes renaming a rate name safe for past data and calculations.
+ */
+const buildRateValueResolver = async () => {
+    let groups = [];
+    try {
+        const rows = await RateName.findAll({ attributes: ['name', 'aliases'], raw: true });
+        groups = rows.map((r) => [r.name, ...(r.aliases || [])].map((n) => String(n).toLowerCase()));
+    } catch (error) {
+        console.error('Rate name registry unavailable; using exact-name lookups only:', error);
+    }
+
+    return (rd, name) => {
+        const direct = getRateValue(rd, name);
+        if (direct > 0) return direct;
+
+        const wanted = String(name || '').toLowerCase();
+        const group = groups.find((g) => g.includes(wanted));
+        if (!group) return direct;
+
+        for (const candidate of group) {
+            if (candidate !== wanted) {
+                const value = getRateValue(rd, candidate);
+                if (value > 0) return value;
+            }
+        }
+        return direct;
+    };
 };
 
 /**
@@ -154,12 +187,15 @@ const updateOrderAmount = async (orderId) => {
         }
 
         // ── Pick the price: shop's chosen rate, else standard billing ──────
+        // Lookups resolve through registry aliases so renamed rate names
+        // keep pricing both old and new rate rows correctly
+        const resolveRateValue = await buildRateValueResolver();
         let price = 0;
         if (choosePrice) {
-            price = getRateValue(detail, choosePrice);
+            price = resolveRateValue(detail, choosePrice);
         } else {
-            price = getRateValue(detail, 'billing price');
-            if (price <= 0) price = getRateValue(detail, 'tentative price');
+            price = resolveRateValue(detail, 'billing price');
+            if (price <= 0) price = resolveRateValue(detail, 'tentative price');
         }
 
         if (price <= 0) {
@@ -171,7 +207,7 @@ const updateOrderAmount = async (orderId) => {
         // birdCount × an "Avg Weight Per Hen" value if the hen type defines one
         let totalWeightKg = deliveredKg;
         if (totalWeightKg <= 0 && order.birdCount) {
-            totalWeightKg = order.birdCount * getRateValue(detail, 'avg weight per hen');
+            totalWeightKg = order.birdCount * resolveRateValue(detail, 'avg weight per hen');
         }
 
         if (totalWeightKg <= 0) {
