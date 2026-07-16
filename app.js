@@ -26,6 +26,7 @@ const collectionRoutes = require('./routes/collectionRoutes');
 const deliveryExpenseRoutes = require('./routes/deliveryExpenseRoutes');
 const poultryStatsRoutes = require('./routes/poultryStatsRoutes');
 const rateRoutes = require('./routes/rateRoutes');
+const rateNameRoutes = require('./routes/rateNameRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 
 
@@ -100,6 +101,7 @@ app.use('/api/collections', collectionRoutes);
 app.use('/api/delivery-expenses', deliveryExpenseRoutes);
 app.use('/api/poultry-stats', poultryStatsRoutes);
 app.use('/api/rates', rateRoutes);
+app.use('/api/rate-names', rateNameRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 
 

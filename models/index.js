@@ -13,6 +13,7 @@ const Collection = require('./Collection');
 const DeliveryExpense = require('./DeliveryExpense');
 const Rate = require('./Rate');
 const RateDetail = require('./RateDetail');
+const RateName = require('./RateName');
 const DriverSettlement = require('./DriverSettlement');
 
 // Define associations
@@ -240,5 +241,6 @@ module.exports = {
     DeliveryExpense,
     Rate,
     RateDetail,
+    RateName,
     DriverSettlement,
 };

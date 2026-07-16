@@ -2,7 +2,13 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "WINGS API (Backend)",
+      "name": "UI + API (both)",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "npm run dev & sleep 3 && PORT=5173 npm --prefix '../wings' run dev"],
+      "port": 3000
+    },
+    {
+      "name": "API (Backend Only)",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 3000
