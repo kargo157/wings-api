@@ -81,8 +81,9 @@ const Shop = sequelize.define(
     },
 
     choosePrice: {
-      type: DataTypes.ENUM("CTBTA", "CPWA"),
+      type: DataTypes.STRING,
       allowNull: true,
+      comment: "Selected price type from Rates model (VENCOB, CTBTA, CPWA, Billing Price, or custom rate name)",
     },
 
     phone: {

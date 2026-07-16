@@ -66,9 +66,9 @@ module.exports = {
                 comment: 'Additional price markup/deduction'
             },
             choosePrice: {
-                type: Sequelize.ENUM('CTBTA', 'CPWA'),
+                type: Sequelize.STRING,
                 allowNull: true,
-                comment: 'Selected price type from Rates model'
+                comment: 'Selected price type from Rates model (VENCOB, CTBTA, CPWA, Billing Price, or custom rate name)'
             },
             createdAt: {
                 type: Sequelize.DATE,
