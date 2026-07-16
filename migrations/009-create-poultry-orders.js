@@ -93,7 +93,7 @@ module.exports = {
             },
             billingPrice: {
                 type: Sequelize.DECIMAL(10, 2),
-                allowNull: true
+                allowNull: false
             },
             status: {
                 type: Sequelize.STRING(50),
