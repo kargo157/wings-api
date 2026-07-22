@@ -1,12 +1,14 @@
 const { PoultryFarm } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
+const { createWithSequentialCode } = require('../utils/codeGenerator');
 
 /**
- * Create a new poultry farm
+ * Create a new poultry farm. When no code is supplied one is auto-generated
+ * in sequence (PH001, PH002, ...).
  */
 const createPoultryFarm = catchAsync(async (req, res) => {
-    const farm = await PoultryFarm.create(req.body);
+    const farm = await createWithSequentialCode(PoultryFarm, req.body, { prefix: 'PH' });
     res.status(201).json({
         success: true,
         data: farm,

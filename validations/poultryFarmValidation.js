@@ -14,7 +14,8 @@ const farmFields = {
 const createPoultryFarm = {
     body: Joi.object().keys({
         ...farmFields,
-        code: farmFields.code.required(),
+        // blank/omitted → auto-generated (PH001, PH002, ...)
+        code: farmFields.code.allow('', null),
         name: farmFields.name.required(),
     }),
 };

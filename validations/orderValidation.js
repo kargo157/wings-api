@@ -13,11 +13,12 @@ const createOrder = {
     deliveredAt: Joi.string().isoDate().allow(null),
     amount: Joi.number().min(0).allow(null),
     orderDetails: Joi.array().items(
+      // Either a bird count OR a weight is enough — not both required.
       Joi.object().keys({
         henType: Joi.string().required(),
-        birdCount: Joi.number().integer().required().min(1),
-        weightKg: Joi.number().min(0).allow(null),
-      })
+        birdCount: Joi.number().integer().min(1),
+        weightKg: Joi.number().min(0),
+      }).or('birdCount', 'weightKg')
     ).allow(null),
     rateId: Joi.number().integer().allow(null),
     henTypeId: Joi.number().integer().allow(null),
@@ -42,11 +43,12 @@ const updateOrder = {
       deliveredAt: Joi.string().isoDate().allow(null),
       amount: Joi.number().min(0).allow(null),
       orderDetails: Joi.array().items(
+        // Either a bird count OR a weight is enough — not both required.
         Joi.object().keys({
           henType: Joi.string().required(),
-          birdCount: Joi.number().integer().required().min(1),
-          weightKg: Joi.number().min(0).allow(null),
-        })
+          birdCount: Joi.number().integer().min(1),
+          weightKg: Joi.number().min(0),
+        }).or('birdCount', 'weightKg')
       ).allow(null),
       rateId: Joi.number().integer().allow(null),
       henTypeId: Joi.number().integer().allow(null),

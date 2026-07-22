@@ -2,7 +2,8 @@ const Joi = require('joi');
 
 const createHenType = {
     body: Joi.object().keys({
-        code: Joi.string().uppercase().trim().required(),
+        // blank/omitted → auto-generated (HN001, HN002, ...)
+        code: Joi.string().uppercase().trim().allow('', null),
         name: Joi.string().trim().required(),
         description: Joi.string().allow('', null),
         rates: Joi.array().items(Joi.string().trim()).default(['Tentative Price', 'Billing Price']),

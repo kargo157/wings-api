@@ -3,12 +3,14 @@ const { Op } = require('sequelize');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
 const logger = require('../utils/logger');
+const { createWithSequentialCode } = require('../utils/codeGenerator');
 
 /**
- * Create a new shop
+ * Create a new shop. When no code is supplied one is auto-generated in
+ * sequence (SH001, SH002, ...).
  */
 const createShop = catchAsync(async (req, res) => {
-    const shop = await Shop.create(req.body);
+    const shop = await createWithSequentialCode(Shop, req.body, { prefix: 'SH' });
     res.status(201).json({
         success: true,
         data: shop,
