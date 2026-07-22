@@ -2,12 +2,14 @@ const { HenType } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
 const { syncRateNames } = require('./rateNameController');
+const { createWithSequentialCode } = require('../utils/codeGenerator');
 
 /**
- * Create a new hen type
+ * Create a new hen type. When no code is supplied one is auto-generated in
+ * sequence (HN001, HN002, ...).
  */
 const createHenType = catchAsync(async (req, res) => {
-    const henType = await HenType.create(req.body);
+    const henType = await createWithSequentialCode(HenType, req.body, { prefix: 'HN' });
     await syncRateNames(henType.rates);
     res.status(201).json({
         success: true,

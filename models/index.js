@@ -15,6 +15,7 @@ const Rate = require('./Rate');
 const RateDetail = require('./RateDetail');
 const RateName = require('./RateName');
 const DriverSettlement = require('./DriverSettlement');
+const Zone = require('./Zone');
 
 // Define associations
 
@@ -243,4 +244,5 @@ module.exports = {
     RateDetail,
     RateName,
     DriverSettlement,
+    Zone,
 };
