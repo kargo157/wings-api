@@ -22,7 +22,7 @@ module.exports = {
       // ── Andhra Pradesh — AP North ──────────────────────────────────────────
       {
         id: 1,
-        code: 'APV001',
+        code: 'SH001',
         name: 'Vizag Chicken House',
         owner: 'Venkat Rao Naidu',
         zone: 'AP North',
@@ -44,7 +44,7 @@ module.exports = {
       },
       {
         id: 2,
-        code: 'APV002',
+        code: 'SH002',
         name: 'Port City Poultry',
         owner: 'Suresh Raju',
         zone: 'AP North',
@@ -66,7 +66,7 @@ module.exports = {
       },
       {
         id: 3,
-        code: 'APK001',
+        code: 'SH003',
         name: 'Kakinada Chicken Mart',
         owner: 'Ramaiah Reddy',
         zone: 'AP North',
@@ -88,7 +88,7 @@ module.exports = {
       },
       {
         id: 4,
-        code: 'APR001',
+        code: 'SH004',
         name: 'Godavari Fresh Poultry',
         owner: 'Bhaskar Rao',
         zone: 'AP North',
@@ -112,7 +112,7 @@ module.exports = {
       // ── Andhra Pradesh — AP Central ────────────────────────────────────────
       {
         id: 5,
-        code: 'APJ001',
+        code: 'SH005',
         name: 'Krishna Chicken Center',
         owner: 'Nageswara Rao',
         zone: 'AP Central',
@@ -134,7 +134,7 @@ module.exports = {
       },
       {
         id: 6,
-        code: 'APJ002',
+        code: 'SH006',
         name: 'Vijaya Poultry Hub',
         owner: 'Srinivasa Rao',
         zone: 'AP Central',
@@ -156,7 +156,7 @@ module.exports = {
       },
       {
         id: 7,
-        code: 'APG001',
+        code: 'SH007',
         name: 'Guntur Chicken Depot',
         owner: 'Tirupati Naidu',
         zone: 'AP Central',
@@ -180,7 +180,7 @@ module.exports = {
       // ── Andhra Pradesh — AP South ──────────────────────────────────────────
       {
         id: 8,
-        code: 'APT001',
+        code: 'SH008',
         name: 'Tirupati Chicken Store',
         owner: 'Venkateswara Reddy',
         zone: 'AP South',
@@ -202,7 +202,7 @@ module.exports = {
       },
       {
         id: 9,
-        code: 'APN001',
+        code: 'SH009',
         name: 'Nellore Fresh Poultry',
         owner: 'Prasad Rao',
         zone: 'AP South',
@@ -226,7 +226,7 @@ module.exports = {
       // ── Tamil Nadu — TN North ──────────────────────────────────────────────
       {
         id: 10,
-        code: 'TNC001',
+        code: 'SH010',
         name: 'Chennai Chicken Mart',
         owner: 'Murugan Selvam',
         zone: 'TN North',
@@ -248,7 +248,7 @@ module.exports = {
       },
       {
         id: 11,
-        code: 'TNC002',
+        code: 'SH011',
         name: 'Anna Nagar Poultry',
         owner: 'Annamalai Rajan',
         zone: 'TN North',
@@ -270,7 +270,7 @@ module.exports = {
       },
       {
         id: 12,
-        code: 'TNV001',
+        code: 'SH012',
         name: 'Vellore Poultry House',
         owner: 'Karthikeyan Pillai',
         zone: 'TN North',
@@ -294,7 +294,7 @@ module.exports = {
       // ── Tamil Nadu — TN West ───────────────────────────────────────────────
       {
         id: 13,
-        code: 'TNCo001',
+        code: 'SH013',
         name: 'Coimbatore Chicken Center',
         owner: 'Govindasamy Nadar',
         zone: 'TN West',
@@ -316,7 +316,7 @@ module.exports = {
       },
       {
         id: 14,
-        code: 'TNE001',
+        code: 'SH014',
         name: 'Erode Fresh Chicken',
         owner: 'Palaniswamy Raja',
         zone: 'TN West',
@@ -340,7 +340,7 @@ module.exports = {
       // ── Tamil Nadu — TN Central ────────────────────────────────────────────
       {
         id: 15,
-        code: 'TNS001',
+        code: 'SH015',
         name: 'Salem Poultry Center',
         owner: 'Subramaniam Chettiar',
         zone: 'TN Central',
@@ -362,7 +362,7 @@ module.exports = {
       },
       {
         id: 16,
-        code: 'TNTr001',
+        code: 'SH016',
         name: 'Trichy Chicken Market',
         owner: 'Ramalingam Iyer',
         zone: 'TN Central',
@@ -386,7 +386,7 @@ module.exports = {
       // ── Tamil Nadu — TN South ──────────────────────────────────────────────
       {
         id: 17,
-        code: 'TNM001',
+        code: 'SH017',
         name: 'Madurai Chicken Shop',
         owner: 'Shanmugam Pillai',
         zone: 'TN South',
@@ -408,7 +408,7 @@ module.exports = {
       },
       {
         id: 18,
-        code: 'TNTn001',
+        code: 'SH018',
         name: 'Tirunelveli Poultry',
         owner: 'Arunachalam Nair',
         zone: 'TN South',
