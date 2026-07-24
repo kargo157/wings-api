@@ -1,6 +1,7 @@
-const { PoultryOrder, DeliveryExpense, ShopOrder, sequelize } = require('../models');
+const { PoultryOrder, DeliveryExpense, ShopOrder, Vehicle, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const { buildDateRange } = require('../utils/queryHelpers');
+const { buildFuelContext, deliveryDistanceKm, orderFuelFields } = require('../utils/fuelEstimate');
 
 const getPoultryStats = catchAsync(async (req, res) => {
     const { startDate, endDate } = req.query;
@@ -67,6 +68,26 @@ const getPoultryStats = catchAsync(async (req, res) => {
         ? Number((totalRevenue - totalCostAmount - totalExpenseAmount).toFixed(2))
         : 0;
 
+    // ── Advisory fuel estimate: distance (delivery start→end) × vehicle ₹/km ──
+    const vehicles = (await Vehicle.findAll({ attributes: ['id', 'diesel'] })).map((v) => v.get({ plain: true }));
+    const fuelCtx = buildFuelContext(vehicles);
+    const ordersForFuel = await PoultryOrder.findAll({
+        where: poultryWhere,
+        attributes: ['id', 'vehicleId'],
+        include: [{ model: DeliveryExpense, as: 'expense', attributes: ['startKm', 'endKm'] }],
+    });
+    let totalDistanceKm = 0;
+    let totalEstimatedFuelCost = 0;
+    for (const order of ordersForFuel) {
+        const plain = order.get({ plain: true });
+        const fuel = orderFuelFields(deliveryDistanceKm(plain.expense), plain.vehicleId, fuelCtx);
+        totalDistanceKm += fuel.distanceKm || 0;
+        if (fuel.estimatedFuelCost !== null) { totalEstimatedFuelCost += fuel.estimatedFuelCost; }
+    }
+    totalDistanceKm = Number(totalDistanceKm.toFixed(2));
+    totalEstimatedFuelCost = Number(totalEstimatedFuelCost.toFixed(2));
+    const avgFuelCostPerKm = totalDistanceKm > 0 ? Number((totalEstimatedFuelCost / totalDistanceKm).toFixed(2)) : null;
+
     res.status(200).json({
         success: true,
         data: {
@@ -80,7 +101,10 @@ const getPoultryStats = catchAsync(async (req, res) => {
             totalCostAmount,
             totalRevenue,
             totalExpenseAmount,
-            differenceAmount
+            differenceAmount,
+            totalDistanceKm,
+            totalEstimatedFuelCost,
+            avgFuelCostPerKm
         }
     });
 });
