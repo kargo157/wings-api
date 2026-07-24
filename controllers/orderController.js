@@ -569,6 +569,74 @@ const bulkAssignPoultryOrder = catchAsync(async (req, res) => {
   });
 });
 
+/**
+ * Get daily shop order estimation — aggregated by hen type.
+ *
+ * Sums bird counts across all shop orders placed today, grouped by hen type.
+ * Cancelled orders are excluded (they will not be collected from farms).
+ * Hen type + bird count live in the `orderDetails` JSON array
+ * ([{ henType, birdCount, weightKg }]); the top-level henTypeId/birdCount
+ * columns are used only as a fallback for orders without order details.
+ */
+const getEstimation = catchAsync(async (req, res) => {
+  const today = new Date().toISOString().split('T')[0];
+
+  const orders = await ShopOrder.findAll({
+    where: {
+      [Op.and]: [
+        sequelize.where(
+          sequelize.fn('DATE', sequelize.col('ShopOrder.orderDate')),
+          '=',
+          sequelize.literal(`'${today}'::date`)
+        ),
+        { status: { [Op.ne]: 'Cancelled' } },
+      ],
+    },
+    include: [
+      {
+        model: HenType,
+        as: 'henType',
+        attributes: ['id', 'name'],
+      },
+    ],
+    attributes: ['orderId', 'birdCount', 'henTypeId', 'orderDetails', 'status'],
+  });
+
+  const estimation = {
+    byHenType: {},
+    total: 0,
+  };
+
+  const addBirds = (henTypeName, birdCount) => {
+    const count = Number(birdCount) || 0;
+    if (!henTypeName || count <= 0) return;
+
+    if (!estimation.byHenType[henTypeName]) {
+      estimation.byHenType[henTypeName] = 0;
+    }
+    estimation.byHenType[henTypeName] += count;
+    estimation.total += count;
+  };
+
+  orders.forEach((order) => {
+    const details = Array.isArray(order.orderDetails) ? order.orderDetails : [];
+
+    if (details.length > 0) {
+      // Primary path: hen type + bird count come from the order line items
+      details.forEach((detail) => addBirds(detail.henType, detail.birdCount));
+    } else if (order.henTypeId) {
+      // Fallback: use the top-level hen type + bird count columns
+      const henTypeName = order.henType?.name || `Type-${order.henTypeId}`;
+      addBirds(henTypeName, order.birdCount);
+    }
+  });
+
+  res.status(200).json({
+    success: true,
+    data: estimation,
+  });
+});
+
 module.exports = {
   createOrder,
   getAllOrders,
@@ -579,4 +647,5 @@ module.exports = {
   addDeliveryData,
   getDeliveryData,
   bulkAssignPoultryOrder,
+  getEstimation,
 };

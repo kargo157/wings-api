@@ -9,6 +9,7 @@ const {
     addDeliveryData,
     getDeliveryData,
     bulkAssignPoultryOrder,
+    getEstimation,
 } = require('../controllers/orderController');
 const validate = require('../middleware/validate');
 const orderValidation = require('../validations/orderValidation');
@@ -20,6 +21,9 @@ router.get('/', getAllOrders);
 
 // Bulk action — must be declared before /:id routes to avoid param capture
 router.patch('/bulk-assign-poultry-order', bulkAssignPoultryOrder);
+
+// Daily estimation
+router.get('/estimation/today', getEstimation);
 
 router.get('/:id', getOrderById);
 router.put('/:id', validate(orderValidation.updateOrder), updateOrder);
