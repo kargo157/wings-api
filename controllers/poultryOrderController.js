@@ -3,6 +3,13 @@ const { PoultryOrder, PoultryFarm, Vehicle, HenType, DeliveryExpense, ShopOrder,
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
 const { buildDateRange, buildPagination, sumOrderDetailsBirds } = require('../utils/queryHelpers');
+const { buildFuelContext, deliveryDistanceKm, orderFuelFields, EMPTY_FUEL_CONTEXT } = require('../utils/fuelEstimate');
+
+/** Load all vehicles' diesel history and precompute per-vehicle + fleet ₹/km rates. */
+const loadFuelContext = async () => {
+    const vehicles = (await Vehicle.findAll({ attributes: ['id', 'diesel'] })).map((v) => v.get({ plain: true }));
+    return buildFuelContext(vehicles);
+};
 
 /**
  * Helper to transform DB poultry order object to API response format.
@@ -13,7 +20,7 @@ const { buildDateRange, buildPagination, sumOrderDetailsBirds } = require('../ut
  * totalRevenue − billingAmount; while the billing rate isn't available
  * yet, the tentative amount stands in as the cost basis.
  */
-const transformPoultryOrderResponse = (order, actualSales = 0) => {
+const transformPoultryOrderResponse = (order, actualSales = 0, fuelCtx = EMPTY_FUEL_CONTEXT) => {
     const plainOrder = order.get({ plain: true });
 
     const totalExpense = plainOrder.expense ? parseFloat(plainOrder.expense.totalExpense) || 0 : 0;
@@ -24,6 +31,9 @@ const transformPoultryOrderResponse = (order, actualSales = 0) => {
         : parseFloat(plainOrder.tentativeAmount) || 0;
 
     const difference = totalRevenue > 0 ? Number((totalRevenue - costBasis).toFixed(2)) : null;
+
+    // Advisory fuel estimate — distance (delivery start→end) × vehicle ₹/km. Not in netMargin.
+    const fuel = orderFuelFields(deliveryDistanceKm(plainOrder.expense), plainOrder.vehicleId, fuelCtx);
 
     return {
         id: plainOrder.id,
@@ -52,6 +62,10 @@ const transformPoultryOrderResponse = (order, actualSales = 0) => {
         status: plainOrder.status,
         totalExpense,
         netMargin: Number(((difference || 0) - totalExpense).toFixed(2)),
+        distanceKm: fuel.distanceKm,
+        fuelCostPerKm: fuel.fuelCostPerKm,
+        estimatedFuelCost: fuel.estimatedFuelCost,
+        fuelRateSource: fuel.fuelRateSource,
         expense: plainOrder.expense,
         createdAt: plainOrder.createdAt,
         updatedAt: plainOrder.updatedAt,
@@ -165,11 +179,14 @@ const createPoultryOrder = catchAsync(async (req, res) => {
 
         await t.commit();
 
-        const completeOrder = await PoultryOrder.findByPk(order.id);
+        const completeOrder = await PoultryOrder.findByPk(order.id, {
+            include: [{ model: DeliveryExpense, as: 'expense' }],
+        });
+        const fuelCtx = await loadFuelContext();
 
         res.status(201).json({
             success: true,
-            data: transformPoultryOrderResponse(completeOrder),
+            data: transformPoultryOrderResponse(completeOrder, 0, fuelCtx),
         });
     } catch (error) {
         await t.rollback();
@@ -212,8 +229,9 @@ const getAllPoultryOrders = catchAsync(async (req, res) => {
         salesMap[so.poultryOrderCode] = parseFloat(so.totalSales) || 0;
     });
 
+    const fuelCtx = await loadFuelContext();
     const transformedOrders = orders.map((order) =>
-        transformPoultryOrderResponse(order, salesMap[order.poultryOrderCode] || 0));
+        transformPoultryOrderResponse(order, salesMap[order.poultryOrderCode] || 0, fuelCtx));
 
     if (pagination) {
         const total = await PoultryOrder.count({ where });
@@ -335,7 +353,8 @@ const getPoultryOrderById = catchAsync(async (req, res) => {
     });
 
     const actualSales = parseFloat(shopSales[0]?.totalSales) || 0;
-    const transformed = transformPoultryOrderResponse(order, actualSales);
+    const fuelCtx = await loadFuelContext();
+    const transformed = transformPoultryOrderResponse(order, actualSales, fuelCtx);
 
     res.status(200).json({
         success: true,
@@ -401,7 +420,9 @@ const updatePoultryOrder = catchAsync(async (req, res) => {
 
         await t.commit();
 
-        const updatedOrder = await PoultryOrder.findByPk(req.params.id);
+        const updatedOrder = await PoultryOrder.findByPk(req.params.id, {
+            include: [{ model: DeliveryExpense, as: 'expense' }],
+        });
 
         // If billingPrice or tentativePrice changes, re-calculate amounts for related orders
         if (req.body.billingPrice !== undefined || req.body.tentativePrice !== undefined) {
@@ -414,9 +435,10 @@ const updatePoultryOrder = catchAsync(async (req, res) => {
             }
         }
 
+        const fuelCtx = await loadFuelContext();
         res.status(200).json({
             success: true,
-            data: transformPoultryOrderResponse(updatedOrder),
+            data: transformPoultryOrderResponse(updatedOrder, 0, fuelCtx),
         });
     } catch (error) {
         await t.rollback();
