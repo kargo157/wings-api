@@ -50,11 +50,11 @@ const OFFICE_STAFF = [3, 4]; // Kiran Rao (owner), Meena Iyer (manager)
 // so effective ₹/kg = day's CTBTA + additional (additional takes the
 // slot over discount, same as utils/priceCalculations.js).
 const SHOPS = {
-    APV001: { id: 1, name: 'Vizag Chicken House', discount: 5.0, additional: 2.0 },
-    APJ001: { id: 5, name: 'Krishna Chicken Center', discount: 6.0, additional: 2.5 },
-    APT001: { id: 8, name: 'Tirupati Chicken Store', discount: 5.5, additional: 2.5 },
-    TNC001: { id: 10, name: 'Chennai Chicken Mart', discount: 6.0, additional: 3.0 },
-    TNM001: { id: 17, name: 'Madurai Chicken Shop', discount: 5.0, additional: 2.0 },
+    SH001: { id: 1, name: 'Vizag Chicken House', discount: 5.0, additional: 2.0 },
+    SH005: { id: 5, name: 'Krishna Chicken Center', discount: 6.0, additional: 2.5 },
+    SH008: { id: 8, name: 'Tirupati Chicken Store', discount: 5.5, additional: 2.5 },
+    SH010: { id: 10, name: 'Chennai Chicken Mart', discount: 6.0, additional: 3.0 },
+    SH017: { id: 17, name: 'Madurai Chicken Shop', discount: 5.0, additional: 2.0 },
 };
 
 // Daily published rates per hen type (henTypeId → values). Broiler carries
@@ -95,11 +95,11 @@ const RATE_PLAN = [
 
 // Per-day plan. billing = farm billing price ₹/kg; birds sold per shop.
 const DAY_PLAN = [
-    { po1: { billing: 102, shrink: 5 }, po2: { billing: 98, shrink: 4 }, birds: { APV001: 60, APJ001: 55, APT001: 50, TNC001: 70, TNM001: 55 } },
-    { po1: { billing: 104, shrink: 6 }, po2: { billing: 99, shrink: 4 }, birds: { APV001: 65, APJ001: 50, APT001: 55, TNC001: 75, TNM001: 60 } },
-    { po1: { billing: 105, shrink: 4 }, po2: { billing: 97, shrink: 5 }, birds: { APV001: 55, APJ001: 60, APT001: 45, TNC001: 65, TNM001: 50 } },
-    { po1: { billing: 103, shrink: 5 }, po2: { billing: 100, shrink: 3 }, birds: { APV001: 70, APJ001: 55, APT001: 60, TNC001: 80, TNM001: 65 } },
-    { po1: { billing: 106, shrink: 5 }, po2: { billing: 101, shrink: 4 }, birds: { APV001: 60, APJ001: 65, APT001: 50, TNC001: 70, TNM001: 55 } },
+    { po1: { billing: 102, shrink: 5 }, po2: { billing: 98, shrink: 4 }, birds: { SH001: 60, SH005: 55, SH008: 50, SH010: 70, SH017: 55 } },
+    { po1: { billing: 104, shrink: 6 }, po2: { billing: 99, shrink: 4 }, birds: { SH001: 65, SH005: 50, SH008: 55, SH010: 75, SH017: 60 } },
+    { po1: { billing: 105, shrink: 4 }, po2: { billing: 97, shrink: 5 }, birds: { SH001: 55, SH005: 60, SH008: 45, SH010: 65, SH017: 50 } },
+    { po1: { billing: 103, shrink: 5 }, po2: { billing: 100, shrink: 3 }, birds: { SH001: 70, SH005: 55, SH008: 60, SH010: 80, SH017: 65 } },
+    { po1: { billing: 106, shrink: 5 }, po2: { billing: 101, shrink: 4 }, birds: { SH001: 60, SH005: 65, SH008: 50, SH010: 70, SH017: 55 } },
 ];
 
 // Truck 1 (farm 1) rotates vehicle/driver; truck 2 (farm 2) is Suresh's fixed route
@@ -109,18 +109,18 @@ const PO2_VEHICLE = [2, 4, 2, 4, 2];
 const PO2_DRIVER = [6, 6, 6, 6, 6];
 
 // PO1 route serves AP shops, PO2 route serves TN shops
-const PO1_SHOPS = ['APV001', 'APJ001', 'APT001'];
-const PO2_SHOPS = ['TNC001', 'TNM001'];
+const PO1_SHOPS = ['SH001', 'SH005', 'SH008'];
+const PO2_SHOPS = ['SH010', 'SH017'];
 
 // Collection behaviour per shop: what fraction is paid, when and by whom.
 //   ratio 1 + nextDay → pays in full the following morning (dues until then)
 //   viaDriver        → driver collects on the route (source Vehicle)
 const PAY_RULES = {
-    APV001: { ratio: 1.0, mode: 'Cash', nextDay: false, viaDriver: false },
-    APJ001: { ratio: 1.0, mode: 'UPI', nextDay: true, viaDriver: false },
-    APT001: { ratio: 0.8, mode: 'Cash', nextDay: false, viaDriver: true },
-    TNC001: { ratio: 0.5, mode: 'UPI', nextDay: false, viaDriver: false },
-    TNM001: { ratio: 0.7, mode: 'Cash', nextDay: false, viaDriver: true },
+    SH001: { ratio: 1.0, mode: 'Cash', nextDay: false, viaDriver: false },
+    SH005: { ratio: 1.0, mode: 'UPI', nextDay: true, viaDriver: false },
+    SH008: { ratio: 0.8, mode: 'Cash', nextDay: false, viaDriver: true },
+    SH010: { ratio: 0.5, mode: 'UPI', nextDay: false, viaDriver: false },
+    SH017: { ratio: 0.7, mode: 'Cash', nextDay: false, viaDriver: true },
 };
 
 const KM_BASE = { 1: 12400, 2: 26150, 3: 18900, 4: 31500 };
