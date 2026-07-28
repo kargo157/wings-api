@@ -5,6 +5,7 @@ const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
 const { buildDateRange, buildPagination, sumOrderDetailsBirds } = require('../utils/queryHelpers');
 const { buildFuelContext, deliveryDistanceKm, orderFuelFields, EMPTY_FUEL_CONTEXT } = require('../utils/fuelEstimate');
+const { buildTripCostContext } = require('../utils/tripCostAllocation');
 
 /** Load all vehicles' diesel history and precompute per-vehicle + fleet ₹/km rates. */
 const loadFuelContext = async () => {
@@ -21,10 +22,16 @@ const loadFuelContext = async () => {
  * totalRevenue − billingAmount; while the billing rate isn't available
  * yet, the tentative amount stands in as the cost basis.
  */
-const transformPoultryOrderResponse = (order, actualSales = 0, fuelCtx = EMPTY_FUEL_CONTEXT) => {
+const transformPoultryOrderResponse = (order, actualSales = 0, fuelCtx = EMPTY_FUEL_CONTEXT, tripCost = null) => {
     const plainOrder = order.get({ plain: true });
 
-    const totalExpense = plainOrder.expense ? parseFloat(plainOrder.expense.totalExpense) || 0 : 0;
+    // A trip's cost is shared by every purchase that rode on it, so this order
+    // carries its allocated share — not the whole bill that happens to be filed
+    // against its code, and not zero because the bill was filed against a
+    // sibling. Falls back to the raw record when no allocation was resolved.
+    const totalExpense = tripCost
+        ? tripCost.allocatedExpense
+        : (plainOrder.expense ? parseFloat(plainOrder.expense.totalExpense) || 0 : 0);
     const totalRevenue = Number((parseFloat(actualSales) || 0).toFixed(2));
 
     const costBasis = plainOrder.billingAmount !== null && plainOrder.billingAmount !== undefined
@@ -33,8 +40,15 @@ const transformPoultryOrderResponse = (order, actualSales = 0, fuelCtx = EMPTY_F
 
     const difference = totalRevenue > 0 ? Number((totalRevenue - costBasis).toFixed(2)) : null;
 
-    // Advisory fuel estimate — distance (delivery start→end) × vehicle ₹/km. Not in netMargin.
-    const fuel = orderFuelFields(deliveryDistanceKm(plainOrder.expense), plainOrder.vehicleId, fuelCtx);
+    // Advisory fuel estimate — distance × vehicle ₹/km. Not in netMargin.
+    // Distance is a shared trip attribute: both purchases rode the whole
+    // journey, so each shows the full distance. The fuel *cost* is a cost, so it
+    // is divided on the same basis as the expense.
+    const distanceKm = tripCost ? tripCost.tripDistanceKm : deliveryDistanceKm(plainOrder.expense);
+    const fuel = orderFuelFields(distanceKm, plainOrder.vehicleId, fuelCtx);
+    const allocatedFuelCost = fuel.estimatedFuelCost !== null && tripCost
+        ? Number((fuel.estimatedFuelCost * tripCost.expenseShareRatio).toFixed(2))
+        : fuel.estimatedFuelCost;
 
     return {
         id: plainOrder.id,
@@ -65,8 +79,15 @@ const transformPoultryOrderResponse = (order, actualSales = 0, fuelCtx = EMPTY_F
         netMargin: Number(((difference || 0) - totalExpense).toFixed(2)),
         distanceKm: fuel.distanceKm,
         fuelCostPerKm: fuel.fuelCostPerKm,
-        estimatedFuelCost: fuel.estimatedFuelCost,
+        estimatedFuelCost: allocatedFuelCost,
         fuelRateSource: fuel.fuelRateSource,
+        // How the trip's cost was shared — surfaced so a changed figure can be
+        // traced back to the journey and the purchases that shared it.
+        isSharedTrip: tripCost ? tripCost.isSharedTrip : false,
+        tripPoultryOrderCodes: tripCost ? tripCost.tripPoultryOrderCodes : [plainOrder.poultryOrderCode],
+        tripExpenseTotal: tripCost ? tripCost.tripExpenseTotal : totalExpense,
+        expenseShareRatio: tripCost ? tripCost.expenseShareRatio : 1,
+        expenseShareBasis: tripCost ? tripCost.expenseShareBasis : 'loadedWeight',
         expense: plainOrder.expense,
         createdAt: plainOrder.createdAt,
         updatedAt: plainOrder.updatedAt,
@@ -222,9 +243,18 @@ const getAllPoultryOrders = catchAsync(async (req, res) => {
     // the whole amount.
     const salesMap = await revenueByPoultryOrderCode(orders.map((o) => o.poultryOrderCode));
 
+    // Costs are shared the same way revenue is: one journey, one bill, split
+    // across the purchases that rode on it.
+    const tripCosts = await buildTripCostContext(orders.map((o) => o.poultryOrderCode));
+
     const fuelCtx = await loadFuelContext();
     const transformedOrders = orders.map((order) =>
-        transformPoultryOrderResponse(order, salesMap[order.poultryOrderCode] || 0, fuelCtx));
+        transformPoultryOrderResponse(
+            order,
+            salesMap[order.poultryOrderCode] || 0,
+            fuelCtx,
+            tripCosts.get(order.poultryOrderCode) || null,
+        ));
 
     if (pagination) {
         const total = await PoultryOrder.count({ where });
@@ -341,7 +371,13 @@ const getPoultryOrderById = catchAsync(async (req, res) => {
     const revenue = await revenueByPoultryOrderCode([order.poultryOrderCode]);
     const actualSales = revenue[order.poultryOrderCode] || 0;
     const fuelCtx = await loadFuelContext();
-    const transformed = transformPoultryOrderResponse(order, actualSales, fuelCtx);
+    const tripCosts = await buildTripCostContext([order.poultryOrderCode]);
+    const transformed = transformPoultryOrderResponse(
+        order,
+        actualSales,
+        fuelCtx,
+        tripCosts.get(order.poultryOrderCode) || null,
+    );
 
     res.status(200).json({
         success: true,
