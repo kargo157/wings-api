@@ -1,4 +1,4 @@
-const { Delivery, ShopOrder, PoultryOrder, Vehicle, User, DeliveryExpense, Collection, sequelize } = require('../models');
+const { Delivery, ShopOrder, PoultryOrder, Vehicle, User, DeliveryExpense, Collection, ShopOrderPoultryOrder, sequelize } = require('../models');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
 const logger = require('../utils/logger');
@@ -6,6 +6,33 @@ const { updatePoultryOrderDeliveredWeight, updatePoultryOrderStatus } = require(
 const { Op } = require('sequelize');
 
 const { updateOrderAmount } = require('../utils/priceCalculations');
+const { codesForOrder } = require('../utils/poultryOrderLinks');
+
+/**
+ * Refreshes delivered weight + status for every poultry order supplying a shop
+ * order. A delivery can span several hen types, each from a different purchase,
+ * so all of them are recalculated — each claims only its own hen type's weight.
+ */
+const refreshPoultryOrdersForShopOrder = async (shopOrderId, fallbackCode = null) => {
+    if (!shopOrderId && !fallbackCode) return;
+
+    let codes = [];
+    if (shopOrderId) {
+        const links = await ShopOrderPoultryOrder.findAll({
+            where: { shopOrderId },
+            attributes: ['poultryOrderCode'],
+        });
+        codes = links.map((l) => l.poultryOrderCode);
+    }
+    if (codes.length === 0 && fallbackCode) codes = [fallbackCode];
+
+    [...new Set(codes.filter(Boolean))].forEach((code) => {
+        updatePoultryOrderDeliveredWeight(code).catch((err) =>
+            logger.error(`Failed to update poultry weight for ${code}:`, err));
+        updatePoultryOrderStatus(code).catch((err) =>
+            logger.error(`Failed to update poultry status for ${code}:`, err));
+    });
+};
 
 const collectionIncludes = [
     {
@@ -111,22 +138,39 @@ const createDelivery = catchAsync(async (req, res) => {
 
         // A delivery can only happen for birds that were actually purchased:
         // the order must be linked to a poultry order that has been loaded.
-        const order = await ShopOrder.findOne({ where: { orderId }, transaction: t });
+        const order = await ShopOrder.findOne({
+            where: { orderId },
+            include: [{ model: ShopOrderPoultryOrder, as: 'poultryOrderLinks', required: false }],
+            transaction: t,
+        });
         if (!order) {
             throw new ApiError(404, 'Shop order not found');
         }
-        if (!order.poultryOrderCode) {
+
+        // A shop order may draw from several poultry orders — one per hen type.
+        // Every one of them must exist and have had its birds loaded.
+        const linkedCodes = codesForOrder(order.get({ plain: true }));
+        if (linkedCodes.length === 0) {
             throw new ApiError(400, 'Cannot record delivery: no poultry order is assigned to this order. Assign birds from a farm purchase first.');
         }
-        const parentPoultryOrder = await PoultryOrder.findOne({
-            where: { poultryOrderCode: order.poultryOrderCode },
+
+        const parentPoultryOrders = await PoultryOrder.findAll({
+            where: { poultryOrderCode: linkedCodes },
             transaction: t,
         });
-        if (!parentPoultryOrder) {
-            throw new ApiError(400, `Cannot record delivery: poultry order ${order.poultryOrderCode} does not exist`);
+
+        const foundCodes = new Set(parentPoultryOrders.map((po) => po.poultryOrderCode));
+        const missing = linkedCodes.filter((c) => !foundCodes.has(c));
+        if (missing.length > 0) {
+            throw new ApiError(400, `Cannot record delivery: poultry order ${missing.join(', ')} does not exist`);
         }
-        if (parentPoultryOrder.status === 'Pending') {
-            throw new ApiError(400, `Cannot record delivery: birds for ${order.poultryOrderCode} have not been loaded yet`);
+
+        const notLoaded = parentPoultryOrders.filter((po) => po.status === 'Pending');
+        if (notLoaded.length > 0) {
+            throw new ApiError(
+                400,
+                `Cannot record delivery: birds for ${notLoaded.map((po) => po.poultryOrderCode).join(', ')} have not been loaded yet`,
+            );
         }
 
         // Check if a delivery already exists for this order
@@ -170,13 +214,11 @@ const createDelivery = catchAsync(async (req, res) => {
             }],
         });
 
-        if (completeDelivery.order && completeDelivery.order.poultryOrderCode) {
-            updatePoultryOrderDeliveredWeight(completeDelivery.order.poultryOrderCode).catch(err =>
-                logger.error('Failed to update poultry weight:', err)
-            );
-            updatePoultryOrderStatus(completeDelivery.order.poultryOrderCode).catch(err =>
-                logger.error('Failed to update poultry status:', err)
-            );
+        if (completeDelivery.order) {
+            refreshPoultryOrdersForShopOrder(
+                completeDelivery.order.orderId,
+                completeDelivery.order.poultryOrderCode,
+            ).catch(err => logger.error('Failed to refresh poultry orders:', err));
             // Also update amount
             updateOrderAmount(completeDelivery.order.orderId).catch(err =>
                 logger.error('Failed to update order amount:', err)
@@ -254,14 +296,11 @@ const updateDelivery = catchAsync(async (req, res) => {
         }],
     });
 
-    if (updatedDelivery.order && updatedDelivery.order.poultryOrderCode) {
-        const poultryCode = updatedDelivery.order.poultryOrderCode;
-        updatePoultryOrderDeliveredWeight(poultryCode).catch(err =>
-            logger.error('Failed to update poultry weight:', err)
-        );
-        updatePoultryOrderStatus(poultryCode).catch(err =>
-            logger.error('Failed to update poultry status:', err)
-        );
+    if (updatedDelivery.order) {
+        refreshPoultryOrdersForShopOrder(
+            updatedDelivery.order.orderId,
+            updatedDelivery.order.poultryOrderCode,
+        ).catch(err => logger.error('Failed to refresh poultry orders:', err));
         updateOrderAmount(updatedDelivery.order.orderId).catch(err =>
             logger.error('Failed to update order amount:', err)
         );
@@ -323,13 +362,9 @@ const deleteDelivery = catchAsync(async (req, res) => {
         await t.commit();
 
 
-        if (poultryCode) {
-            updatePoultryOrderDeliveredWeight(poultryCode).catch(err =>
-                logger.error('Failed to update poultry weight:', err)
-            );
-            updatePoultryOrderStatus(poultryCode).catch(err =>
-                logger.error('Failed to update poultry status:', err)
-            );
+        if (order || poultryCode) {
+            refreshPoultryOrdersForShopOrder(order ? order.orderId : null, poultryCode)
+                .catch(err => logger.error('Failed to refresh poultry orders:', err));
         }
 
 

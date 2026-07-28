@@ -1,33 +1,11 @@
-const { Shop, ShopOrder, PoultryOrder, Delivery, Rate, RateDetail, HenType, RateName, sequelize } = require('../models');
+const { Shop, ShopOrder, PoultryOrder, Delivery, Rate, RateDetail, HenType, RateName, ShopOrderPoultryOrder, sequelize } = require('../models');
 const { Op } = require('sequelize');
+const { parseHenDeliveries, totalDeliveredKg, entryMatchesHenType } = require('./henDeliveryWeights');
 
 /**
  * Sums delivered weight (kg) from a delivery's henDeliveries JSON.
  */
-const getDeliveredWeightKg = (delivery) => {
-    if (!delivery || !delivery.henDeliveries) return 0;
-
-    let deliveries = delivery.henDeliveries;
-    if (typeof deliveries === 'string') {
-        try {
-            deliveries = JSON.parse(deliveries);
-        } catch (e) {
-            deliveries = [];
-        }
-    }
-
-    let totalWeightKg = 0;
-    if (Array.isArray(deliveries)) {
-        deliveries.forEach((d) => {
-            const weight = parseFloat(d.totalWeightKg || d.weight || d.weightKg || 0);
-            if (!isNaN(weight)) totalWeightKg += weight;
-        });
-    } else if (typeof deliveries === 'object' && deliveries !== null) {
-        const weight = parseFloat(deliveries.totalWeightKg || deliveries.weight || deliveries.weightKg || 0);
-        if (!isNaN(weight)) totalWeightKg += weight;
-    }
-    return totalWeightKg;
-};
+const getDeliveredWeightKg = (delivery) => totalDeliveredKg(delivery);
 
 const rateInclude = [{
     model: RateDetail,
@@ -115,6 +93,51 @@ const findDetailForOrder = (rate, order) => {
 };
 
 /**
+ * Picks the RateDetail for one delivered hen-type line, matching the line's
+ * hen type name against each detail's hen type code/name.
+ *
+ * Falls back to the order-level detail when the name matches nothing, so a
+ * mis-spelled or unregistered hen type prices exactly as it did before this
+ * per-line logic existed rather than silently billing zero.
+ */
+const findDetailForHenLine = (rate, entry, fallbackDetail) => {
+    const details = rate.rateDetails || [];
+    const match = details.find((rd) => entryMatchesHenType(entry, rd.henType));
+    return match || fallbackDetail;
+};
+
+/**
+ * Unit price for a rate detail: the shop's chosen rate when it has one, else
+ * the standard billing price (falling back to tentative while billing is not
+ * yet entered for the day).
+ *
+ * A shop's chosen rate may not exist for every hen type — the trade rates
+ * (CTBTA/CPWA) are published for Broiler, while Country and Layer carry only
+ * standard prices. A shop billed on CTBTA taking a few Country birds must
+ * still be charged for them, so an unavailable chosen rate falls through to
+ * the standard price rather than dropping the line and under-billing.
+ */
+const priceForDetail = (detail, choosePrice, resolveRateValue) => {
+    if (!detail) return 0;
+
+    if (choosePrice) {
+        const chosen = resolveRateValue(detail, choosePrice);
+        if (chosen > 0) return chosen;
+    }
+
+    const billing = resolveRateValue(detail, 'billing price');
+    return billing > 0 ? billing : resolveRateValue(detail, 'tentative price');
+};
+
+/**
+ * Applies the shop's adjustment to a unit price. An additional charge takes the
+ * slot when set, otherwise the discount applies.
+ */
+const effectivePrice = (price, additionalPrice, discountPrice) => (additionalPrice > 0
+    ? price + additionalPrice
+    : price - discountPrice);
+
+/**
  * Calculates and updates the amount for a given ShopOrder.
  *
  * The bill is ALWAYS priced from the daily Rates sheet — never from the
@@ -181,30 +204,54 @@ const updateOrderAmount = async (orderId) => {
         }
 
         const detail = findDetailForOrder(rate, order);
+
+        // Lookups resolve through registry aliases so renamed rate names
+        // keep pricing both old and new rate rows correctly
+        const resolveRateValue = await buildRateValueResolver();
+
+        // ── Bill each delivered hen type at its own rate, then sum ─────────
+        // A shop order may draw from several poultry orders, one per hen type,
+        // and those types can carry different prices on the day's sheet. An
+        // order holding a single hen type produces exactly the same figure as
+        // the previous single-rate calculation.
+        const henLines = parseHenDeliveries(order.delivery).filter((e) => e.weightKg > 0);
+
+        if (henLines.length > 0) {
+            let total = 0;
+            let priced = false;
+
+            for (const line of henLines) {
+                const lineDetail = findDetailForHenLine(rate, line, detail);
+                const price = priceForDetail(lineDetail, choosePrice, resolveRateValue);
+                if (price <= 0) continue;
+
+                priced = true;
+                total += Math.max(0, effectivePrice(price, additionalPrice, discountPrice) * line.weightKg);
+            }
+
+            // No hen type on the order had a usable price → nothing billable
+            if (!priced) {
+                await order.update({ amount: null });
+                return null;
+            }
+
+            const amount = total.toFixed(2);
+            await order.update({ amount });
+            return amount;
+        }
+
+        // ── Nothing delivered yet: estimate from birdCount ─────────────────
         if (!detail) {
             await order.update({ amount: null });
             return null;
         }
 
-        // ── Pick the price: shop's chosen rate, else standard billing ──────
-        // Lookups resolve through registry aliases so renamed rate names
-        // keep pricing both old and new rate rows correctly
-        const resolveRateValue = await buildRateValueResolver();
-        let price = 0;
-        if (choosePrice) {
-            price = resolveRateValue(detail, choosePrice);
-        } else {
-            price = resolveRateValue(detail, 'billing price');
-            if (price <= 0) price = resolveRateValue(detail, 'tentative price');
-        }
-
+        const price = priceForDetail(detail, choosePrice, resolveRateValue);
         if (price <= 0) {
             await order.update({ amount: null });
             return null;
         }
 
-        // Prefer actual delivered weight; before delivery, estimate from
-        // birdCount × an "Avg Weight Per Hen" value if the hen type defines one
         let totalWeightKg = deliveredKg;
         if (totalWeightKg <= 0 && order.birdCount) {
             totalWeightKg = order.birdCount * resolveRateValue(detail, 'avg weight per hen');
@@ -215,12 +262,7 @@ const updateOrderAmount = async (orderId) => {
             return null;
         }
 
-        // One formula or the other — additional charge takes the
-        // slot when set, else the discount applies
-        const effective = additionalPrice > 0
-            ? price + additionalPrice
-            : price - discountPrice;
-        const amount = Math.max(0, effective * totalWeightKg).toFixed(2);
+        const amount = Math.max(0, effectivePrice(price, additionalPrice, discountPrice) * totalWeightKg).toFixed(2);
         await order.update({ amount });
         return amount;
 
@@ -252,6 +294,17 @@ const recalcOrderAmountsForDate = async (date) => {
         });
         const codes = poultryOrders.map((po) => po.poultryOrderCode).filter(Boolean);
 
+        // Orders may reference that day's poultry orders through the link table
+        // only — e.g. a multi-hen-type order whose primary link is another day.
+        let linkedOrderIds = [];
+        if (codes.length > 0) {
+            const links = await ShopOrderPoultryOrder.findAll({
+                where: { poultryOrderCode: { [Op.in]: codes } },
+                attributes: ['shopOrderId'],
+            });
+            linkedOrderIds = [...new Set(links.map((l) => l.shopOrderId))];
+        }
+
         const orderWhere = {
             [Op.or]: [
                 sequelize.where(
@@ -260,6 +313,7 @@ const recalcOrderAmountsForDate = async (date) => {
                     sequelize.fn('DATE', new Date(date)),
                 ),
                 ...(codes.length > 0 ? [{ poultryOrderCode: { [Op.in]: codes } }] : []),
+                ...(linkedOrderIds.length > 0 ? [{ orderId: { [Op.in]: linkedOrderIds } }] : []),
             ],
         };
 

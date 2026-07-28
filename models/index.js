@@ -16,6 +16,7 @@ const RateDetail = require('./RateDetail');
 const RateName = require('./RateName');
 const DriverSettlement = require('./DriverSettlement');
 const Zone = require('./Zone');
+const ShopOrderPoultryOrder = require('./ShopOrderPoultryOrder');
 
 // Define associations
 
@@ -147,6 +148,47 @@ Collection.belongsTo(ShopOrder, {
 });
 
 
+// ShopOrder <-> PoultryOrder (many-to-many; one link per hen type supplied)
+// shop_orders.poultryOrderCode still holds the primary link so existing
+// single-poultry-order queries and reports are unaffected.
+ShopOrder.hasMany(ShopOrderPoultryOrder, {
+    foreignKey: 'shopOrderId',
+    as: 'poultryOrderLinks',
+    onDelete: 'CASCADE',
+});
+ShopOrderPoultryOrder.belongsTo(ShopOrder, {
+    foreignKey: 'shopOrderId',
+    as: 'shopOrder',
+});
+
+PoultryOrder.hasMany(ShopOrderPoultryOrder, {
+    foreignKey: 'poultryOrderId',
+    as: 'shopOrderLinks',
+    onDelete: 'CASCADE',
+});
+ShopOrderPoultryOrder.belongsTo(PoultryOrder, {
+    foreignKey: 'poultryOrderId',
+    as: 'poultryOrder',
+});
+
+ShopOrderPoultryOrder.belongsTo(HenType, {
+    foreignKey: 'henTypeId',
+    as: 'henType',
+});
+
+ShopOrder.belongsToMany(PoultryOrder, {
+    through: ShopOrderPoultryOrder,
+    foreignKey: 'shopOrderId',
+    otherKey: 'poultryOrderId',
+    as: 'poultryOrders',
+});
+PoultryOrder.belongsToMany(ShopOrder, {
+    through: ShopOrderPoultryOrder,
+    foreignKey: 'poultryOrderId',
+    otherKey: 'shopOrderId',
+    as: 'shopOrders',
+});
+
 // PoultryOrder <-> DeliveryExpense (one-to-one via unique FK)
 PoultryOrder.hasOne(DeliveryExpense, {
     foreignKey: 'poultryOrderId',
@@ -245,4 +287,5 @@ module.exports = {
     RateName,
     DriverSettlement,
     Zone,
+    ShopOrderPoultryOrder,
 };

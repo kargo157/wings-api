@@ -1,4 +1,4 @@
-const { ShopOrder, Shop, Vehicle, Delivery, PoultryOrder, Rate, RateDetail, HenType, Collection, sequelize } = require('../models');
+const { ShopOrder, Shop, Vehicle, Delivery, Rate, RateDetail, HenType, Collection, ShopOrderPoultryOrder, sequelize } = require('../models');
 const { Op } = require('sequelize');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
@@ -6,6 +6,24 @@ const logger = require('../utils/logger');
 const { updatePoultryOrderDeliveredWeight, updatePoultryOrderStatus } = require('../utils/poultryCalculations');
 const { updateOrderAmount } = require('../utils/priceCalculations');
 const { buildDateRange, buildPagination } = require('../utils/queryHelpers');
+const { resolveRequestedCodes, syncPoultryOrderLinks, codesForOrder, loadPoultryOrders } = require('../utils/poultryOrderLinks');
+
+/**
+ * Refreshes delivered weight + status for every poultry order touched by a
+ * change, in the background. A shop order can draw from several poultry orders,
+ * so all of them — old and new — need recalculating after a link change.
+ */
+const refreshPoultryOrders = (codes, context = {}) => {
+    [...new Set((codes || []).filter(Boolean))].forEach((code) => {
+        updatePoultryOrderDeliveredWeight(code).catch((err) =>
+            logger.error(`Failed to update poultry weight for ${code}:`, err));
+        updatePoultryOrderStatus(code).catch((err) =>
+            logger.error(`Failed to update poultry status for ${code}:`, err));
+    });
+    if (context.orderId) {
+        logger.debug?.(`Refreshed poultry orders for shop order ${context.orderId}`);
+    }
+};
 
 /**
  * Valid status transitions — only these moves are permitted via updateOrder.
@@ -33,15 +51,39 @@ const rateInclude = {
 };
 
 /**
+ * Reusable include for the poultry orders supplying a shop order.
+ */
+const poultryLinksInclude = {
+  model: ShopOrderPoultryOrder,
+  as: 'poultryOrderLinks',
+  required: false,
+  include: [{ model: HenType, as: 'henType', attributes: ['id', 'code', 'name'] }],
+};
+
+/**
  * Helper to transform DB order object to the requested API response format
  */
 const transformOrderResponse = (order) => {
   const plainOrder = order.get({ plain: true });
 
+  const links = (plainOrder.poultryOrderLinks || [])
+    .slice()
+    .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary));
+
   return {
     orderID: plainOrder.orderId,
     orderCode: plainOrder.orderCode,
+    // Primary link — unchanged for single-poultry-order orders
     poultryOrderCode: plainOrder.poultryOrderCode,
+    // Every poultry order supplying this shop order, primary first
+    poultryOrderCodes: codesForOrder(plainOrder),
+    poultryOrderLinks: links.map((l) => ({
+      poultryOrderId: l.poultryOrderId,
+      poultryOrderCode: l.poultryOrderCode,
+      henTypeId: l.henTypeId,
+      henTypeName: l.henType ? l.henType.name : null,
+      isPrimary: l.isPrimary,
+    })),
     shopName: plainOrder.shopName,
     shopCode: plainOrder.shopCode,
     orderDate: plainOrder.orderDate,
@@ -77,25 +119,20 @@ const createOrder = catchAsync(async (req, res) => {
     throw new ApiError(400, 'shopName is required');
   }
 
-  // 0. Handle Poultry Order vehicle assignment
-  if (req.body.poultryOrderCode) {
-    const poultryOrder = await PoultryOrder.findOne({
-      where: { poultryOrderCode: req.body.poultryOrderCode },
-    });
+  // 0. Resolve the poultry orders supplying this shop order.
+  //    Accepts a single poultryOrderCode or a poultryOrderCodes array — one
+  //    poultry order per hen type, since a purchase carries only one type.
+  const requestedCodes = resolveRequestedCodes(req.body) || [];
+  delete orderBody.poultryOrderCodes;
 
-    if (!poultryOrder) {
-      throw new ApiError(400, `Poultry Order with code ${req.body.poultryOrderCode} not found`);
-    }
+  if (requestedCodes.length > 0) {
+    const poultryOrders = await loadPoultryOrders(requestedCodes);
+    const [primary] = poultryOrders;
 
-    // Auto-assign vehicle ID from poultry order
-    if (poultryOrder.vehicleId) {
-      orderBody.assignedVehicleId = poultryOrder.vehicleId;
-    }
-    // Auto-assign driver ID from poultry order
-    if (poultryOrder.driverId) {
-      orderBody.driverId = poultryOrder.driverId;
-    }
-
+    // The primary purchase supplies the vehicle and driver for the trip
+    if (primary.vehicleId) orderBody.assignedVehicleId = primary.vehicleId;
+    if (primary.driverId) orderBody.driverId = primary.driverId;
+    orderBody.poultryOrderCode = primary.poultryOrderCode;
   }
 
   // Resolve Shop ID
@@ -127,7 +164,12 @@ const createOrder = catchAsync(async (req, res) => {
       { transaction: t }
     );
 
-    // 3. Handle Delivery creation if deliveryData is provided
+    // 3. Link every supplying poultry order (first one stays primary)
+    if (requestedCodes.length > 0) {
+      await syncPoultryOrderLinks(order.orderId, requestedCodes, { transaction: t });
+    }
+
+    // 4. Handle Delivery creation if deliveryData is provided
     if (deliveryData && Object.keys(deliveryData).length > 0) {
       await Delivery.create(
         {
@@ -145,23 +187,15 @@ const createOrder = catchAsync(async (req, res) => {
         { model: Delivery, as: 'delivery' },
         { model: Vehicle, as: 'vehicle' },
         { model: HenType, as: 'henType' },
+        poultryLinksInclude,
         rateInclude,
       ],
     });
 
-    // Update PoultryOrder deliveredWeight in background
-    if (completeOrder.poultryOrderCode) {
-      const { executeBackgroundTask } = require('../utils/backgroundTaskHelper');
-      executeBackgroundTask(
-        updatePoultryOrderDeliveredWeight(completeOrder.poultryOrderCode),
-        { operation: 'updatePoultryWeight', entityId: completeOrder.poultryOrderCode, orderId: completeOrder.orderId }
-      );
-      executeBackgroundTask(
-        updatePoultryOrderStatus(completeOrder.poultryOrderCode),
-        { operation: 'updatePoultryStatus', entityId: completeOrder.poultryOrderCode, orderId: completeOrder.orderId }
-      );
-    }
-
+    // Refresh every linked poultry order's weight + status in the background
+    refreshPoultryOrders(codesForOrder(completeOrder.get({ plain: true })), {
+      orderId: completeOrder.orderId,
+    });
 
     // Calculate and update amount
     // Reload to check for delivery existence if created
@@ -202,6 +236,7 @@ const getAllOrders = catchAsync(async (req, res) => {
       { model: Delivery, as: 'delivery' },
       { model: Vehicle, as: 'vehicle' },
       { model: HenType, as: 'henType' },
+      poultryLinksInclude,
       rateInclude,
     ],
     order: [['orderDate', 'DESC']],
@@ -248,6 +283,7 @@ const getOrderById = catchAsync(async (req, res) => {
       { model: Vehicle, as: 'vehicle' },
       { model: Delivery, as: 'delivery' },
       { model: HenType, as: 'henType' },
+      poultryLinksInclude,
       rateInclude,
     ],
   });
@@ -270,14 +306,16 @@ const updateOrder = catchAsync(async (req, res) => {
 
   try {
     const order = await ShopOrder.findByPk(req.params.id, {
-      include: [{ model: Delivery, as: 'delivery' }],
+      include: [{ model: Delivery, as: 'delivery' }, poultryLinksInclude],
     });
 
     if (!order) {
       throw new ApiError(404, 'Order not found');
     }
 
-    const oldPoultryOrderCode = order.poultryOrderCode;
+    // Every poultry order this shop order was drawing from before the edit —
+    // all of them need recalculating if the links change.
+    const oldPoultryOrderCodes = codesForOrder(order.get({ plain: true }));
 
     const { deliveryData, ...orderData } = req.body;
 
@@ -286,9 +324,13 @@ const updateOrder = catchAsync(async (req, res) => {
       if (shop) orderData.shopId = shop.id;
     }
 
-    // Handle Poultry Order vehicle/driver assignment on update
-    if ('poultryOrderCode' in orderData) {
-      if (orderData.poultryOrderCode) {
+    // Handle Poultry Order vehicle/driver assignment on update. Accepts a
+    // single poultryOrderCode or a poultryOrderCodes array.
+    const requestedCodes = resolveRequestedCodes(orderData);
+    delete orderData.poultryOrderCodes;
+
+    if (requestedCodes !== null) {
+      if (requestedCodes.length > 0) {
         // Only approved orders (status != 'Approve') can be linked to a Poultry Order
         if (order.status.toLowerCase() === 'approve') {
           throw new ApiError(
@@ -297,19 +339,14 @@ const updateOrder = catchAsync(async (req, res) => {
           );
         }
 
-        // Assigning a poultry order → pull vehicle + driver from it
-        const poultryOrder = await PoultryOrder.findOne({
-          where: { poultryOrderCode: orderData.poultryOrderCode },
-        });
+        const poultryOrders = await loadPoultryOrders(requestedCodes);
+        const [primary] = poultryOrders;
 
-        if (!poultryOrder) {
-          throw new ApiError(400, `Poultry Order with code ${orderData.poultryOrderCode} not found`);
-        }
-
-        if (poultryOrder.vehicleId) orderData.assignedVehicleId = poultryOrder.vehicleId;
-        if (poultryOrder.driverId)  orderData.driverId          = poultryOrder.driverId;
+        if (primary.vehicleId) orderData.assignedVehicleId = primary.vehicleId;
+        if (primary.driverId)  orderData.driverId          = primary.driverId;
+        orderData.poultryOrderCode = primary.poultryOrderCode;
       } else {
-        // Explicitly clearing poultry order → also clear vehicle + driver
+        // Explicitly clearing poultry orders → also clear vehicle + driver
         orderData.poultryOrderCode  = null;
         orderData.assignedVehicleId = null;
         orderData.driverId          = null;
@@ -334,6 +371,11 @@ const updateOrder = catchAsync(async (req, res) => {
 
     await order.update(orderData, { transaction: t });
 
+    // Replace the supplying poultry orders when the request specified them
+    if (requestedCodes !== null) {
+      await syncPoultryOrderLinks(order.orderId, requestedCodes, { transaction: t });
+    }
+
     if (deliveryData) {
       if (order.delivery) {
         await order.delivery.update(deliveryData, { transaction: t });
@@ -355,20 +397,10 @@ const updateOrder = catchAsync(async (req, res) => {
         { model: Delivery, as: 'delivery' },
         { model: Vehicle, as: 'vehicle' },
         { model: HenType, as: 'henType' },
+        poultryLinksInclude,
         rateInclude,
       ],
     });
-
-    // Update PoultryOrder deliveredWeight in background
-    if (updatedOrder.poultryOrderCode) {
-      updatePoultryOrderDeliveredWeight(updatedOrder.poultryOrderCode).catch(err =>
-        logger.error('Failed to update poultry weight:', err)
-      );
-      updatePoultryOrderStatus(updatedOrder.poultryOrderCode).catch(err =>
-        logger.error('Failed to update poultry status:', err)
-      );
-    }
-
 
     // Calculate and update amount
     // Refresh to check associations
@@ -379,15 +411,12 @@ const updateOrder = catchAsync(async (req, res) => {
       await updatedOrder.reload();
     }
 
-    // If the poultry order code changed, we also need to update the old one
-    if (oldPoultryOrderCode && oldPoultryOrderCode !== updatedOrder.poultryOrderCode) {
-      updatePoultryOrderDeliveredWeight(oldPoultryOrderCode).catch(err =>
-        logger.error('Failed to update OLD poultry weight:', err)
-      );
-      updatePoultryOrderStatus(oldPoultryOrderCode).catch(err =>
-        logger.error('Failed to update OLD poultry status:', err)
-      );
-    }
+    // Refresh both the newly linked poultry orders and any the order was
+    // unlinked from, so weights and statuses stay correct on both sides.
+    refreshPoultryOrders(
+      [...codesForOrder(updatedOrder.get({ plain: true })), ...oldPoultryOrderCodes],
+      { orderId: updatedOrder.orderId },
+    );
 
 
     res.status(200).json({
@@ -429,18 +458,20 @@ const deleteOrder = catchAsync(async (req, res) => {
     );
   }
 
-  const poultryOrderCode = order.poultryOrderCode;
+  // Capture every supplying poultry order before the links go away
+  const links = await ShopOrderPoultryOrder.findAll({
+    where: { shopOrderId: order.orderId },
+    attributes: ['poultryOrderCode'],
+  });
+  const affectedCodes = [
+    ...links.map((l) => l.poultryOrderCode),
+    order.poultryOrderCode,
+  ];
 
+  await ShopOrderPoultryOrder.destroy({ where: { shopOrderId: order.orderId } });
   await order.destroy();
 
-  if (poultryOrderCode) {
-    updatePoultryOrderDeliveredWeight(poultryOrderCode).catch(err =>
-      logger.error('Failed to update poultry weight:', err)
-    );
-    updatePoultryOrderStatus(poultryOrderCode).catch(err =>
-      logger.error('Failed to update poultry status:', err)
-    );
-  }
+  refreshPoultryOrders(affectedCodes, { orderId: order.orderId });
 
 
   res.status(200).json({
@@ -503,30 +534,36 @@ const getDeliveryData = catchAsync(async (req, res) => {
  * Body: { orderIds: string[], poultryOrderCode: string | null }
  */
 const bulkAssignPoultryOrder = catchAsync(async (req, res) => {
-  const { orderIds, poultryOrderCode } = req.body;
+  const { orderIds } = req.body;
 
   if (!orderIds || !Array.isArray(orderIds) || orderIds.length === 0) {
     throw new ApiError(400, 'orderIds must be a non-empty array');
   }
 
-  const updateData = { poultryOrderCode: poultryOrderCode || null };
+  // Accepts a single poultryOrderCode or a poultryOrderCodes array — assigning
+  // several lets one shop order draw a different hen type from each truck.
+  const requestedCodes = resolveRequestedCodes(req.body) || [];
+
+  // Poultry orders these shop orders were drawing from before the change
+  const previousLinks = await ShopOrderPoultryOrder.findAll({
+    where: { shopOrderId: orderIds },
+    attributes: ['poultryOrderCode'],
+  });
+  const previousCodes = previousLinks.map((l) => l.poultryOrderCode);
+
+  const updateData = {};
 
   // Eligible order IDs — when assigning, skip orders still in 'Approve' status
   let eligibleOrderIds = orderIds;
   let skippedCount = 0;
 
-  if (poultryOrderCode) {
-    // Assigning a poultry order → pull vehicle + driver from it
-    const poultryOrder = await PoultryOrder.findOne({
-      where: { poultryOrderCode },
-    });
+  if (requestedCodes.length > 0) {
+    const poultryOrders = await loadPoultryOrders(requestedCodes);
+    const [primary] = poultryOrders;
 
-    if (!poultryOrder) {
-      throw new ApiError(400, `Poultry Order with code ${poultryOrderCode} not found`);
-    }
-
-    if (poultryOrder.vehicleId) updateData.assignedVehicleId = poultryOrder.vehicleId;
-    if (poultryOrder.driverId)  updateData.driverId          = poultryOrder.driverId;
+    updateData.poultryOrderCode = primary.poultryOrderCode;
+    if (primary.vehicleId) updateData.assignedVehicleId = primary.vehicleId;
+    if (primary.driverId)  updateData.driverId          = primary.driverId;
 
     // Filter out 'Approve' status orders — they must be approved before linking a Poultry Order
     const approveOrders = await ShopOrder.findAll({
@@ -537,26 +574,35 @@ const bulkAssignPoultryOrder = catchAsync(async (req, res) => {
     eligibleOrderIds = orderIds.filter(id => !approveIds.has(id));
     skippedCount = approveIds.size;
   } else {
-    // Clearing poultry order → also clear vehicle + driver on all selected orders
+    // Clearing poultry orders → also clear vehicle + driver on all selected orders
+    updateData.poultryOrderCode  = null;
     updateData.assignedVehicleId = null;
     updateData.driverId          = null;
   }
 
   let updatedCount = 0;
   if (eligibleOrderIds.length > 0) {
-    [updatedCount] = await ShopOrder.update(updateData, {
-      where: { orderId: eligibleOrderIds },
-    });
+    const t = await sequelize.transaction();
+    try {
+      [updatedCount] = await ShopOrder.update(updateData, {
+        where: { orderId: eligibleOrderIds },
+        transaction: t,
+      });
+
+      for (const orderId of eligibleOrderIds) {
+        await syncPoultryOrderLinks(orderId, requestedCodes, { transaction: t });
+      }
+
+      await t.commit();
+    } catch (error) {
+      await t.rollback();
+      throw error;
+    }
   }
 
-  // Background: refresh the poultry order's delivered weight + status
-  if (poultryOrderCode && updatedCount > 0) {
-    updatePoultryOrderDeliveredWeight(poultryOrderCode).catch(err =>
-      logger.error('Failed to update poultry weight (bulk):', err)
-    );
-    updatePoultryOrderStatus(poultryOrderCode).catch(err =>
-      logger.error('Failed to update poultry status (bulk):', err)
-    );
+  // Background: refresh weight + status on every poultry order on both sides
+  if (updatedCount > 0) {
+    refreshPoultryOrders([...requestedCodes, ...previousCodes]);
   }
 
   res.status(200).json({

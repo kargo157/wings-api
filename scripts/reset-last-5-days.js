@@ -32,6 +32,7 @@ async function resetLast5Days() {
         // Delete in reverse dependency order (all records — seeders will recreate)
         // This avoids foreign key constraint issues
         const tables = [
+            'shop_order_poultry_orders',
             'driver_settlements',
             'delivery_expenses',
             'collections',
@@ -63,6 +64,7 @@ async function resetLast5Days() {
         execSync('npx sequelize-cli db:seed --seed 011-seed-rates', { stdio: 'inherit' });
         execSync('npx sequelize-cli db:seed --seed 012-seed-rate-details', { stdio: 'inherit' });
         execSync('npx sequelize-cli db:seed --seed 013-seed-driver-settlements', { stdio: 'inherit' });
+        execSync('npx sequelize-cli db:seed --seed 015-seed-shop-order-poultry-links', { stdio: 'inherit' });
 
         console.log('\n✓ Seeders complete.\n');
         console.log('=== Last 5 days reset finished successfully ===');

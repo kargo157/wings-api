@@ -1,66 +1,75 @@
-const { ShopOrder, Delivery, PoultryOrder } = require('../models');
+const { ShopOrder, Delivery, PoultryOrder, HenType, ShopOrderPoultryOrder } = require('../models');
 const { Op } = require('sequelize');
+const { deliveredKgForHenType, totalDeliveredKg } = require('./henDeliveryWeights');
 
 /**
- * Helper to update PoultryOrder deliveredWeight
- * Recalculates the sum of delivered weights from all non-cancelled ShopOrders
- * linked to the given poultryOrderCode.
- * 
- * @param {string} poultryOrderCode 
+ * Loads every non-cancelled ShopOrder supplied by a poultry order code.
+ *
+ * Resolution goes through the shop_order_poultry_orders link table, which is
+ * the authoritative record now that a shop order can draw from several poultry
+ * orders. Orders written before that table existed still carry the legacy
+ * scalar `shop_orders.poultryOrderCode`, so both are matched.
+ *
+ * @param {string} poultryOrderCode
+ * @returns {Promise<ShopOrder[]>}
+ */
+const findLinkedShopOrders = async (poultryOrderCode) => {
+    const links = await ShopOrderPoultryOrder.findAll({
+        where: { poultryOrderCode },
+        attributes: ['shopOrderId'],
+    });
+    const linkedIds = links.map((l) => l.shopOrderId);
+
+    const match = linkedIds.length > 0
+        ? { [Op.or]: [{ orderId: { [Op.in]: linkedIds } }, { poultryOrderCode }] }
+        : { poultryOrderCode };
+
+    return ShopOrder.findAll({
+        where: {
+            ...match,
+            status: { [Op.ne]: 'Cancelled' },
+        },
+        include: [{ model: Delivery, as: 'delivery', required: false }],
+    });
+};
+
+/**
+ * Recalculates a PoultryOrder's deliveredWeight from the shop orders it supplied.
+ *
+ * A poultry order carries exactly one hen type, so it may only claim the weight
+ * of *that* hen type. A shop order holding Broiler and Country birds contributes
+ * its Broiler kg to the Broiler purchase and its Country kg to the Country one —
+ * summing the whole delivery into either would overstate both.
+ *
+ * When the poultry order has no hen type recorded, the total is used, which is
+ * the original behaviour.
+ *
+ * @param {string} poultryOrderCode
  */
 const updatePoultryOrderDeliveredWeight = async (poultryOrderCode) => {
     if (!poultryOrderCode) return;
 
     try {
-        const shopOrders = await ShopOrder.findAll({
-            where: {
-                poultryOrderCode,
-                status: { [Op.ne]: 'Cancelled' }
-            },
-            include: [{
-                model: Delivery,
-                as: 'delivery',
-                required: true
-            }]
+        const poultryOrder = await PoultryOrder.findOne({
+            where: { poultryOrderCode },
+            include: [{ model: HenType, as: 'henType', required: false }],
         });
+        if (!poultryOrder) return;
 
-        let totalWeight = 0;
+        const shopOrders = await findLinkedShopOrders(poultryOrderCode);
+        const henType = poultryOrder.henType;
 
+        let weight = 0;
         for (const order of shopOrders) {
-            if (order.delivery && order.delivery.henDeliveries) {
-                let deliveries = order.delivery.henDeliveries;
-
-                if (typeof deliveries === 'string') {
-                    try {
-                        deliveries = JSON.parse(deliveries);
-                    } catch (e) {
-                        deliveries = [];
-                    }
-                }
-
-                if (Array.isArray(deliveries)) {
-                    deliveries.forEach(d => {
-                        // Handle potential different field names for weight
-                        const weight = parseFloat(d.totalWeightKg || d.weight || d.weightKg || 0);
-                        if (!isNaN(weight)) {
-                            totalWeight += weight;
-                        }
-                    });
-                } else if (typeof deliveries === 'object' && deliveries !== null) {
-                    // Handle case where deliveries might be a single object or wrapped
-                    // Only if structure is like { totalWeightKg: 100 } (single object)
-                    const weight = parseFloat(deliveries.totalWeightKg || deliveries.weight || deliveries.weightKg || 0);
-                    if (!isNaN(weight) && weight > 0) {
-                        totalWeight += weight;
-                    }
-                }
-            }
+            if (!order.delivery) continue;
+            weight += henType
+                ? deliveredKgForHenType(order.delivery, henType)
+                : totalDeliveredKg(order.delivery);
         }
 
-
         await PoultryOrder.update(
-            { deliveredWeight: totalWeight },
-            { where: { poultryOrderCode } }
+            { deliveredWeight: weight },
+            { where: { poultryOrderCode } },
         );
     } catch (error) {
         console.error('Error updating poultry delivered weight:', error);
@@ -68,39 +77,47 @@ const updatePoultryOrderDeliveredWeight = async (poultryOrderCode) => {
 };
 
 /**
- * Helper to update PoultryOrder status based on ShopOrders progress
+ * Recalculates a PoultryOrder's status from how many of its shop orders have
+ * been delivered.
+ *
+ *   none delivered → Loaded, some → In Transit, all → Completed
+ *
+ * @param {string} poultryOrderCode
  */
 const updatePoultryOrderStatus = async (poultryOrderCode) => {
     if (!poultryOrderCode) return;
 
     try {
-        const orders = await ShopOrder.findAll({
-            where: { poultryOrderCode }
+        const links = await ShopOrderPoultryOrder.findAll({
+            where: { poultryOrderCode },
+            attributes: ['shopOrderId'],
         });
+        const linkedIds = links.map((l) => l.shopOrderId);
 
+        const match = linkedIds.length > 0
+            ? { [Op.or]: [{ orderId: { [Op.in]: linkedIds } }, { poultryOrderCode }] }
+            : { poultryOrderCode };
+
+        const orders = await ShopOrder.findAll({ where: match });
         if (orders.length === 0) return;
 
-        const deliveredCount = orders.filter(o => o.status === 'Delivered').length;
-        const totalCount = orders.length;
+        const deliveredCount = orders.filter((o) => o.status === 'Delivered').length;
 
         let status = 'In Transit';
-        if (deliveredCount === totalCount) {
+        if (deliveredCount === orders.length) {
             status = 'Completed';
         } else if (deliveredCount === 0) {
             status = 'Loaded';
         }
 
-        await PoultryOrder.update(
-            { status },
-            { where: { poultryOrderCode } }
-        );
+        await PoultryOrder.update({ status }, { where: { poultryOrderCode } });
     } catch (error) {
         console.error('Error updating poultry order status:', error);
     }
 };
 
 module.exports = {
+    findLinkedShopOrders,
     updatePoultryOrderDeliveredWeight,
-    updatePoultryOrderStatus
+    updatePoultryOrderStatus,
 };
-
