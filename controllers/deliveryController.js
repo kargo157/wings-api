@@ -408,6 +408,12 @@ const getDeliverySummary = catchAsync(async (req, res) => {
             model: User,
             as: 'driver',
             attributes: ['id', 'firstName', 'lastName']
+        }, {
+            // Every purchase supplying the order, so a trip's sinkage covers all
+            // the hen types it carried rather than only the primary link
+            model: ShopOrderPoultryOrder,
+            as: 'poultryOrderLinks',
+            attributes: ['poultryOrderCode', 'isPrimary'],
         }],
         order: [['orderDate', 'ASC']]
     });
@@ -446,7 +452,8 @@ const getDeliverySummary = catchAsync(async (req, res) => {
                 plannedBirds: 0,
                 plannedWeight: 0,
                 orders: [],
-                _processedOrderIds: new Set() // Internal use only to prevent duplication
+                _processedOrderIds: new Set(), // Internal use only to prevent duplication
+                _poultryOrderCodes: new Set()  // Every purchase this trip drew from
             };
         }
 
@@ -455,6 +462,8 @@ const getDeliverySummary = catchAsync(async (req, res) => {
         // NEW: Skip if we already processed this order in this specific trip group
         if (vGroup._processedOrderIds.has(order.orderId)) return;
         vGroup._processedOrderIds.add(order.orderId);
+
+        codesForOrder(order.get({ plain: true })).forEach((c) => vGroup._poultryOrderCodes.add(c));
 
         vGroup.totalAssigned += 1;
 
@@ -506,20 +515,33 @@ const getDeliverySummary = catchAsync(async (req, res) => {
     const expenseMap = {};
     expenses.forEach(e => { expenseMap[e.poultryOrderCode] = e.toJSON(); });
 
-    // Also fetch poultryOrderId for each code
+    // Every purchase referenced by any trip, including secondary links — these
+    // carry the loaded vs delivered weights that sinkage is measured from
+    const linkedPoultryCodes = new Set(allPoultryOrderCodes);
+    Object.values(groupedByDate).forEach(dg => {
+        Object.values(dg.vehicles).forEach(v => {
+            v._poultryOrderCodes.forEach(c => linkedPoultryCodes.add(c));
+        });
+    });
+
     const poultryOrders = await PoultryOrder.findAll({
-        where: allPoultryOrderCodes.size > 0
-            ? { poultryOrderCode: [...allPoultryOrderCodes] }
+        where: linkedPoultryCodes.size > 0
+            ? { poultryOrderCode: [...linkedPoultryCodes] }
             : { id: null },
-        attributes: ['id', 'poultryOrderCode', 'driverId', 'driverName'],
+        attributes: ['id', 'poultryOrderCode', 'driverId', 'driverName', 'totalWeight', 'deliveredWeight'],
     });
     const poultryOrderIdMap = {};
     const poultryOrderDriverMap = {};
+    const poultryWeightMap = {};
     poultryOrders.forEach(po => {
         poultryOrderIdMap[po.poultryOrderCode] = po.id;
         poultryOrderDriverMap[po.poultryOrderCode] = {
             id: po.driverId,
             name: po.driverName
+        };
+        poultryWeightMap[po.poultryOrderCode] = {
+            loaded: parseFloat(po.totalWeight) || 0,
+            delivered: parseFloat(po.deliveredWeight) || 0,
         };
     });
 
@@ -592,18 +614,35 @@ const getDeliverySummary = catchAsync(async (req, res) => {
             const finalDriverName = v.driverName || tripDriver?.name || null;
             const finalDriverId = v.driverId || tripDriver?.id || null;
 
-            // Cleanup internal tracker
+            // Sinkage is weight lost in transit, measured against the purchases
+            // this trip carried: what was loaded at the farm minus what the shops
+            // actually received. Summed across every linked purchase so a trip
+            // carrying several hen types reports one honest figure.
+            const tripCodes = [...v._poultryOrderCodes];
+            const loadedWeightKg = tripCodes.reduce((sum, c) => sum + (poultryWeightMap[c]?.loaded || 0), 0);
+            const deliveredWeightKg = tripCodes.reduce((sum, c) => sum + (poultryWeightMap[c]?.delivered || 0), 0);
+            const sinkageWeightKg = Math.max(0, loadedWeightKg - deliveredWeightKg);
+
+            // Cleanup internal trackers
             delete v._processedOrderIds;
+            delete v._poultryOrderCodes;
 
             return {
                 ...v,
                 driverName: finalDriverName,
                 driverId: finalDriverId,
                 poultryOrderId: v.poultryOrderCode ? (poultryOrderIdMap[v.poultryOrderCode] || null) : null,
+                poultryOrderCodes: tripCodes,
                 expense,
                 totalCollectedFromShops: totalCollected,
                 totalExpenses,
                 netHandover: Math.max(0, totalCollected - totalExpenses),
+                loadedWeightKg: Number(loadedWeightKg.toFixed(2)),
+                deliveredWeightKg: Number(deliveredWeightKg.toFixed(2)),
+                sinkageWeightKg: Number(sinkageWeightKg.toFixed(2)),
+                sinkagePercent: loadedWeightKg > 0
+                    ? Number(((sinkageWeightKg / loadedWeightKg) * 100).toFixed(2))
+                    : 0,
                 progress: v.totalAssigned > 0 ? Math.round((v.totalDelivered / v.totalAssigned) * 100) : 0
             };
         })
