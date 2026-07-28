@@ -316,8 +316,25 @@ const updateCollection = catchAsync(async (req, res) => {
     const collection = await Collection.findByPk(id);
     if (!collection) throw new ApiError(404, 'Collection record not found');
 
-    if (collection.status === 'Verified' && status !== 'Cancelled') {
-        throw new ApiError(400, 'A verified collection can only be cancelled, not edited');
+    // A verified record is a reconciled financial fact — its amount, mode,
+    // collector etc. cannot change while verified. The one other escape hatch
+    // besides cancelling is unverifying: a pure status-only revert to
+    // 'Collected', with nothing else in the payload, reopens it for editing
+    // through a normal follow-up request rather than smuggling an edit through
+    // this one.
+    const isPureUnverify = status === 'Collected'
+        && amountCollected === undefined
+        && paymentMode === undefined
+        && source === undefined
+        && collectedById === undefined
+        && vehicleId === undefined
+        && driverId === undefined
+        && notes === undefined
+        && billNumber === undefined
+        && collectedAt === undefined;
+
+    if (collection.status === 'Verified' && status !== 'Cancelled' && !isPureUnverify) {
+        throw new ApiError(400, 'A verified collection can only be cancelled or unverified, not edited');
     }
 
     // Changing the amount must respect what is still owed on the order,
