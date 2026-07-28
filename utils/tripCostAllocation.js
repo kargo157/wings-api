@@ -176,13 +176,25 @@ const buildTripCostContext = async (codes = []) => {
 
         // Allocate so the parts sum to the pot exactly: the last member absorbs
         // the rounding remainder. A split that doesn't reconcile is not a split.
-        let running = 0;
+        // Distance is allocated on the same basis as expense — every purchase
+        // rode the same truck for the same journey, so the km driven "for" a
+        // purchase is its proportional share of the whole trip, exactly like
+        // the diesel burned getting it there. Works identically whether the
+        // cohort has 2 members or 5, and however many shop orders drew from them.
+        let runningExpense = 0;
+        let runningDistance = 0;
         cohort.forEach((c, i) => {
             const isLast = i === cohort.length - 1;
+
             const allocatedExpense = isLast
-                ? round2(tripExpenseTotal - running)
+                ? round2(tripExpenseTotal - runningExpense)
                 : round2(tripExpenseTotal * shares[i]);
-            if (!isLast) running = round2(running + allocatedExpense);
+            if (!isLast) runningExpense = round2(runningExpense + allocatedExpense);
+
+            const allocatedDistanceKm = isLast
+                ? round2(tripDistanceKm - runningDistance)
+                : round2(tripDistanceKm * shares[i]);
+            if (!isLast) runningDistance = round2(runningDistance + allocatedDistanceKm);
 
             allocation.set(c, {
                 tripPoultryOrderCodes: cohort,
@@ -192,6 +204,7 @@ const buildTripCostContext = async (codes = []) => {
                 expenseShareRatio: Number(shares[i].toFixed(4)),
                 expenseShareBasis: totalWeight > 0 ? 'loadedWeight' : 'equalSplit',
                 tripDistanceKm: round2(tripDistanceKm),
+                allocatedDistanceKm,
                 tripLoadedWeightKg: round2(totalWeight),
             });
         });

@@ -41,14 +41,15 @@ const transformPoultryOrderResponse = (order, actualSales = 0, fuelCtx = EMPTY_F
     const difference = totalRevenue > 0 ? Number((totalRevenue - costBasis).toFixed(2)) : null;
 
     // Advisory fuel estimate — distance × vehicle ₹/km. Not in netMargin.
-    // Distance is a shared trip attribute: both purchases rode the whole
-    // journey, so each shows the full distance. The fuel *cost* is a cost, so it
-    // is divided on the same basis as the expense.
-    const distanceKm = tripCost ? tripCost.tripDistanceKm : deliveryDistanceKm(plainOrder.expense);
-    const fuel = orderFuelFields(distanceKm, plainOrder.vehicleId, fuelCtx);
-    const allocatedFuelCost = fuel.estimatedFuelCost !== null && tripCost
-        ? Number((fuel.estimatedFuelCost * tripCost.expenseShareRatio).toFixed(2))
-        : fuel.estimatedFuelCost;
+    // Distance is allocated the same way expense is: every purchase rode the
+    // same truck on the same journey, so its km driven is its proportional
+    // share of the trip, same basis as the diesel burned getting it there.
+    // Fuel cost then falls out of the already-allocated distance, with no
+    // separate multiply needed.
+    const rawDeliveryDistanceKm = deliveryDistanceKm(plainOrder.expense);
+    const tripDistanceKmFull = tripCost ? tripCost.tripDistanceKm : rawDeliveryDistanceKm;
+    const allocatedDistanceKm = tripCost ? tripCost.allocatedDistanceKm : rawDeliveryDistanceKm;
+    const fuel = orderFuelFields(allocatedDistanceKm, plainOrder.vehicleId, fuelCtx);
 
     return {
         id: plainOrder.id,
@@ -79,13 +80,14 @@ const transformPoultryOrderResponse = (order, actualSales = 0, fuelCtx = EMPTY_F
         netMargin: Number(((difference || 0) - totalExpense).toFixed(2)),
         distanceKm: fuel.distanceKm,
         fuelCostPerKm: fuel.fuelCostPerKm,
-        estimatedFuelCost: allocatedFuelCost,
+        estimatedFuelCost: fuel.estimatedFuelCost,
         fuelRateSource: fuel.fuelRateSource,
         // How the trip's cost was shared — surfaced so a changed figure can be
         // traced back to the journey and the purchases that shared it.
         isSharedTrip: tripCost ? tripCost.isSharedTrip : false,
         tripPoultryOrderCodes: tripCost ? tripCost.tripPoultryOrderCodes : [plainOrder.poultryOrderCode],
         tripExpenseTotal: tripCost ? tripCost.tripExpenseTotal : totalExpense,
+        tripDistanceKm: Number((tripDistanceKmFull || 0).toFixed(2)),
         expenseShareRatio: tripCost ? tripCost.expenseShareRatio : 1,
         expenseShareBasis: tripCost ? tripCost.expenseShareBasis : 'loadedWeight',
         expense: plainOrder.expense,
