@@ -38,6 +38,13 @@ const ShopOrderPoultryOrder = sequelize.define('ShopOrderPoultryOrder', {
         type: DataTypes.DECIMAL(10, 2),
         allowNull: true,
     },
+    // What this poultry order contributed to the shop order's bill. The shop
+    // order's own `amount` is the sum of these across its links, so revenue can
+    // be aggregated per poultry order without double counting.
+    amount: {
+        type: DataTypes.DECIMAL(10, 2),
+        allowNull: true,
+    },
     isPrimary: {
         type: DataTypes.BOOLEAN,
         allowNull: false,

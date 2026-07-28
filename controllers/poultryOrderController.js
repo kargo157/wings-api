@@ -1,5 +1,6 @@
 const { Op } = require('sequelize');
-const { PoultryOrder, PoultryFarm, Vehicle, HenType, DeliveryExpense, ShopOrder, sequelize } = require('../models');
+const { PoultryOrder, PoultryFarm, Vehicle, HenType, DeliveryExpense, ShopOrder, ShopOrderPoultryOrder, sequelize } = require('../models');
+const { revenueByPoultryOrderCode } = require('../utils/priceCalculations');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
 const { buildDateRange, buildPagination, sumOrderDetailsBirds } = require('../utils/queryHelpers');
@@ -216,18 +217,10 @@ const getAllPoultryOrders = catchAsync(async (req, res) => {
         ...(pagination ? { limit: pagination.limit, offset: pagination.offset } : {}),
     });
 
-    const { ShopOrder } = require('../models');
-
-    const shopOrders = await ShopOrder.findAll({
-        attributes: ['poultryOrderCode', [sequelize.fn('SUM', sequelize.col('amount')), 'totalSales']],
-        group: ['poultryOrderCode'],
-        raw: true
-    });
-
-    const salesMap = {};
-    shopOrders.forEach(so => {
-        salesMap[so.poultryOrderCode] = parseFloat(so.totalSales) || 0;
-    });
+    // Revenue comes from the per-link attribution: a shop order drawing from
+    // several purchases splits its bill across them, so no purchase may claim
+    // the whole amount.
+    const salesMap = await revenueByPoultryOrderCode(orders.map((o) => o.poultryOrderCode));
 
     const fuelCtx = await loadFuelContext();
     const transformedOrders = orders.map((order) =>
@@ -345,14 +338,8 @@ const getPoultryOrderById = catchAsync(async (req, res) => {
         throw new ApiError(404, 'Poultry order not found');
     }
 
-    const { ShopOrder } = require('../models');
-    const shopSales = await ShopOrder.findAll({
-        where: { poultryOrderCode: order.poultryOrderCode },
-        attributes: [[sequelize.fn('SUM', sequelize.col('amount')), 'totalSales']],
-        raw: true
-    });
-
-    const actualSales = parseFloat(shopSales[0]?.totalSales) || 0;
+    const revenue = await revenueByPoultryOrderCode([order.poultryOrderCode]);
+    const actualSales = revenue[order.poultryOrderCode] || 0;
     const fuelCtx = await loadFuelContext();
     const transformed = transformPoultryOrderResponse(order, actualSales, fuelCtx);
 
@@ -456,10 +443,22 @@ const deletePoultryOrder = catchAsync(async (req, res) => {
         throw new ApiError(404, 'Poultry order not found');
     }
 
-    // Deleting a purchase that shop orders were loaded from would orphan them
-    const linkedOrders = await ShopOrder.count({
+    // Deleting a purchase that shop orders were loaded from would orphan them.
+    // Counts links as well as the legacy scalar column, so a purchase that only
+    // ever appears as a secondary link is still protected.
+    const links = await ShopOrderPoultryOrder.findAll({
         where: { poultryOrderCode: order.poultryOrderCode },
+        attributes: ['shopOrderId'],
     });
+    const linkedIds = new Set(links.map((l) => l.shopOrderId));
+
+    const scalarOrders = await ShopOrder.findAll({
+        where: { poultryOrderCode: order.poultryOrderCode },
+        attributes: ['orderId'],
+    });
+    scalarOrders.forEach((o) => linkedIds.add(o.orderId));
+
+    const linkedOrders = linkedIds.size;
     if (linkedOrders > 0) {
         throw new ApiError(
             400,

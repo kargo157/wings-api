@@ -138,6 +138,58 @@ const effectivePrice = (price, additionalPrice, discountPrice) => (additionalPri
     : price - discountPrice);
 
 /**
+ * Zeroes the attribution on a shop order's poultry order links.
+ *
+ * Used when an order becomes unbillable, so a stale share from a previous
+ * calculation is not left behind for revenue reporting to pick up.
+ */
+const clearLinkAttribution = async (shopOrderId) => {
+    await ShopOrderPoultryOrder.update(
+        { amount: null, weightKg: null, birdCount: null },
+        { where: { shopOrderId } },
+    );
+};
+
+/**
+ * Splits a shop order's billed lines across the poultry orders that supplied it.
+ *
+ * Each link carries one hen type, so it earns the lines of that hen type and
+ * nothing else. Where several links share a hen type — the same type drawn from
+ * two trucks — the shared lines are divided evenly between them, which keeps the
+ * links summing to exactly the shop order's amount either way.
+ *
+ * @param {string} shopOrderId
+ * @param {{henTypeName: string, weightKg: number, quantity: number, amount: number}[]} lines
+ */
+const attributeLinesToPoultryOrders = async (shopOrderId, lines) => {
+    const links = await ShopOrderPoultryOrder.findAll({
+        where: { shopOrderId },
+        include: [{ model: HenType, as: 'henType', required: false }],
+    });
+    if (links.length === 0) return;
+
+    for (const link of links) {
+        // A link with no hen type recorded cannot claim a specific line
+        const matching = link.henType
+            ? lines.filter((l) => entryMatchesHenType(l, link.henType))
+            : [];
+
+        // Same hen type on more than one link → share it evenly
+        const claimants = link.henType
+            ? links.filter((other) => other.henTypeId === link.henTypeId).length
+            : 1;
+
+        const share = (value) => (claimants > 1 ? value / claimants : value);
+
+        await link.update({
+            amount: matching.reduce((sum, l) => sum + share(l.amount), 0).toFixed(2),
+            weightKg: matching.reduce((sum, l) => sum + share(l.weightKg), 0).toFixed(2),
+            birdCount: Math.round(matching.reduce((sum, l) => sum + share(l.quantity), 0)),
+        });
+    }
+};
+
+/**
  * Calculates and updates the amount for a given ShopOrder.
  *
  * The bill is ALWAYS priced from the daily Rates sheet — never from the
@@ -219,6 +271,7 @@ const updateOrderAmount = async (orderId) => {
         if (henLines.length > 0) {
             let total = 0;
             let priced = false;
+            const pricedLines = [];
 
             for (const line of henLines) {
                 const lineDetail = findDetailForHenLine(rate, line, detail);
@@ -226,17 +279,24 @@ const updateOrderAmount = async (orderId) => {
                 if (price <= 0) continue;
 
                 priced = true;
-                total += Math.max(0, effectivePrice(price, additionalPrice, discountPrice) * line.weightKg);
+                const lineAmount = Math.max(0, effectivePrice(price, additionalPrice, discountPrice) * line.weightKg);
+                total += lineAmount;
+                pricedLines.push({ ...line, amount: lineAmount });
             }
 
             // No hen type on the order had a usable price → nothing billable
             if (!priced) {
                 await order.update({ amount: null });
+                await clearLinkAttribution(order.orderId);
                 return null;
             }
 
             const amount = total.toFixed(2);
             await order.update({ amount });
+
+            // Record which poultry order earned which part of the bill, so no
+            // purchase claims another hen type's revenue
+            await attributeLinesToPoultryOrders(order.orderId, pricedLines);
             return amount;
         }
 
@@ -326,4 +386,59 @@ const recalcOrderAmountsForDate = async (date) => {
     }
 };
 
-module.exports = { updateOrderAmount, recalcOrderAmountsForDate };
+/**
+ * Realized shop-order revenue for each poultry order code.
+ *
+ * A shop order drawing from several poultry orders splits its bill across them,
+ * so revenue comes from the per-link attribution rather than the order's total —
+ * otherwise every purchase on a mixed order would claim the whole amount.
+ *
+ * Shop orders predating the link table (scalar `poultryOrderCode`, no link rows)
+ * are added separately, and the NOT EXISTS guard keeps an order from being
+ * counted through both paths.
+ *
+ * @param {string[]} codes - poultry order codes to report on
+ * @returns {Promise<Object<string, number>>} code → revenue
+ */
+const revenueByPoultryOrderCode = async (codes) => {
+    const revenue = {};
+    if (!codes || codes.length === 0) return revenue;
+
+    const unique = [...new Set(codes.filter(Boolean))];
+    if (unique.length === 0) return revenue;
+
+    const [linked] = await sequelize.query(
+        `SELECT "poultryOrderCode" AS code, COALESCE(SUM("amount"), 0) AS total
+         FROM shop_order_poultry_orders
+         WHERE "poultryOrderCode" IN (:codes)
+         GROUP BY "poultryOrderCode"`,
+        { replacements: { codes: unique } },
+    );
+
+    const [legacy] = await sequelize.query(
+        `SELECT so."poultryOrderCode" AS code, COALESCE(SUM(so."amount"), 0) AS total
+         FROM shop_orders so
+         WHERE so."poultryOrderCode" IN (:codes)
+           AND so."deletedAt" IS NULL
+           AND NOT EXISTS (
+               SELECT 1 FROM shop_order_poultry_orders l
+               WHERE l."shopOrderId" = so."orderId"
+           )
+         GROUP BY so."poultryOrderCode"`,
+        { replacements: { codes: unique } },
+    );
+
+    unique.forEach((code) => { revenue[code] = 0; });
+    [...linked, ...legacy].forEach((row) => {
+        revenue[row.code] = (revenue[row.code] || 0) + (parseFloat(row.total) || 0);
+    });
+
+    return revenue;
+};
+
+module.exports = {
+    updateOrderAmount,
+    recalcOrderAmountsForDate,
+    revenueByPoultryOrderCode,
+    attributeLinesToPoultryOrders,
+};
