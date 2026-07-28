@@ -43,15 +43,9 @@ graphify-out/
 # Claude Code personal settings (machine-specific)
 .claude/settings.local.json
 
-# Claude Code skills (keep .claude/skills symlinks, ignore untracked marketplace cache)
-.agents/skills/
-!.agents/skills/database-migration/
-!.agents/skills/joi/
-!.agents/skills/nodejs-backend-patterns/
-!.agents/skills/sequelize/
-
-# Only track specific Claude Code skills symlinks (backend Express/Node focused)
-.claude/skills/
+# Claude Code skills - now stored directly in .claude/skills (no .agents symlinks)
+.agents/
+.claude/skills/ is tracked via individual skill whitelisting below
 !.claude/skills/database-migration
 !.claude/skills/git-branch
 !.claude/skills/git-commit-push
