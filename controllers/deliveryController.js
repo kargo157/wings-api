@@ -571,11 +571,17 @@ const getDeliverySummary = catchAsync(async (req, res) => {
         });
     }
 
-    // Fetch actual collection records to allow editing from the UI
+    // Fetch actual collection records to allow editing from the UI. Scoped to
+    // source: 'Vehicle' — the Delivery page's payment dialog always represents
+    // the driver's own handover (it hardcodes "Via Driver" + the order's driver
+    // regardless of which record loads), so pairing it with a Shop-direct
+    // collection here would show one driver's name next to another person's
+    // amount. Office's own Shop-direct collections are edited from the
+    // Collections page instead, which lists every record for the order.
     const collectionRecordsMap = {};
     if (allOrderIds.size > 0) {
         const collections = await Collection.findAll({
-            where: { orderId: [...allOrderIds], status: { [Op.ne]: 'Cancelled' } },
+            where: { orderId: [...allOrderIds], status: { [Op.ne]: 'Cancelled' }, source: 'Vehicle' },
             include: collectionIncludes,
             order: [['collectedAt', 'DESC']],
         });
