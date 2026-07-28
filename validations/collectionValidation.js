@@ -23,6 +23,12 @@ const updateCollection = {
   }),
   body: Joi.object()
     .keys({
+      // A payment stays attached to the shop and order it was recorded against —
+      // updateCollection never reassigns them. The edit form round-trips the
+      // record it loaded, so accept both and drop them rather than rejecting an
+      // otherwise valid edit.
+      shopId: Joi.any().strip(),
+      orderId: Joi.any().strip(),
       amountCollected: Joi.number().min(0),
       paymentMode: Joi.string().valid('Cash', 'UPI', 'Bank Transfer', 'Cheque', 'NEFT', 'RTGS', 'Other'),
       source: Joi.string().valid('Shop', 'Vehicle'),

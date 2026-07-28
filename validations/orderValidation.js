@@ -2,7 +2,11 @@ const Joi = require('joi');
 
 const createOrder = {
   body: Joi.object().keys({
+    // A shop order may draw from several poultry orders — one per hen type,
+    // since a purchase carries a single type. The scalar form is still
+    // accepted and is treated as the primary link.
     poultryOrderCode: Joi.string().allow('', null),
+    poultryOrderCodes: Joi.array().items(Joi.string()).allow(null),
     shopCode: Joi.string().required(),
     shopName: Joi.string().required(),
     shopId: Joi.number().integer().allow(null),
@@ -32,7 +36,11 @@ const updateOrder = {
   }),
   body: Joi.object()
     .keys({
-      poultryOrderCode: Joi.string().allow('', null),
+      // A shop order may draw from several poultry orders — one per hen type,
+    // since a purchase carries a single type. The scalar form is still
+    // accepted and is treated as the primary link.
+    poultryOrderCode: Joi.string().allow('', null),
+    poultryOrderCodes: Joi.array().items(Joi.string()).allow(null),
       shopCode: Joi.string(),
       shopName: Joi.string(),
       shopId: Joi.number().integer().allow(null),

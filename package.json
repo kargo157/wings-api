@@ -24,6 +24,7 @@
     "migration:create": "sequelize-cli migration:generate --name",
     "seed:create": "sequelize-cli seed:generate --name",
     "db:force-reset": "node scripts/force-db-reset.js",
+    "db:reset-last-5-days": "node scripts/reset-last-5-days.js",
     "rds:download-cert": "node scripts/downloadRdsCertificate.js",
     "rds:test": "node -e \"require('./config/database')\"",
     "rds:verify": "node scripts/verifyRdsConnection.js",

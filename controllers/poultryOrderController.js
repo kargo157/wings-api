@@ -1,9 +1,11 @@
 const { Op } = require('sequelize');
-const { PoultryOrder, PoultryFarm, Vehicle, HenType, DeliveryExpense, ShopOrder, sequelize } = require('../models');
+const { PoultryOrder, PoultryFarm, Vehicle, HenType, DeliveryExpense, ShopOrder, ShopOrderPoultryOrder, sequelize } = require('../models');
+const { revenueByPoultryOrderCode } = require('../utils/priceCalculations');
 const catchAsync = require('../utils/catchAsync');
 const ApiError = require('../utils/ApiError');
 const { buildDateRange, buildPagination, sumOrderDetailsBirds } = require('../utils/queryHelpers');
 const { buildFuelContext, deliveryDistanceKm, orderFuelFields, EMPTY_FUEL_CONTEXT } = require('../utils/fuelEstimate');
+const { buildTripCostContext } = require('../utils/tripCostAllocation');
 
 /** Load all vehicles' diesel history and precompute per-vehicle + fleet ₹/km rates. */
 const loadFuelContext = async () => {
@@ -20,10 +22,16 @@ const loadFuelContext = async () => {
  * totalRevenue − billingAmount; while the billing rate isn't available
  * yet, the tentative amount stands in as the cost basis.
  */
-const transformPoultryOrderResponse = (order, actualSales = 0, fuelCtx = EMPTY_FUEL_CONTEXT) => {
+const transformPoultryOrderResponse = (order, actualSales = 0, fuelCtx = EMPTY_FUEL_CONTEXT, tripCost = null) => {
     const plainOrder = order.get({ plain: true });
 
-    const totalExpense = plainOrder.expense ? parseFloat(plainOrder.expense.totalExpense) || 0 : 0;
+    // A trip's cost is shared by every purchase that rode on it, so this order
+    // carries its allocated share — not the whole bill that happens to be filed
+    // against its code, and not zero because the bill was filed against a
+    // sibling. Falls back to the raw record when no allocation was resolved.
+    const totalExpense = tripCost
+        ? tripCost.allocatedExpense
+        : (plainOrder.expense ? parseFloat(plainOrder.expense.totalExpense) || 0 : 0);
     const totalRevenue = Number((parseFloat(actualSales) || 0).toFixed(2));
 
     const costBasis = plainOrder.billingAmount !== null && plainOrder.billingAmount !== undefined
@@ -32,8 +40,16 @@ const transformPoultryOrderResponse = (order, actualSales = 0, fuelCtx = EMPTY_F
 
     const difference = totalRevenue > 0 ? Number((totalRevenue - costBasis).toFixed(2)) : null;
 
-    // Advisory fuel estimate — distance (delivery start→end) × vehicle ₹/km. Not in netMargin.
-    const fuel = orderFuelFields(deliveryDistanceKm(plainOrder.expense), plainOrder.vehicleId, fuelCtx);
+    // Advisory fuel estimate — distance × vehicle ₹/km. Not in netMargin.
+    // Distance is allocated the same way expense is: every purchase rode the
+    // same truck on the same journey, so its km driven is its proportional
+    // share of the trip, same basis as the diesel burned getting it there.
+    // Fuel cost then falls out of the already-allocated distance, with no
+    // separate multiply needed.
+    const rawDeliveryDistanceKm = deliveryDistanceKm(plainOrder.expense);
+    const tripDistanceKmFull = tripCost ? tripCost.tripDistanceKm : rawDeliveryDistanceKm;
+    const allocatedDistanceKm = tripCost ? tripCost.allocatedDistanceKm : rawDeliveryDistanceKm;
+    const fuel = orderFuelFields(allocatedDistanceKm, plainOrder.vehicleId, fuelCtx);
 
     return {
         id: plainOrder.id,
@@ -66,6 +82,14 @@ const transformPoultryOrderResponse = (order, actualSales = 0, fuelCtx = EMPTY_F
         fuelCostPerKm: fuel.fuelCostPerKm,
         estimatedFuelCost: fuel.estimatedFuelCost,
         fuelRateSource: fuel.fuelRateSource,
+        // How the trip's cost was shared — surfaced so a changed figure can be
+        // traced back to the journey and the purchases that shared it.
+        isSharedTrip: tripCost ? tripCost.isSharedTrip : false,
+        tripPoultryOrderCodes: tripCost ? tripCost.tripPoultryOrderCodes : [plainOrder.poultryOrderCode],
+        tripExpenseTotal: tripCost ? tripCost.tripExpenseTotal : totalExpense,
+        tripDistanceKm: Number((tripDistanceKmFull || 0).toFixed(2)),
+        expenseShareRatio: tripCost ? tripCost.expenseShareRatio : 1,
+        expenseShareBasis: tripCost ? tripCost.expenseShareBasis : 'loadedWeight',
         expense: plainOrder.expense,
         createdAt: plainOrder.createdAt,
         updatedAt: plainOrder.updatedAt,
@@ -216,22 +240,23 @@ const getAllPoultryOrders = catchAsync(async (req, res) => {
         ...(pagination ? { limit: pagination.limit, offset: pagination.offset } : {}),
     });
 
-    const { ShopOrder } = require('../models');
+    // Revenue comes from the per-link attribution: a shop order drawing from
+    // several purchases splits its bill across them, so no purchase may claim
+    // the whole amount.
+    const salesMap = await revenueByPoultryOrderCode(orders.map((o) => o.poultryOrderCode));
 
-    const shopOrders = await ShopOrder.findAll({
-        attributes: ['poultryOrderCode', [sequelize.fn('SUM', sequelize.col('amount')), 'totalSales']],
-        group: ['poultryOrderCode'],
-        raw: true
-    });
-
-    const salesMap = {};
-    shopOrders.forEach(so => {
-        salesMap[so.poultryOrderCode] = parseFloat(so.totalSales) || 0;
-    });
+    // Costs are shared the same way revenue is: one journey, one bill, split
+    // across the purchases that rode on it.
+    const tripCosts = await buildTripCostContext(orders.map((o) => o.poultryOrderCode));
 
     const fuelCtx = await loadFuelContext();
     const transformedOrders = orders.map((order) =>
-        transformPoultryOrderResponse(order, salesMap[order.poultryOrderCode] || 0, fuelCtx));
+        transformPoultryOrderResponse(
+            order,
+            salesMap[order.poultryOrderCode] || 0,
+            fuelCtx,
+            tripCosts.get(order.poultryOrderCode) || null,
+        ));
 
     if (pagination) {
         const total = await PoultryOrder.count({ where });
@@ -345,16 +370,16 @@ const getPoultryOrderById = catchAsync(async (req, res) => {
         throw new ApiError(404, 'Poultry order not found');
     }
 
-    const { ShopOrder } = require('../models');
-    const shopSales = await ShopOrder.findAll({
-        where: { poultryOrderCode: order.poultryOrderCode },
-        attributes: [[sequelize.fn('SUM', sequelize.col('amount')), 'totalSales']],
-        raw: true
-    });
-
-    const actualSales = parseFloat(shopSales[0]?.totalSales) || 0;
+    const revenue = await revenueByPoultryOrderCode([order.poultryOrderCode]);
+    const actualSales = revenue[order.poultryOrderCode] || 0;
     const fuelCtx = await loadFuelContext();
-    const transformed = transformPoultryOrderResponse(order, actualSales, fuelCtx);
+    const tripCosts = await buildTripCostContext([order.poultryOrderCode]);
+    const transformed = transformPoultryOrderResponse(
+        order,
+        actualSales,
+        fuelCtx,
+        tripCosts.get(order.poultryOrderCode) || null,
+    );
 
     res.status(200).json({
         success: true,
@@ -456,10 +481,22 @@ const deletePoultryOrder = catchAsync(async (req, res) => {
         throw new ApiError(404, 'Poultry order not found');
     }
 
-    // Deleting a purchase that shop orders were loaded from would orphan them
-    const linkedOrders = await ShopOrder.count({
+    // Deleting a purchase that shop orders were loaded from would orphan them.
+    // Counts links as well as the legacy scalar column, so a purchase that only
+    // ever appears as a secondary link is still protected.
+    const links = await ShopOrderPoultryOrder.findAll({
         where: { poultryOrderCode: order.poultryOrderCode },
+        attributes: ['shopOrderId'],
     });
+    const linkedIds = new Set(links.map((l) => l.shopOrderId));
+
+    const scalarOrders = await ShopOrder.findAll({
+        where: { poultryOrderCode: order.poultryOrderCode },
+        attributes: ['orderId'],
+    });
+    scalarOrders.forEach((o) => linkedIds.add(o.orderId));
+
+    const linkedOrders = linkedIds.size;
     if (linkedOrders > 0) {
         throw new ApiError(
             400,
