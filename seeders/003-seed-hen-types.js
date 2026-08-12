@@ -10,7 +10,7 @@ module.exports = {
     code: "BROILER",
     name: "Broiler",
     description: "Fast-growing meat breed",
-    rates: JSON.stringify(["vencob", "CTBTA", "CPWA", "Tentative Price", "Billing Price"]),
+    rates: JSON.stringify(["CTBTA", "CPWA", "Tentative Price", "Billing Price"]),
     createdAt: new Date("2026-03-04T15:21:01.177Z"),
     updatedAt: new Date("2026-03-04T15:21:01.177Z")
   },

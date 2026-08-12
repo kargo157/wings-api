@@ -11,13 +11,9 @@ const { buildTimeline } = require('./lib/demoTimeline');
  */
 module.exports = {
   async up(queryInterface) {
-    const { rates } = buildTimeline();
+    // Clear existing data but don't seed new data
     await queryInterface.bulkDelete('rate_details', null, {});
     await queryInterface.bulkDelete('rates', null, {});
-    await queryInterface.bulkInsert('rates', rates);
-    await queryInterface.sequelize.query(
-      `SELECT setval('rates_id_seq', (SELECT COALESCE(MAX(id), 0) FROM rates));`
-    );
   },
 
   async down(queryInterface) {

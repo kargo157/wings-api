@@ -58,35 +58,35 @@ const SHOPS = {
 };
 
 // Daily published rates per hen type (henTypeId → values). Broiler carries
-// the CTBTA/CPWA/vencob trade rates; the others just tentative/billing.
+// the CTBTA/CPWA trade rates; the others just tentative/billing.
 // Broiler CTBTA is the price every timeline shop bills at.
 const RATE_PLAN = [
     {
-        1: { 'vencob': 120.50, 'CTBTA': 95.25, 'CPWA': 110.75, 'Tentative Price': 120.50, 'Billing Price': 118.00 },
+        1: { 'CTBTA': 95.25, 'CPWA': 110.75, 'Tentative Price': 120.50, 'Billing Price': 118.00 },
         2: { 'Tentative Price': 105.00, 'Billing Price': 103.50 },
         3: { 'Tentative Price': 95.25, 'Billing Price': 94.00 },
         4: { 'Tentative Price': 110.75, 'Billing Price': 109.25 },
     },
     {
-        1: { 'vencob': 125.00, 'CTBTA': 98.50, 'CPWA': 115.00, 'Tentative Price': 125.00, 'Billing Price': 122.50 },
+        1: { 'CTBTA': 98.50, 'CPWA': 115.00, 'Tentative Price': 125.00, 'Billing Price': 122.50 },
         2: { 'Tentative Price': 107.25, 'Billing Price': 105.75 },
         3: { 'Tentative Price': 98.50, 'Billing Price': 97.00 },
         4: { 'Tentative Price': 115.00, 'Billing Price': 113.50 },
     },
     {
-        1: { 'vencob': 118.75, 'CTBTA': 93.00, 'CPWA': 108.50, 'Tentative Price': 118.75, 'Billing Price': 116.25 },
+        1: { 'CTBTA': 93.00, 'CPWA': 108.50, 'Tentative Price': 118.75, 'Billing Price': 116.25 },
         2: { 'Tentative Price': 103.50, 'Billing Price': 102.00 },
         3: { 'Tentative Price': 93.00, 'Billing Price': 91.75 },
         4: { 'Tentative Price': 108.50, 'Billing Price': 107.00 },
     },
     {
-        1: { 'vencob': 130.00, 'CTBTA': 102.00, 'CPWA': 120.00, 'Tentative Price': 130.00, 'Billing Price': 127.50 },
+        1: { 'CTBTA': 102.00, 'CPWA': 120.00, 'Tentative Price': 130.00, 'Billing Price': 127.50 },
         2: { 'Tentative Price': 111.00, 'Billing Price': 109.50 },
         3: { 'Tentative Price': 102.00, 'Billing Price': 100.50 },
         4: { 'Tentative Price': 120.00, 'Billing Price': 118.50 },
     },
     {
-        1: { 'vencob': 128.50, 'CTBTA': 100.75, 'CPWA': 118.25, 'Tentative Price': 128.50, 'Billing Price': 126.00 },
+        1: { 'CTBTA': 100.75, 'CPWA': 118.25, 'Tentative Price': 128.50, 'Billing Price': 126.00 },
         2: { 'Tentative Price': 109.75, 'Billing Price': 108.25 },
         3: { 'Tentative Price': 100.75, 'Billing Price': 99.25 },
         4: { 'Tentative Price': 118.25, 'Billing Price': 116.75 },
