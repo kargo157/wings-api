@@ -1,11 +1,9 @@
 'use strict';
 
-const { buildTimeline } = require('./lib/demoTimeline');
-
 /**
- * Daily rates — one per trading day of the demo timeline (last 5 days,
- * including today), published each morning before the trucks roll out.
- * Shop bills are priced from these rates, never from the poultry order.
+ * Daily rates — transactional, so cleared rather than seeded. A rate is
+ * published each morning through the app; shop bills price from it. Clears
+ * rate_details first, since those hang off a rate.
  *
  * @type {import('sequelize-cli').Migration}
  */

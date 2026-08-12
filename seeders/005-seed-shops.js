@@ -11,6 +11,11 @@
  *   TN Central → Salem, Tiruchirappalli                 (Tamil Nadu)
  *   TN West    → Coimbatore, Erode                     (Tamil Nadu)
  *   TN South   → Madurai, Tirunelveli                  (Tamil Nadu)
+ *
+ * Every shop seeds with openingBalance 0.00: an opening balance is real money
+ * owed, so seeding one makes the Outstanding (Aging) report show dues on a
+ * freshly reset database. creditLimit is kept — it is a policy setting, not a
+ * receivable, and reports no amount of its own.
  */
 
 /** @type {import('sequelize-cli').Migration} */
@@ -36,7 +41,7 @@ module.exports = {
         additionalPrice: '0.00',
         choosePrice: 'CTBTA',
         phone: '9876543210',
-        openingBalance: '8000.00',
+        openingBalance: '0.00',
         creditLimit: '50000.00',
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -126,7 +131,7 @@ module.exports = {
         additionalPrice: '0.00',
         choosePrice: 'CTBTA',
         phone: '9876543214',
-        openingBalance: '12000.00',
+        openingBalance: '0.00',
         creditLimit: '70000.00',
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -194,7 +199,7 @@ module.exports = {
         additionalPrice: '2.50',
         choosePrice: 'CTBTA',
         phone: '9876543217',
-        openingBalance: '6500.00',
+        openingBalance: '0.00',
         creditLimit: '52000.00',
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -240,7 +245,7 @@ module.exports = {
         additionalPrice: '3.00',
         choosePrice: 'CTBTA',
         phone: '9876543219',
-        openingBalance: '25000.00',
+        openingBalance: '0.00',
         creditLimit: '40000.00',
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -284,7 +289,7 @@ module.exports = {
         additionalPrice: '1.50',
         choosePrice: 'CTBTA',
         phone: '9876543221',
-        openingBalance: '11000.00',
+        openingBalance: '0.00',
         creditLimit: '54000.00',
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -400,7 +405,7 @@ module.exports = {
         additionalPrice: '0.00',
         choosePrice: 'CTBTA',
         phone: '9876543226',
-        openingBalance: '9500.00',
+        openingBalance: '0.00',
         creditLimit: '76000.00',
         createdAt: new Date(),
         updatedAt: new Date(),
