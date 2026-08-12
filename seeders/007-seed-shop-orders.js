@@ -1,12 +1,8 @@
 'use strict';
 
-const { buildTimeline } = require('./lib/demoTimeline');
-
 /**
- * Shop orders — generated for the last 5 days by seeders/lib/demoTimeline.js.
- * Every order references the poultry order (truck) that carried it; amounts
- * follow (billingPrice − shop.discountPrice) × weightKg, the same formula as
- * utils/priceCalculations.js.
+ * Shop orders — transactional, so cleared rather than seeded. Orders are
+ * entered through the app, which prices them via utils/priceCalculations.js.
  *
  * @type {import('sequelize-cli').Migration}
  */

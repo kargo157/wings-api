@@ -1,11 +1,8 @@
 'use strict';
 
-const { buildTimeline } = require('./lib/demoTimeline');
-
 /**
- * Poultry orders — generated for the last 5 days (including today) by
- * seeders/lib/demoTimeline.js. Two farm purchases per day; today's second
- * truck is still In Transit.
+ * Poultry orders — transactional, so cleared rather than seeded. Purchases are
+ * entered through the app.
  *
  * @type {import('sequelize-cli').Migration}
  */
