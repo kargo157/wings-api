@@ -14,18 +14,8 @@
  */
 module.exports = {
     async up(queryInterface) {
+        // Clear existing data but don't seed new links
         await queryInterface.bulkDelete('shop_order_poultry_orders', null, {});
-
-        await queryInterface.sequelize.query(`
-            INSERT INTO shop_order_poultry_orders
-                ("shopOrderId", "poultryOrderId", "poultryOrderCode", "henTypeId", "isPrimary", "createdAt", "updatedAt")
-            SELECT so."orderId", po."id", po."poultryOrderCode", po."henTypeId", true, NOW(), NOW()
-            FROM shop_orders so
-            JOIN poultry_orders po ON po."poultryOrderCode" = so."poultryOrderCode"
-            WHERE so."poultryOrderCode" IS NOT NULL
-              AND so."deletedAt" IS NULL
-            ON CONFLICT DO NOTHING
-        `);
     },
 
     async down(queryInterface) {

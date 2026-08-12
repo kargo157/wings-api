@@ -12,9 +12,8 @@ const { buildTimeline } = require('./lib/demoTimeline');
  */
 module.exports = {
   async up(queryInterface) {
-    const { shopOrders } = buildTimeline();
+    // Clear existing data but don't seed new data
     await queryInterface.bulkDelete('shop_orders', null, {});
-    await queryInterface.bulkInsert('shop_orders', shopOrders);
   },
 
   async down(queryInterface) {
